@@ -39,9 +39,14 @@ class _RecordingAuthRepository implements AuthRepository {
   /// with a write that is still in flight.
   Completer<void>? gate;
 
+  /// A voice whose save always fails, to exercise the retry-on-the-next-choice
+  /// path without breaking the ones that should succeed.
+  String? failFor;
+
   @override
   Future<AppUser> updateVoiceGender(String voiceGender) async {
     if (gate != null) await gate!.future;
+    if (voiceGender == failFor) throw StateError('save failed');
     saved.add(voiceGender);
     return _farmer.copyWith(voiceGender: voiceGender);
   }
@@ -158,6 +163,32 @@ void main() {
     // And it is written through, so the next launch starts from the account's
     // voice without waiting for a restore.
     expect(prefs.getString('settings.voice_gender'), 'male');
+  });
+
+  testWidgets('a newer choice is still saved when an earlier one fails',
+      (tester) async {
+    repository.failFor = 'male';
+    repository.gate = Completer<void>();
+
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    await pickMale(tester);
+    await tester.pump();
+
+    // Queue a different choice while the failing one is still in flight.
+    await tester.ensureVisible(find.text('Female'));
+    await tester.tap(find.text('Female'));
+    await tester.pump();
+
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+
+    // The queued choice was attempted rather than discarded...
+    expect(repository.saved, ['female']);
+    // ...and because it succeeded, the account does hold the newest choice, so
+    // there is nothing to warn the user about.
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   testWidgets('a save that lands after logout does not sign the user back in',

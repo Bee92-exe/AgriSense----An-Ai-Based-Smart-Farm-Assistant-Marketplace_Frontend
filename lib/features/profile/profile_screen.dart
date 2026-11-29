@@ -306,6 +306,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       // to persist it must not stop the account write from being attempted.
     }
 
+    // Which account this choice belongs to. The request carries whichever token
+    // is current when it is sent, so a queued choice left over from one account
+    // must never be written against another.
+    final accountId = ref.read(sessionProvider).value?.id;
+    if (accountId == null) return;
+
     _queuedVoice = value;
     if (_savingVoice) return;
 
@@ -313,10 +319,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     var failed = false;
     try {
       while (_queuedVoice != null) {
+        if (!mounted || ref.read(sessionProvider).value?.id != accountId) {
+          // Signed out, or signed in as someone else, while this was pending.
+          _queuedVoice = null;
+          break;
+        }
         final target = _queuedVoice!;
         _queuedVoice = null;
         try {
           final updated = await repository.updateVoiceGender(target);
+          // Only the newest choice's outcome is reported, so a later success
+          // clears an earlier failure: the account does hold the right voice.
+          failed = false;
           // A late response must not sign a signed-out user back in, or write
           // over a different account that signed in while it was in flight.
           if (mounted && ref.read(sessionProvider).value?.id == updated.id) {
