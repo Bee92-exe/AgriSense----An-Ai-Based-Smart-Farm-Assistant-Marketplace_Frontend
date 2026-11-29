@@ -20,6 +20,7 @@ class AppSettings {
     this.language = 'bn',
     this.highContrast = false,
     this.voiceMode = false,
+    this.voiceGender = 'female',
     this.animatedMode = false,
     this.languageChosen = false,
     this.consentGiven = false,
@@ -30,6 +31,14 @@ class AppSettings {
 
   /// When true, results are read aloud automatically instead of on tap.
   final bool voiceMode;
+
+  /// Which voice reads the answers: 'female' or 'male'.
+  ///
+  /// Cached on the device as well as stored on the account. The account value
+  /// is what the server synthesises with; this copy exists so a tap applies
+  /// immediately instead of waiting for a round trip, and so the choice still
+  /// holds if the next launch starts offline.
+  final String voiceGender;
 
   /// অ্যানিমেশন mode: slow ambient motion on the Home hero that follows the real
   /// weather and clock.
@@ -49,6 +58,7 @@ class AppSettings {
     String? language,
     bool? highContrast,
     bool? voiceMode,
+    String? voiceGender,
     bool? animatedMode,
     bool? languageChosen,
     bool? consentGiven,
@@ -57,6 +67,7 @@ class AppSettings {
         language: language ?? this.language,
         highContrast: highContrast ?? this.highContrast,
         voiceMode: voiceMode ?? this.voiceMode,
+        voiceGender: voiceGender ?? this.voiceGender,
         animatedMode: animatedMode ?? this.animatedMode,
         languageChosen: languageChosen ?? this.languageChosen,
         consentGiven: consentGiven ?? this.consentGiven,
@@ -67,6 +78,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const _kLanguage = 'settings.language';
   static const _kContrast = 'settings.high_contrast';
   static const _kVoice = 'settings.voice_mode';
+  static const _kVoiceGender = 'settings.voice_gender';
   static const _kAnimated = 'settings.animated_mode';
   static const _kLanguageChosen = 'settings.language_chosen';
   static const _kConsentGiven = 'settings.consent_given';
@@ -78,6 +90,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       language: prefs.getString(_kLanguage) ?? 'bn',
       highContrast: prefs.getBool(_kContrast) ?? false,
       voiceMode: prefs.getBool(_kVoice) ?? false,
+      voiceGender: prefs.getString(_kVoiceGender) ?? 'female',
       animatedMode: prefs.getBool(_kAnimated) ?? false,
       languageChosen: prefs.getBool(_kLanguageChosen) ?? false,
       consentGiven: prefs.getBool(_kConsentGiven) ?? false,
@@ -107,6 +120,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setVoiceMode(bool value) async {
     state = state.copyWith(voiceMode: value);
     await ref.read(sharedPreferencesProvider).setBool(_kVoice, value);
+  }
+
+  Future<void> setVoiceGender(String value) async {
+    state = state.copyWith(voiceGender: value);
+    await ref.read(sharedPreferencesProvider).setString(_kVoiceGender, value);
   }
 
   Future<void> setAnimatedMode(bool value) async {

@@ -87,6 +87,24 @@ class RemoteAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AppUser> updateVoiceGender(String voiceGender) async {
+    final data = await _api.put(
+      '/users/me',
+      body: {'voiceGender': voiceGender},
+    );
+    final user = data['user'];
+    // Guarded rather than cast: a 200 without a user body would otherwise throw
+    // a TypeError out of the repository instead of a handled API error.
+    if (user is! Map<String, dynamic>) {
+      throw const ApiException(
+        code: 'server_error',
+        messageKey: 'stateErrorBody',
+      );
+    }
+    return AppUser.fromJson(user);
+  }
+
+  @override
   Future<AppUser?> restoreSession() async {
     final access = await _api.tokens.readAccess();
     if (access == null || access.isEmpty) return null;

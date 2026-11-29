@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../data/providers.dart';
+import '../providers/settings_provider.dart';
 import 'server_speaker.dart';
 
 /// Reading things out loud.
@@ -21,9 +22,16 @@ abstract interface class Speaker {
 }
 
 class TtsSpeaker implements Speaker {
-  TtsSpeaker({FlutterTts? tts}) : _tts = tts ?? FlutterTts();
+  TtsSpeaker({FlutterTts? tts, String Function()? voiceGender})
+      : _tts = tts ?? FlutterTts(),
+        _voiceGender = voiceGender ?? (() => 'female');
 
   final FlutterTts _tts;
+
+  /// Read on every utterance so a voice changed in Settings applies to the very
+  /// next answer, including on the device voice used when the server is down.
+  final String Function() _voiceGender;
+
   final Map<String, Map<String, String>?> _voiceCache = {};
   bool _configured = false;
 
@@ -82,9 +90,16 @@ class TtsSpeaker implements Speaker {
     _configured = true;
   }
 
-  /// The first voice whose locale matches, preferring a feminine name.
+  /// The first voice whose locale matches and whose gender is the one asked for,
+  /// preferring that gender's name and falling back to any match for the locale.
+  ///
+  /// The cache key includes the gender: keyed on the tag alone, the first voice
+  /// resolved for a language would be reused after the user switched, so the
+  /// fallback would keep speaking in the old gender.
   Future<Map<String, String>?> _voiceFor(String tag) async {
-    if (_voiceCache.containsKey(tag)) return _voiceCache[tag];
+    final gender = _voiceGender();
+    final key = '$tag:$gender';
+    if (_voiceCache.containsKey(key)) return _voiceCache[key];
     Map<String, String>? chosen;
     try {
       final raw = await _tts.getVoices;
@@ -98,19 +113,79 @@ class TtsSpeaker implements Speaker {
         candidates.add({
           'name': (entry['name'] ?? '').toString(),
           'locale': locale,
+          // iOS 13+ labels the voice with AVSpeechSynthesisVoiceGender and the
+          // plugin forwards it as "male", "female" or "unspecified". Android
+          // sends nothing. It is carried when present and ignored by setVoice,
+          // which reads only name and locale.
+          if (entry['gender'] != null) 'gender': entry['gender'].toString(),
         });
       }
       if (candidates.isNotEmpty) {
-        chosen = candidates.firstWhere(_isFeminine, orElse: () => candidates.first);
+        final wanted = gender == 'male' ? _reportsMale : _reportsFemale;
+        chosen = candidates.firstWhere(wanted, orElse: () => candidates.first);
       }
     } catch (_) {
       chosen = null;
     }
-    _voiceCache[tag] = chosen;
+    _voiceCache[key] = chosen;
     return chosen;
   }
 
-  /// Voice names are the only signal the platform gives us. Google's Bangla
+  /// The mirror of [_isFeminine], for the phones that ship both.
+  ///
+  /// Deliberately conservative: a name that says neither is not claimed as male,
+  /// because reading Bangla in a female voice is what this app has always done
+  /// and a wrong guess would be a downgrade.
+  static bool _isMasculine(Map<String, String> voice) {
+    final name = (voice['name'] ?? '').toLowerCase();
+    if (name.contains('female') || name.contains('woman')) return false;
+    return name.contains('male') || name.contains('man');
+  }
+
+  /// Prefers the platform's own gender label, then falls back to the name.
+  ///
+  /// iOS 13+ reports `AVSpeechSynthesisVoiceGender`, and the plugin forwards it
+  /// as the case name — `"male"`, `"female"` or `"unspecified"` — not as a
+  /// number. That label is what makes voices like Daniel and Samantha resolvable
+  /// at all: "Samantha" carries no gender in its name and in fact contains
+  /// "man". Android reports no label, so the name heuristics below still do the
+  /// work there; `"unspecified"` matches neither check and falls through to them
+  /// as well.
+  static bool _reportsFemale(Map<String, String> voice) {
+    switch (_reportedGender(voice)) {
+      case 'female':
+        return true;
+      case 'male':
+        return false;
+    }
+    return _isFeminine(voice);
+  }
+
+  static bool _reportsMale(Map<String, String> voice) {
+    switch (_reportedGender(voice)) {
+      case 'male':
+        return true;
+      case 'female':
+        return false;
+    }
+    return _isMasculine(voice);
+  }
+
+  /// The platform label, normalised, or null when there is nothing usable.
+  ///
+  /// The numeric forms are kept as well: some engines and older plugin builds
+  /// have reported 1 = male and 2 = female, and accepting both costs nothing.
+  static String? _reportedGender(Map<String, String> voice) {
+    switch ((voice['gender'] ?? '').trim().toLowerCase()) {
+      case '1' || 'male':
+        return 'male';
+      case '2' || 'female':
+        return 'female';
+    }
+    return null;
+  }
+
+  /// Voice names are the only signal Android gives us. Google's Bangla
   /// voice and the common bn-BD system voices are female, so a Bangla match is
   /// treated as feminine unless the name says otherwise.
   static bool _isFeminine(Map<String, String> voice) {
@@ -141,8 +216,14 @@ class TtsSpeaker implements Speaker {
 /// speaker died with the widget that started it.
 final speakerProvider = Provider<Speaker>((ref) {
   return FallbackSpeaker(
-    primary: ServerTtsSpeaker(client: ref.watch(apiClientProvider)),
-    fallback: TtsSpeaker(),
+    primary: ServerTtsSpeaker(
+      client: ref.watch(apiClientProvider),
+      // Read through the notifier rather than watching the settings: watching
+      // would rebuild the provider and cut off whatever is being spoken the
+      // moment a setting changed.
+      voiceGender: () => ref.read(settingsProvider).voiceGender,
+    ),
+    fallback: TtsSpeaker(voiceGender: () => ref.read(settingsProvider).voiceGender),
   );
 });
 

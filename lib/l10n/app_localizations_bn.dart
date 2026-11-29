@@ -676,6 +676,22 @@ class AppL10nBn extends AppL10n {
   String get profileVoiceModeHint => 'ফলাফল নিজে থেকে পড়ে শোনানো হবে';
 
   @override
+  String get profileVoiceGender => 'কণ্ঠস্বর';
+
+  @override
+  String get profileVoiceGenderHint => 'উত্তর কোন কণ্ঠে পড়ে শোনানো হবে';
+
+  @override
+  String get voiceFemale => 'নারী';
+
+  @override
+  String get voiceMale => 'পুরুষ';
+
+  @override
+  String get voiceSyncFailed =>
+      'কণ্ঠস্বর এই ফোনে বদলেছে, কিন্তু অ্যাকাউন্টে সংরক্ষণ হয়নি';
+
+  @override
   String get profileNotifications => 'খবরের বিজ্ঞপ্তি';
 
   @override

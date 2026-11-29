@@ -11,6 +11,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/states.dart';
+import '../../core/voice/voice_sync.dart';
 import '../../data/models/enums.dart';
 import '../../core/utils/labels.dart';
 import '../../l10n/app_localizations.dart';
@@ -22,11 +23,16 @@ import '../../shell/farmer_shell.dart';
 /// densest screen in the app: a switch a farmer cannot hit is a setting they
 /// cannot change. Sunlight mode and language live here as well as on Home
 /// because this is where someone looks for them.
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  @override
+  Widget build(BuildContext context) {
     final l = AppL10n.of(context);
     final p = context.palette;
     final user = ref.watch(currentUserProvider);
@@ -173,6 +179,21 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 _SettingRow(
+                  icon: Icons.record_voice_over_rounded,
+                  title: l.profileVoiceGender,
+                  subtitle: l.profileVoiceGenderHint,
+                  stacked: true,
+                  trailing: SegmentedButton<String>(
+                    segments: [
+                      ButtonSegment(value: 'female', label: Text(l.voiceFemale)),
+                      ButtonSegment(value: 'male', label: Text(l.voiceMale)),
+                    ],
+                    selected: {settings.voiceGender},
+                    onSelectionChanged: (s) => _changeVoice(s.first),
+                  ),
+                ),
+                const Divider(height: 1),
+                _SettingRow(
                   icon: Icons.notifications_active_outlined,
                   title: l.profileNotifications,
                   trailing: Switch(
@@ -249,6 +270,41 @@ class ProfileScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// Applies the voice at once, then stores it on the account.
+  ///
+  /// The local setting is what the speech request carries, so the tap takes
+  /// effect even with no network. The account copy is what a second phone reads,
+  /// so a failure here is said out loud rather than hidden: the change is real
+  /// on this device, but the user should not be surprised when their other phone
+  /// still speaks in the old voice.
+  ///
+  /// The save itself belongs to [voiceSyncProvider], which outlives this screen.
+  /// Tapping another tab replaces the Profile route without signing anyone out,
+  /// and a write owned by the widget would be dropped with it — leaving the
+  /// account on the older voice. Everything read from `context` or `ref` here is
+  /// taken before the first await, and the mounted check below guards only the
+  /// warning, never the save.
+  Future<void> _changeVoice(String value) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = AppL10n.of(context).voiceSyncFailed;
+    // The account this choice belongs to, captured at the tap: the request
+    // carries whichever token is current when it is sent, so a queued choice
+    // left over from one account must never be written against another.
+    final accountId = ref.read(sessionProvider).value?.id;
+
+    final result = await ref
+        .read(voiceSyncProvider)
+        .save(accountId: accountId, voice: value);
+
+    // `mounted` is checked first: `ref` is unusable once this screen is gone, and
+    // the save has already been made by then either way.
+    if (!result.stored &&
+        mounted &&
+        ref.read(voiceSyncProvider).claimWarning(result)) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 }
 

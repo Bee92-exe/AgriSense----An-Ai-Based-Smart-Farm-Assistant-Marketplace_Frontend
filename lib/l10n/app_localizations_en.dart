@@ -678,6 +678,22 @@ class AppL10nEn extends AppL10n {
   String get profileVoiceModeHint => 'Results are read aloud automatically';
 
   @override
+  String get profileVoiceGender => 'Voice';
+
+  @override
+  String get profileVoiceGenderHint => 'Which voice reads the answers';
+
+  @override
+  String get voiceFemale => 'Female';
+
+  @override
+  String get voiceMale => 'Male';
+
+  @override
+  String get voiceSyncFailed =>
+      'Voice changed on this phone, but it was not saved to your account';
+
+  @override
   String get profileNotifications => 'News alerts';
 
   @override

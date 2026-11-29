@@ -18,8 +18,12 @@ import 'speaker.dart';
 /// the network drops, [isAvailable] turns false and [FallbackSpeaker] hands the
 /// same text to the device voice.
 class ServerTtsSpeaker implements Speaker {
-  ServerTtsSpeaker({required ApiClient client, AudioPlayer? player})
-      : _client = client,
+  ServerTtsSpeaker({
+    required ApiClient client,
+    required String Function() voiceGender,
+    AudioPlayer? player,
+  })  : _client = client,
+        _voiceGender = voiceGender,
         _player = player;
 
   /// One request is capped server-side; longer answers are split on sentence
@@ -27,6 +31,12 @@ class ServerTtsSpeaker implements Speaker {
   static const int _chunkChars = 1700;
 
   final ApiClient _client;
+
+  /// Read on every request rather than captured once: the speaker lives for the
+  /// whole session, so a value copied at construction would keep speaking in the
+  /// old voice until the app restarted.
+  final String Function() _voiceGender;
+
   AudioPlayer? _player;
 
   bool _available = true;
@@ -45,7 +55,14 @@ class ServerTtsSpeaker implements Speaker {
       try {
         final response = await _client.post(
           '/ai/tts',
-          body: {'text': chunk, 'language': language},
+          body: {
+            'text': chunk,
+            'language': language,
+            // The server falls back to the stored preference when this is
+            // absent; sending it keeps a just-changed voice from waiting on the
+            // profile round trip.
+            'voice': _voiceGender(),
+          },
         );
         final audio = response['audio_base64'];
         if (audio is! String || audio.isEmpty) {

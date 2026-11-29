@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/user.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/auth_repository.dart';
+import 'settings_provider.dart';
 
 /// The signed-in user, or null.
 ///
@@ -12,8 +13,30 @@ import '../../data/repositories/auth_repository.dart';
 /// separate error field that can drift out of sync.
 class SessionNotifier extends AsyncNotifier<AppUser?> {
   @override
-  Future<AppUser?> build() =>
-      ref.read(authRepositoryProvider).restoreSession();
+  Future<AppUser?> build() async {
+    final user = await ref.read(authRepositoryProvider).restoreSession();
+    await _seedVoice(user);
+    return user;
+  }
+
+  /// Copies the account's voice into the device cache.
+  ///
+  /// The account is authoritative — it is what the server synthesises with — but
+  /// the speech request carries the cached value, so without this a second phone
+  /// would keep speaking in whatever voice it last cached while the settings
+  /// screen showed a different one. Awaited rather than fired and forgotten so
+  /// the toggle never flashes the old value before settling.
+  Future<void> _seedVoice(AppUser? user) async {
+    if (user == null) return;
+    if (ref.read(settingsProvider).voiceGender == user.voiceGender) return;
+    try {
+      await ref.read(settingsProvider.notifier).setVoiceGender(user.voiceGender);
+    } catch (_) {
+      // A failed cache write must not fail the session. The user is signed in and
+      // the account still holds the real preference; the worst case is that this
+      // phone speaks in its cached voice until the next successful restore.
+    }
+  }
 
   Future<void> login({required String mobile, required String password}) async {
     state = const AsyncValue.loading();
@@ -23,6 +46,7 @@ class SessionNotifier extends AsyncNotifier<AppUser?> {
             password: password,
           ),
     );
+    await _seedVoice(state.value);
   }
 
   Future<AppUser?> register(RegisterRequest request) async {
@@ -31,6 +55,7 @@ class SessionNotifier extends AsyncNotifier<AppUser?> {
       () => ref.read(authRepositoryProvider).register(request),
     );
     state = result;
+    await _seedVoice(result.value);
     return result.value;
   }
 
