@@ -113,10 +113,15 @@ class TtsSpeaker implements Speaker {
         candidates.add({
           'name': (entry['name'] ?? '').toString(),
           'locale': locale,
+          // iOS 13+ reports AVSpeechSynthesisVoiceGender as a number. The
+          // plugin's own docs describe it as "gender" and the Swift side only
+          // sets it on iOS 13+, so it is carried when present and ignored by
+          // setVoice, which reads only name and locale.
+          if (entry['gender'] != null) 'gender': entry['gender'].toString(),
         });
       }
       if (candidates.isNotEmpty) {
-        final wanted = gender == 'male' ? _isMasculine : _isFeminine;
+        final wanted = gender == 'male' ? _reportsMale : _reportsFemale;
         chosen = candidates.firstWhere(wanted, orElse: () => candidates.first);
       }
     } catch (_) {
@@ -137,7 +142,27 @@ class TtsSpeaker implements Speaker {
     return name.contains('male') || name.contains('man');
   }
 
-  /// Voice names are the only signal the platform gives us. Google's Bangla
+  /// Prefers the platform's own gender label, then falls back to the name.
+  ///
+  /// iOS 13+ reports `AVSpeechSynthesisVoiceGender` as 1 = male, 2 = female,
+  /// which is what makes voices like Daniel and Samantha resolvable at all —
+  /// "Samantha" carries no gender in its name. Android reports no label, so the
+  /// name heuristics below still do the work there.
+  static bool _reportsFemale(Map<String, String> voice) {
+    final reported = voice['gender'];
+    if (reported == '2') return true;
+    if (reported == '1') return false;
+    return _isFeminine(voice);
+  }
+
+  static bool _reportsMale(Map<String, String> voice) {
+    final reported = voice['gender'];
+    if (reported == '1') return true;
+    if (reported == '2') return false;
+    return _isMasculine(voice);
+  }
+
+  /// Voice names are the only signal Android gives us. Google's Bangla
   /// voice and the common bn-BD system voices are female, so a Bangla match is
   /// treated as feminine unless the name says otherwise.
   static bool _isFeminine(Map<String, String> voice) {

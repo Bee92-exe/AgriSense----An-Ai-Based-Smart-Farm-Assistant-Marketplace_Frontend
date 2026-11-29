@@ -1,0 +1,107 @@
+import 'package:agrisense/core/voice/speaker.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// A device engine that offers one voice per gender, the way iOS does.
+///
+/// The point of the test is the *selection*, so everything that only talks to a
+/// platform channel is a no-op that records what it was asked for.
+class _FakeTts extends FlutterTts {
+  _FakeTts(this.voices);
+
+  final List<Map<String, String>> voices;
+  Map<String, String>? chosenVoice;
+  String? spoken;
+
+  @override
+  Future<dynamic> get getVoices async => voices;
+
+  @override
+  Future<dynamic> setVoice(Map<String, String> voice) async {
+    chosenVoice = voice;
+  }
+
+  @override
+  Future<dynamic> setLanguage(String language) async {}
+
+  @override
+  Future<dynamic> setPitch(double pitch) async {}
+
+  @override
+  Future<dynamic> setSpeechRate(double rate) async {}
+
+  @override
+  Future<dynamic> setVolume(double volume) async {}
+
+  @override
+  Future<dynamic> awaitSpeakCompletion(bool awaitCompletion) async {}
+
+  @override
+  Future<dynamic> speak(String text, {bool focus = false}) async {
+    spoken = text;
+  }
+
+  @override
+  Future<dynamic> stop() async {}
+}
+
+void main() {
+  // FlutterTts registers a method-call handler in its constructor, which needs
+  // a binding before the fake subclass can even be built.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  // iOS 13+ labels each voice numerically; the names alone do not say.
+  final iosVoices = <Map<String, String>>[
+    {'name': 'Samantha', 'locale': 'en-us', 'gender': '2'},
+    {'name': 'Daniel', 'locale': 'en-us', 'gender': '1'},
+  ];
+
+  test('picks the male voice the platform labels as male', () async {
+    final tts = _FakeTts(iosVoices);
+    final speaker = TtsSpeaker(tts: tts, voiceGender: () => 'male');
+
+    await speaker.speak('hello', languageCode: 'en');
+
+    // "Samantha" carries no gender in its name, so name matching alone would
+    // have picked her for a male preference.
+    expect(tts.chosenVoice?['name'], 'Daniel');
+  });
+
+  test('picks the female voice when female is chosen', () async {
+    final tts = _FakeTts(iosVoices);
+    final speaker = TtsSpeaker(tts: tts, voiceGender: () => 'female');
+
+    await speaker.speak('hello', languageCode: 'en');
+
+    expect(tts.chosenVoice?['name'], 'Samantha');
+  });
+
+  test('re-reads the preference, so a change applies to the next answer',
+      () async {
+    var gender = 'female';
+    final tts = _FakeTts(iosVoices);
+    final speaker = TtsSpeaker(tts: tts, voiceGender: () => gender);
+
+    await speaker.speak('first', languageCode: 'en');
+    expect(tts.chosenVoice?['name'], 'Samantha');
+
+    gender = 'male';
+    await speaker.speak('second', languageCode: 'en');
+    // The voice cache must not pin the first resolution for the session.
+    expect(tts.chosenVoice?['name'], 'Daniel');
+  });
+
+  test('falls back to the only voice when the platform has no matching one',
+      () async {
+    final tts = _FakeTts([
+      {'name': 'Samantha', 'locale': 'en-us', 'gender': '2'},
+    ]);
+    final speaker = TtsSpeaker(tts: tts, voiceGender: () => 'male');
+
+    await speaker.speak('hello', languageCode: 'en');
+
+    // Speaking in the wrong gender beats not speaking at all.
+    expect(tts.chosenVoice?['name'], 'Samantha');
+    expect(tts.spoken, 'hello');
+  });
+}
