@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:agrisense/core/providers/session_provider.dart';
 import 'package:agrisense/core/providers/settings_provider.dart';
 import 'package:agrisense/core/theme/app_theme.dart';
@@ -33,11 +35,22 @@ class _RecordingAuthRepository implements AuthRepository {
 
   final List<String> saved = [];
 
+  /// When set, saves wait on it — enough to interleave a logout or a second tap
+  /// with a write that is still in flight.
+  Completer<void>? gate;
+
   @override
   Future<AppUser> updateVoiceGender(String voiceGender) async {
+    if (gate != null) await gate!.future;
     saved.add(voiceGender);
     return _farmer.copyWith(voiceGender: voiceGender);
   }
+
+  @override
+  Future<void> logout() async {}
+
+  @override
+  Future<AppUser?> restoreSession() async => restored;
 
   @override
   Future<AppUser> login({required String mobile, required String password}) =>
@@ -57,12 +70,6 @@ class _RecordingAuthRepository implements AuthRepository {
     required String newPassword,
   }) =>
       throw UnimplementedError();
-
-  @override
-  Future<void> logout() => throw UnimplementedError();
-
-  @override
-  Future<AppUser?> restoreSession() async => restored;
 }
 
 void main() {
@@ -76,16 +83,14 @@ void main() {
       'settings.consent_given': true,
     });
     prefs = await SharedPreferences.getInstance();
-    repository = _RecordingAuthRepository();
+    repository = _RecordingAuthRepository(restored: _farmer);
   });
 
-  /// `signedIn` short-circuits the session provider with a fixed user. The
-  /// seeding test leaves it false so the real SessionNotifier runs — otherwise
-  /// the test would prove nothing about the account-to-cache copy.
-  Widget host({bool signedIn = true}) => ProviderScope(
+  /// Always runs the real SessionNotifier: pinning `currentUserProvider` would
+  /// let these tests pass even if the saved voice never reached the session.
+  Widget host() => ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
-          if (signedIn) currentUserProvider.overrideWithValue(_farmer),
           authRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp(
@@ -103,6 +108,17 @@ void main() {
         ),
       );
 
+  ProviderContainer containerOf(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(ProfileScreen)));
+
+  Future<void> pickMale(WidgetTester tester) async {
+    // The settings card is taller than the viewport, so the row has to be
+    // scrolled into view before it can be tapped.
+    await tester.ensureVisible(find.text('Male'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Male'));
+  }
+
   testWidgets('offers both voices and stores the one that is picked',
       (tester) async {
     await tester.pumpWidget(host());
@@ -111,18 +127,16 @@ void main() {
     expect(find.text('Female'), findsOneWidget);
     expect(find.text('Male'), findsOneWidget);
 
-    // The settings card is taller than the viewport, so the row has to be
-    // scrolled into view before it can be tapped.
-    await tester.ensureVisible(find.text('Male'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Male'));
+    await pickMale(tester);
     await tester.pumpAndSettle();
 
     // The tap has to reach the account, not just move the selector: a phone-only
     // change would silently revert the next time the app restores a session.
     expect(repository.saved, ['male']);
     expect(prefs.getString('settings.voice_gender'), 'male');
+    // And the session has to carry it, or anything else reading the signed-in
+    // user would still see the old voice.
+    expect(containerOf(tester).read(sessionProvider).value?.voiceGender, 'male');
   });
 
   testWidgets('restoring a session copies the account voice onto the device',
@@ -134,7 +148,7 @@ void main() {
       restored: _farmer.copyWith(voiceGender: 'male'),
     );
 
-    await tester.pumpWidget(host(signedIn: false));
+    await tester.pumpWidget(host());
     await tester.pumpAndSettle();
 
     final button = tester.widget<SegmentedButton<String>>(
@@ -144,5 +158,25 @@ void main() {
     // And it is written through, so the next launch starts from the account's
     // voice without waiting for a restore.
     expect(prefs.getString('settings.voice_gender'), 'male');
+  });
+
+  testWidgets('a save that lands after logout does not sign the user back in',
+      (tester) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    repository.gate = Completer<void>();
+    await pickMale(tester);
+    await tester.pump();
+
+    await containerOf(tester).read(sessionProvider.notifier).logout();
+    await tester.pumpAndSettle();
+    expect(containerOf(tester).read(sessionProvider).value, isNull);
+
+    // The response arrives after the session is gone.
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(containerOf(tester).read(sessionProvider).value, isNull);
   });
 }

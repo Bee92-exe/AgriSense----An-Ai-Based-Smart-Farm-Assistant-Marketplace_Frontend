@@ -310,20 +310,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (_savingVoice) return;
 
     _savingVoice = true;
+    var failed = false;
     try {
       while (_queuedVoice != null) {
         final target = _queuedVoice!;
         _queuedVoice = null;
-        final updated = await repository.updateVoiceGender(target);
-        // The last write to finish is the newest choice, because the loop is
-        // sequential — so this cannot store a superseded voice.
-        session.replaceUser(updated);
+        try {
+          final updated = await repository.updateVoiceGender(target);
+          // A late response must not sign a signed-out user back in, or write
+          // over a different account that signed in while it was in flight.
+          if (mounted && ref.read(sessionProvider).value?.id == updated.id) {
+            session.replaceUser(updated);
+          }
+        } catch (_) {
+          failed = true;
+          // A newer choice may still be queued. It is a separate write and worth
+          // attempting: dropping it would leave the account on neither voice,
+          // while the phone speaks the newer one.
+          if (_queuedVoice == null) break;
+        }
       }
-    } catch (_) {
-      _queuedVoice = null;
-      if (mounted) messenger.showSnackBar(SnackBar(content: Text(message)));
     } finally {
       _savingVoice = false;
+    }
+
+    if (failed && mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 }
