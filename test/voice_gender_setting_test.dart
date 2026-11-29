@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:agrisense/core/providers/session_provider.dart';
 import 'package:agrisense/core/providers/settings_provider.dart';
 import 'package:agrisense/core/theme/app_theme.dart';
-import 'package:agrisense/core/voice/voice_sync.dart';
 import 'package:agrisense/data/models/enums.dart';
 import 'package:agrisense/data/models/user.dart';
 import 'package:agrisense/data/providers.dart';
@@ -49,11 +48,14 @@ class _RecordingAuthRepository implements AuthRepository {
   /// path without breaking the ones that should succeed.
   String? failFor;
 
+  /// Fails every save, for the cases where two different choices have to fail.
+  bool failAll = false;
+
   @override
   Future<AppUser> updateVoiceGender(String voiceGender) async {
     attempted.add(voiceGender);
     if (gate != null) await gate!.future;
-    if (voiceGender == failFor) throw StateError('save failed');
+    if (failAll || voiceGender == failFor) throw StateError('save failed');
     saved.add(voiceGender);
     return _farmer.copyWith(voiceGender: voiceGender);
   }
@@ -249,32 +251,35 @@ void main() {
     expect(repository.saved, ['male', 'female']);
   });
 
-  test('one failed sync warns once, however many taps shared it', () async {
-    final container = ProviderContainer(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        authRepositoryProvider.overrideWithValue(repository),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    // The queue binds a choice to the account that was signed in at the tap.
-    await container.read(sessionProvider.future);
-
-    repository.failFor = 'male';
+  testWidgets('one failed sync warns once, however many taps shared it',
+      (tester) async {
+    repository.failAll = true;
     repository.gate = Completer<void>();
-    final sync = container.read(voiceSyncProvider);
 
-    final first = sync.save(accountId: _farmer.id, voice: 'male');
-    final second = sync.save(accountId: _farmer.id, voice: 'male');
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    // Two taps land while the first write is still in flight, so both handlers
+    // wait on the same drain and both see it fail.
+    await pickMale(tester);
+    await tester.pump();
+    await tester.ensureVisible(find.text('Female'));
+    await tester.tap(find.text('Female'));
+    await tester.pump();
+
     repository.gate!.complete();
+    await tester.pump();
+    // Long enough for the warning to animate in, which is when its display timer
+    // starts.
+    await tester.pump(const Duration(milliseconds: 500));
 
-    final results = await Future.wait([first, second]);
-    expect(results.map((r) => r.stored), [false, false]);
-    // Both taps waited on the same drain, so the same failure must not be
-    // reported twice.
-    expect(sync.claimWarning(results[0]), isTrue);
-    expect(sync.claimWarning(results[1]), isFalse);
+    expect(find.byType(SnackBar), findsOneWidget);
+
+    // A duplicate warning would be queued behind this one and take its place
+    // once it times out. Nothing takes its place.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   testWidgets('a save that lands after logout does not sign the user back in',

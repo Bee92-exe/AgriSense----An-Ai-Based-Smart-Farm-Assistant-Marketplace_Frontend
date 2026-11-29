@@ -141,9 +141,13 @@ void main() {
     // The app has always read Bangla in a female voice, and Google's Bangla
     // voice carries no gender in its name, so the locale itself has to count as
     // feminine — otherwise a male preference would take it by default.
+    //
+    // The male-named voice comes first on purpose: if the locale heuristic were
+    // dropped, neither candidate would match and the picker would fall back to
+    // the first one, so this ordering is what makes the test able to fail.
     final tts = _FakeTts([
-      {'name': 'Bangla Voice', 'locale': 'bn-bd', 'gender': 'unspecified'},
       {'name': 'Bangla Male', 'locale': 'bn-bd', 'gender': 'unspecified'},
+      {'name': 'Bangla Voice', 'locale': 'bn-bd', 'gender': 'unspecified'},
     ]);
     final speaker = TtsSpeaker(tts: tts, voiceGender: () => 'female');
 
