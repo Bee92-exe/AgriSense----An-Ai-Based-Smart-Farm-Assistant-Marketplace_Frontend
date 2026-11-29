@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+
+  path_filters:
+    - "!pubspec.lock"
+    - "!**/*.g.dart"
+    - "!**/*.freezed.dart"
+    - "!android/**"
+    - "!ios/**"
+    - "!web/**"
+    - "!**/build/**"
+    - "!assets/**"
+
+  path_instructions:
+    - path: "lib/features/**"
+      instructions: >
+        Flutter screens and widgets. Flag setState after dispose, a missing
+        mounted check before using BuildContext across an await, and user-facing
+        strings that bypass the l10n setup in l10n.yaml.
+    - path: "lib/data/**"
+      instructions: >
+        Data layer. Flag unhandled HTTP errors, missing null checks on parsed
+        JSON, and secrets or API keys committed in source.
+    - path: "lib/core/**"
+      instructions: >
+        Shared core (providers, router, voice, theme). Flag provider lifetimes
+        that leak across screens, and navigation that bypasses the router.
+    - path: "test/**"
+      instructions: >
+        Flag tests that would pass even if the feature were broken: assertions
+        on implementation details, no assertion at all, or a widget test that
+        never pumps past the first frame.
