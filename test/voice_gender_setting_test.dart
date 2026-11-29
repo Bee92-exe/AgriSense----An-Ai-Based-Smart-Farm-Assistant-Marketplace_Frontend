@@ -273,6 +273,11 @@ void main() {
     // starts.
     await tester.pump(const Duration(milliseconds: 500));
 
+    // Both taps have to have reached the save and both have to have failed, or a
+    // single warning would prove nothing about deduplication.
+    expect(repository.attempted, ['male', 'female']);
+    expect(repository.saved, isEmpty);
+
     expect(find.byType(SnackBar), findsOneWidget);
 
     // A duplicate warning would be queued behind this one and take its place
