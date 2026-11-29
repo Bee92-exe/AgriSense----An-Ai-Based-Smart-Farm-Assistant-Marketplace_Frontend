@@ -92,7 +92,16 @@ class RemoteAuthRepository implements AuthRepository {
       '/users/me',
       body: {'voiceGender': voiceGender},
     );
-    return AppUser.fromJson(data['user'] as Map<String, dynamic>);
+    final user = data['user'];
+    // Guarded rather than cast: a 200 without a user body would otherwise throw
+    // a TypeError out of the repository instead of a handled API error.
+    if (user is! Map<String, dynamic>) {
+      throw const ApiException(
+        code: 'server_error',
+        messageKey: 'stateErrorBody',
+      );
+    }
+    return AppUser.fromJson(user);
   }
 
   @override

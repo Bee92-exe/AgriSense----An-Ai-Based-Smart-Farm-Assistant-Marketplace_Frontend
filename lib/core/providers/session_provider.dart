@@ -29,7 +29,13 @@ class SessionNotifier extends AsyncNotifier<AppUser?> {
   Future<void> _seedVoice(AppUser? user) async {
     if (user == null) return;
     if (ref.read(settingsProvider).voiceGender == user.voiceGender) return;
-    await ref.read(settingsProvider.notifier).setVoiceGender(user.voiceGender);
+    try {
+      await ref.read(settingsProvider.notifier).setVoiceGender(user.voiceGender);
+    } catch (_) {
+      // A failed cache write must not fail the session. The user is signed in and
+      // the account still holds the real preference; the worst case is that this
+      // phone speaks in its cached voice until the next successful restore.
+    }
   }
 
   Future<void> login({required String mobile, required String password}) async {

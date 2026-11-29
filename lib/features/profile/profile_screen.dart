@@ -23,11 +23,25 @@ import '../../shell/farmer_shell.dart';
 /// densest screen in the app: a switch a farmer cannot hit is a setting they
 /// cannot change. Sunlight mode and language live here as well as on Home
 /// because this is where someone looks for them.
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  /// True while an account write for the voice is in flight.
+  bool _savingVoice = false;
+
+  /// The newest voice waiting to be written. Rapid taps coalesce onto the last
+  /// choice instead of racing: two writes in flight can commit out of order, and
+  /// the older one winning would leave the account on a voice the user had
+  /// already moved past.
+  String? _queuedVoice;
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppL10n.of(context);
     final p = context.palette;
     final user = ref.watch(currentUserProvider);
@@ -184,7 +198,7 @@ class ProfileScreen extends ConsumerWidget {
                       ButtonSegment(value: 'male', label: Text(l.voiceMale)),
                     ],
                     selected: {settings.voiceGender},
-                    onSelectionChanged: (s) => _changeVoice(context, ref, s.first),
+                    onSelectionChanged: (s) => _changeVoice(s.first),
                   ),
                 ),
                 const Divider(height: 1),
@@ -274,22 +288,42 @@ class ProfileScreen extends ConsumerWidget {
   /// so a failure here is said out loud rather than hidden: the change is real
   /// on this device, but the user should not be surprised when their other phone
   /// still speaks in the old voice.
-  Future<void> _changeVoice(
-    BuildContext context,
-    WidgetRef ref,
-    String value,
-  ) async {
+  ///
+  /// Writes are serialised. Two taps in quick succession would otherwise race,
+  /// and the older response arriving last would put the account back on a voice
+  /// the user had already left.
+  Future<void> _changeVoice(String value) async {
     final messenger = ScaffoldMessenger.of(context);
     final message = AppL10n.of(context).voiceSyncFailed;
+    final settings = ref.read(settingsProvider.notifier);
+    final session = ref.read(sessionProvider.notifier);
+    final repository = ref.read(authRepositoryProvider);
 
-    await ref.read(settingsProvider.notifier).setVoiceGender(value);
     try {
-      final updated = await ref.read(authRepositoryProvider).updateVoiceGender(value);
-      // Take the server's copy rather than the optimistic one, so anything else
-      // reading the session sees what was actually stored.
-      ref.read(sessionProvider.notifier).replaceUser(updated);
+      await settings.setVoiceGender(value);
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
+      // The device copy is what makes the next answer use the new voice; failing
+      // to persist it must not stop the account write from being attempted.
+    }
+
+    _queuedVoice = value;
+    if (_savingVoice) return;
+
+    _savingVoice = true;
+    try {
+      while (_queuedVoice != null) {
+        final target = _queuedVoice!;
+        _queuedVoice = null;
+        final updated = await repository.updateVoiceGender(target);
+        // The last write to finish is the newest choice, because the loop is
+        // sequential — so this cannot store a superseded voice.
+        session.replaceUser(updated);
+      }
+    } catch (_) {
+      _queuedVoice = null;
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      _savingVoice = false;
     }
   }
 }

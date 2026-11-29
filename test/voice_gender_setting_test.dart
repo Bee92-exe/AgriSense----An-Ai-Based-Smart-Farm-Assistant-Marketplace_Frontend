@@ -26,6 +26,11 @@ const _farmer = AppUser(
 /// Records what the screen asks the server to store, so the test can tell a real
 /// save from a toggle that only moved on screen.
 class _RecordingAuthRepository implements AuthRepository {
+  _RecordingAuthRepository({this.restored});
+
+  /// What a cold start finds on the account, or null for "nobody signed in".
+  final AppUser? restored;
+
   final List<String> saved = [];
 
   @override
@@ -57,7 +62,7 @@ class _RecordingAuthRepository implements AuthRepository {
   Future<void> logout() => throw UnimplementedError();
 
   @override
-  Future<AppUser?> restoreSession() async => null;
+  Future<AppUser?> restoreSession() async => restored;
 }
 
 void main() {
@@ -74,10 +79,13 @@ void main() {
     repository = _RecordingAuthRepository();
   });
 
-  Widget host() => ProviderScope(
+  /// `signedIn` short-circuits the session provider with a fixed user. The
+  /// seeding test leaves it false so the real SessionNotifier runs — otherwise
+  /// the test would prove nothing about the account-to-cache copy.
+  Widget host({bool signedIn = true}) => ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
-          currentUserProvider.overrideWithValue(_farmer),
+          if (signedIn) currentUserProvider.overrideWithValue(_farmer),
           authRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp(
@@ -117,17 +125,24 @@ void main() {
     expect(prefs.getString('settings.voice_gender'), 'male');
   });
 
-  testWidgets('shows the account voice as selected, not the device default',
+  testWidgets('restoring a session copies the account voice onto the device',
       (tester) async {
-    // The account says male while the device cache is still at its default.
-    // This is the second-phone case: the screen must reflect the account.
-    await prefs.setString('settings.voice_gender', 'male');
-    await tester.pumpWidget(host());
+    // A second phone: the device cache has never held a choice, but the account
+    // says male. Nothing but the seeding path can make the screen show male.
+    expect(prefs.getString('settings.voice_gender'), isNull);
+    repository = _RecordingAuthRepository(
+      restored: _farmer.copyWith(voiceGender: 'male'),
+    );
+
+    await tester.pumpWidget(host(signedIn: false));
     await tester.pumpAndSettle();
 
     final button = tester.widget<SegmentedButton<String>>(
       find.byType(SegmentedButton<String>).last,
     );
     expect(button.selected, {'male'});
+    // And it is written through, so the next launch starts from the account's
+    // voice without waiting for a restore.
+    expect(prefs.getString('settings.voice_gender'), 'male');
   });
 }

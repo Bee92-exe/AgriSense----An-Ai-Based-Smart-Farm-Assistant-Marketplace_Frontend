@@ -22,9 +22,16 @@ abstract interface class Speaker {
 }
 
 class TtsSpeaker implements Speaker {
-  TtsSpeaker({FlutterTts? tts}) : _tts = tts ?? FlutterTts();
+  TtsSpeaker({FlutterTts? tts, String Function()? voiceGender})
+      : _tts = tts ?? FlutterTts(),
+        _voiceGender = voiceGender ?? (() => 'female');
 
   final FlutterTts _tts;
+
+  /// Read on every utterance so a voice changed in Settings applies to the very
+  /// next answer, including on the device voice used when the server is down.
+  final String Function() _voiceGender;
+
   final Map<String, Map<String, String>?> _voiceCache = {};
   bool _configured = false;
 
@@ -83,9 +90,16 @@ class TtsSpeaker implements Speaker {
     _configured = true;
   }
 
-  /// The first voice whose locale matches, preferring a feminine name.
+  /// The first voice whose locale matches and whose gender is the one asked for,
+  /// preferring that gender's name and falling back to any match for the locale.
+  ///
+  /// The cache key includes the gender: keyed on the tag alone, the first voice
+  /// resolved for a language would be reused after the user switched, so the
+  /// fallback would keep speaking in the old gender.
   Future<Map<String, String>?> _voiceFor(String tag) async {
-    if (_voiceCache.containsKey(tag)) return _voiceCache[tag];
+    final gender = _voiceGender();
+    final key = '$tag:$gender';
+    if (_voiceCache.containsKey(key)) return _voiceCache[key];
     Map<String, String>? chosen;
     try {
       final raw = await _tts.getVoices;
@@ -102,13 +116,25 @@ class TtsSpeaker implements Speaker {
         });
       }
       if (candidates.isNotEmpty) {
-        chosen = candidates.firstWhere(_isFeminine, orElse: () => candidates.first);
+        final wanted = gender == 'male' ? _isMasculine : _isFeminine;
+        chosen = candidates.firstWhere(wanted, orElse: () => candidates.first);
       }
     } catch (_) {
       chosen = null;
     }
-    _voiceCache[tag] = chosen;
+    _voiceCache[key] = chosen;
     return chosen;
+  }
+
+  /// The mirror of [_isFeminine], for the phones that ship both.
+  ///
+  /// Deliberately conservative: a name that says neither is not claimed as male,
+  /// because reading Bangla in a female voice is what this app has always done
+  /// and a wrong guess would be a downgrade.
+  static bool _isMasculine(Map<String, String> voice) {
+    final name = (voice['name'] ?? '').toLowerCase();
+    if (name.contains('female') || name.contains('woman')) return false;
+    return name.contains('male') || name.contains('man');
   }
 
   /// Voice names are the only signal the platform gives us. Google's Bangla
@@ -149,7 +175,7 @@ final speakerProvider = Provider<Speaker>((ref) {
       // moment a setting changed.
       voiceGender: () => ref.read(settingsProvider).voiceGender,
     ),
-    fallback: TtsSpeaker(),
+    fallback: TtsSpeaker(voiceGender: () => ref.read(settingsProvider).voiceGender),
   );
 });
 
