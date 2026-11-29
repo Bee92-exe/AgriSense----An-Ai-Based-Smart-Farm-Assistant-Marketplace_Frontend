@@ -120,17 +120,35 @@ void main() {
 
   test('an unspecified label falls through to the name', () async {
     // Android sends no label at all and iOS sends "unspecified" for the voices
-    // it cannot classify, so the name heuristic has to still be reached.
+    // it cannot classify, so the name heuristic has to still be reached. Two
+    // candidates are needed for the test to mean anything: with one, the picker
+    // returns it whether or not the heuristic ever ran.
     final tts = _FakeTts([
-      {'name': 'Google Bangla', 'locale': 'bn-bd', 'gender': 'unspecified'},
+      {'name': 'Bangla Voice', 'locale': 'bn-bd', 'gender': 'unspecified'},
+      {'name': 'Bangla Male', 'locale': 'bn-bd', 'gender': 'unspecified'},
     ]);
     final speaker = TtsSpeaker(tts: tts, voiceGender: () => 'male');
 
     await speaker.speak('hello', languageCode: 'bn');
 
-    // The only voice on offer, and the Bangla name heuristic keeps it: reading
-    // Bangla in a female voice is the app's default, so it must not be dropped.
-    expect(tts.chosenVoice?['name'], 'Google Bangla');
+    // Only the name says which of the two is male, so picking the second one is
+    // what proves the label was ignored rather than obeyed.
+    expect(tts.chosenVoice?['name'], 'Bangla Male');
     expect(tts.spoken, 'hello');
+  });
+
+  test('a Bangla voice with no label stays feminine', () async {
+    // The app has always read Bangla in a female voice, and Google's Bangla
+    // voice carries no gender in its name, so the locale itself has to count as
+    // feminine — otherwise a male preference would take it by default.
+    final tts = _FakeTts([
+      {'name': 'Bangla Voice', 'locale': 'bn-bd', 'gender': 'unspecified'},
+      {'name': 'Bangla Male', 'locale': 'bn-bd', 'gender': 'unspecified'},
+    ]);
+    final speaker = TtsSpeaker(tts: tts, voiceGender: () => 'female');
+
+    await speaker.speak('hello', languageCode: 'bn');
+
+    expect(tts.chosenVoice?['name'], 'Bangla Voice');
   });
 }

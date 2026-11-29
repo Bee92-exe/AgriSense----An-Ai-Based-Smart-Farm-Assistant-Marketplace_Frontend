@@ -40,26 +40,56 @@ class VoiceSync {
   /// instead of starting a competing loop.
   Future<bool>? _draining;
 
+  /// Identifies the drain a save took part in. Taps that share a drain share its
+  /// outcome, and they must not each report it: one failed sync is one warning.
+  int _nextDrain = 0;
+  int _runningDrain = 0;
+  int _warnedDrain = 0;
+
   /// Applies the voice at once, then stores it on the account.
   ///
-  /// Returns true when the account ends up on the newest choice, false when the
-  /// last write failed. Callers use that only for on-screen feedback — the write
-  /// itself continues whether or not anyone is still listening.
+  /// The result says whether the account ended up on the newest choice, and
+  /// which drain decided it. Callers use that only for on-screen feedback — the
+  /// write itself continues whether or not anyone is still listening.
   ///
   /// [accountId] is the account that was signed in when the user tapped, not
   /// whichever account happens to be current when the request is finally sent.
   /// Passing null means nobody is signed in, so the device copy is the whole
   /// change.
-  Future<bool> save({String? accountId, required String voice}) {
+  Future<({bool stored, int drain})> save({
+    String? accountId,
+    required String voice,
+  }) {
     // The device copy is what the next speech request carries, so it is applied
     // first and without waiting: the tap has to take effect with no network.
     // Failing to cache it must not stop the account write from being attempted.
     unawaited(_cacheOnDevice(voice));
 
-    if (accountId == null) return Future<bool>.value(true);
+    if (accountId == null) {
+      return Future.value((stored: true, drain: _runningDrain));
+    }
 
     _queued = _VoiceRequest(accountId: accountId, voice: voice);
-    return _draining ??= _drain();
+
+    var running = _draining;
+    if (running == null) {
+      _runningDrain = ++_nextDrain;
+      running = _draining = _drain();
+    }
+    final drain = _runningDrain;
+    return running.then((stored) => (stored: stored, drain: drain));
+  }
+
+  /// True once per failed drain, however many taps shared it.
+  ///
+  /// Quick changes coalesce onto one drain, so every handler that awaited it
+  /// sees the same failure. Without this each of them would queue the same
+  /// warning and the farmer would be told the same thing once per tap.
+  bool claimWarning(({bool stored, int drain}) result) {
+    if (result.stored) return false;
+    if (_warnedDrain == result.drain) return false;
+    _warnedDrain = result.drain;
+    return true;
   }
 
   /// Drains queued choices one at a time, newest last.

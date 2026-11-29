@@ -294,10 +294,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // left over from one account must never be written against another.
     final accountId = ref.read(sessionProvider).value?.id;
 
-    final stored =
-        await ref.read(voiceSyncProvider).save(accountId: accountId, voice: value);
+    final result = await ref
+        .read(voiceSyncProvider)
+        .save(accountId: accountId, voice: value);
 
-    if (!stored && mounted) {
+    // `mounted` is checked first: `ref` is unusable once this screen is gone, and
+    // the save has already been made by then either way.
+    if (!result.stored &&
+        mounted &&
+        ref.read(voiceSyncProvider).claimWarning(result)) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }

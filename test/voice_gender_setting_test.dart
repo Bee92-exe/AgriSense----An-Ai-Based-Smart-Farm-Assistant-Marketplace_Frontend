@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:agrisense/core/providers/session_provider.dart';
 import 'package:agrisense/core/providers/settings_provider.dart';
 import 'package:agrisense/core/theme/app_theme.dart';
+import 'package:agrisense/core/voice/voice_sync.dart';
 import 'package:agrisense/data/models/enums.dart';
 import 'package:agrisense/data/models/user.dart';
 import 'package:agrisense/data/providers.dart';
@@ -228,6 +229,11 @@ void main() {
     await tester.tap(find.text('Female'));
     await tester.pump();
 
+    // The second choice is still waiting, not already sent: the drain is busy
+    // with the first. Without this the test would pass even if the second save
+    // had been fired immediately and never needed the queue.
+    expect(repository.attempted, ['male']);
+
     // Another tab replaces the Profile route. Nobody is signed out, so the save
     // is still owed to the account.
     showProfile.value = false;
@@ -239,7 +245,36 @@ void main() {
 
     // The queue outlived the screen: both writes reached the account, so the
     // phone and the account do not end up disagreeing about the voice.
+    expect(repository.attempted, ['male', 'female']);
     expect(repository.saved, ['male', 'female']);
+  });
+
+  test('one failed sync warns once, however many taps shared it', () async {
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        authRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    // The queue binds a choice to the account that was signed in at the tap.
+    await container.read(sessionProvider.future);
+
+    repository.failFor = 'male';
+    repository.gate = Completer<void>();
+    final sync = container.read(voiceSyncProvider);
+
+    final first = sync.save(accountId: _farmer.id, voice: 'male');
+    final second = sync.save(accountId: _farmer.id, voice: 'male');
+    repository.gate!.complete();
+
+    final results = await Future.wait([first, second]);
+    expect(results.map((r) => r.stored), [false, false]);
+    // Both taps waited on the same drain, so the same failure must not be
+    // reported twice.
+    expect(sync.claimWarning(results[0]), isTrue);
+    expect(sync.claimWarning(results[1]), isFalse);
   });
 
   testWidgets('a save that lands after logout does not sign the user back in',
