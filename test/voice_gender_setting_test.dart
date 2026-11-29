@@ -33,6 +33,11 @@ class _RecordingAuthRepository implements AuthRepository {
   /// What a cold start finds on the account, or null for "nobody signed in".
   final AppUser? restored;
 
+  /// Every write the screen asked for, including the ones that failed. [saved]
+  /// alone cannot tell "the first write failed" from "the first write was never
+  /// attempted", which is the difference the retry path is about.
+  final List<String> attempted = [];
+
   final List<String> saved = [];
 
   /// When set, saves wait on it — enough to interleave a logout or a second tap
@@ -45,6 +50,7 @@ class _RecordingAuthRepository implements AuthRepository {
 
   @override
   Future<AppUser> updateVoiceGender(String voiceGender) async {
+    attempted.add(voiceGender);
     if (gate != null) await gate!.future;
     if (voiceGender == failFor) throw StateError('save failed');
     saved.add(voiceGender);
@@ -93,7 +99,10 @@ void main() {
 
   /// Always runs the real SessionNotifier: pinning `currentUserProvider` would
   /// let these tests pass even if the saved voice never reached the session.
-  Widget host() => ProviderScope(
+  ///
+  /// [showProfile] lets a test take the Profile screen out of the tree while the
+  /// same container stays alive, which is what tapping another tab does.
+  Widget host({ValueNotifier<bool>? showProfile}) => ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           authRepositoryProvider.overrideWithValue(repository),
@@ -109,7 +118,14 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppL10n.supportedLocales,
-          home: const ProfileScreen(),
+          home: showProfile == null
+              ? const ProfileScreen()
+              : ValueListenableBuilder<bool>(
+                  valueListenable: showProfile,
+                  builder: (_, show, _) => show
+                      ? const ProfileScreen()
+                      : const SizedBox.shrink(),
+                ),
         ),
       );
 
@@ -184,11 +200,46 @@ void main() {
     repository.gate!.complete();
     await tester.pumpAndSettle();
 
+    // The first write was really attempted and really failed; asserting only on
+    // [saved] would pass just as well if Male had never been sent at all.
+    expect(repository.attempted, ['male', 'female']);
     // The queued choice was attempted rather than discarded...
     expect(repository.saved, ['female']);
     // ...and because it succeeded, the account does hold the newest choice, so
     // there is nothing to warn the user about.
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a choice queued when Profile is unmounted is still saved',
+      (tester) async {
+    repository.gate = Completer<void>();
+    final showProfile = ValueNotifier<bool>(true);
+    addTearDown(showProfile.dispose);
+
+    await tester.pumpWidget(host(showProfile: showProfile));
+    await tester.pumpAndSettle();
+
+    // The first choice starts a write that will not finish until the gate opens.
+    await pickMale(tester);
+    await tester.pump();
+
+    // The second choice lands while that write is still in flight.
+    await tester.ensureVisible(find.text('Female'));
+    await tester.tap(find.text('Female'));
+    await tester.pump();
+
+    // Another tab replaces the Profile route. Nobody is signed out, so the save
+    // is still owed to the account.
+    showProfile.value = false;
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileScreen), findsNothing);
+
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+
+    // The queue outlived the screen: both writes reached the account, so the
+    // phone and the account do not end up disagreeing about the voice.
+    expect(repository.saved, ['male', 'female']);
   });
 
   testWidgets('a save that lands after logout does not sign the user back in',

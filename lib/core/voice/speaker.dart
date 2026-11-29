@@ -113,10 +113,10 @@ class TtsSpeaker implements Speaker {
         candidates.add({
           'name': (entry['name'] ?? '').toString(),
           'locale': locale,
-          // iOS 13+ reports AVSpeechSynthesisVoiceGender as a number. The
-          // plugin's own docs describe it as "gender" and the Swift side only
-          // sets it on iOS 13+, so it is carried when present and ignored by
-          // setVoice, which reads only name and locale.
+          // iOS 13+ labels the voice with AVSpeechSynthesisVoiceGender and the
+          // plugin forwards it as "male", "female" or "unspecified". Android
+          // sends nothing. It is carried when present and ignored by setVoice,
+          // which reads only name and locale.
           if (entry['gender'] != null) 'gender': entry['gender'].toString(),
         });
       }
@@ -144,22 +144,45 @@ class TtsSpeaker implements Speaker {
 
   /// Prefers the platform's own gender label, then falls back to the name.
   ///
-  /// iOS 13+ reports `AVSpeechSynthesisVoiceGender` as 1 = male, 2 = female,
-  /// which is what makes voices like Daniel and Samantha resolvable at all —
-  /// "Samantha" carries no gender in its name. Android reports no label, so the
-  /// name heuristics below still do the work there.
+  /// iOS 13+ reports `AVSpeechSynthesisVoiceGender`, and the plugin forwards it
+  /// as the case name — `"male"`, `"female"` or `"unspecified"` — not as a
+  /// number. That label is what makes voices like Daniel and Samantha resolvable
+  /// at all: "Samantha" carries no gender in its name and in fact contains
+  /// "man". Android reports no label, so the name heuristics below still do the
+  /// work there; `"unspecified"` matches neither check and falls through to them
+  /// as well.
   static bool _reportsFemale(Map<String, String> voice) {
-    final reported = voice['gender'];
-    if (reported == '2') return true;
-    if (reported == '1') return false;
+    switch (_reportedGender(voice)) {
+      case 'female':
+        return true;
+      case 'male':
+        return false;
+    }
     return _isFeminine(voice);
   }
 
   static bool _reportsMale(Map<String, String> voice) {
-    final reported = voice['gender'];
-    if (reported == '1') return true;
-    if (reported == '2') return false;
+    switch (_reportedGender(voice)) {
+      case 'male':
+        return true;
+      case 'female':
+        return false;
+    }
     return _isMasculine(voice);
+  }
+
+  /// The platform label, normalised, or null when there is nothing usable.
+  ///
+  /// The numeric forms are kept as well: some engines and older plugin builds
+  /// have reported 1 = male and 2 = female, and accepting both costs nothing.
+  static String? _reportedGender(Map<String, String> voice) {
+    switch ((voice['gender'] ?? '').trim().toLowerCase()) {
+      case '1' || 'male':
+        return 'male';
+      case '2' || 'female':
+        return 'female';
+    }
+    return null;
   }
 
   /// Voice names are the only signal Android gives us. Google's Bangla

@@ -50,10 +50,11 @@ void main() {
   // a binding before the fake subclass can even be built.
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  // iOS 13+ labels each voice numerically; the names alone do not say.
+  // iOS 13+ labels each voice with AVSpeechSynthesisVoiceGender, which the
+  // plugin forwards as the case name. The names alone do not say.
   final iosVoices = <Map<String, String>>[
-    {'name': 'Samantha', 'locale': 'en-us', 'gender': '2'},
-    {'name': 'Daniel', 'locale': 'en-us', 'gender': '1'},
+    {'name': 'Samantha', 'locale': 'en-us', 'gender': 'female'},
+    {'name': 'Daniel', 'locale': 'en-us', 'gender': 'male'},
   ];
 
   test('picks the male voice the platform labels as male', () async {
@@ -94,7 +95,7 @@ void main() {
   test('falls back to the only voice when the platform has no matching one',
       () async {
     final tts = _FakeTts([
-      {'name': 'Samantha', 'locale': 'en-us', 'gender': '2'},
+      {'name': 'Samantha', 'locale': 'en-us', 'gender': 'female'},
     ]);
     final speaker = TtsSpeaker(tts: tts, voiceGender: () => 'male');
 
@@ -102,6 +103,34 @@ void main() {
 
     // Speaking in the wrong gender beats not speaking at all.
     expect(tts.chosenVoice?['name'], 'Samantha');
+    expect(tts.spoken, 'hello');
+  });
+
+  test('reads the numeric labels older engines report', () async {
+    final tts = _FakeTts([
+      {'name': 'Samantha', 'locale': 'en-us', 'gender': '2'},
+      {'name': 'Daniel', 'locale': 'en-us', 'gender': '1'},
+    ]);
+    final speaker = TtsSpeaker(tts: tts, voiceGender: () => 'male');
+
+    await speaker.speak('hello', languageCode: 'en');
+
+    expect(tts.chosenVoice?['name'], 'Daniel');
+  });
+
+  test('an unspecified label falls through to the name', () async {
+    // Android sends no label at all and iOS sends "unspecified" for the voices
+    // it cannot classify, so the name heuristic has to still be reached.
+    final tts = _FakeTts([
+      {'name': 'Google Bangla', 'locale': 'bn-bd', 'gender': 'unspecified'},
+    ]);
+    final speaker = TtsSpeaker(tts: tts, voiceGender: () => 'male');
+
+    await speaker.speak('hello', languageCode: 'bn');
+
+    // The only voice on offer, and the Bangla name heuristic keeps it: reading
+    // Bangla in a female voice is the app's default, so it must not be dropped.
+    expect(tts.chosenVoice?['name'], 'Google Bangla');
     expect(tts.spoken, 'hello');
   });
 }

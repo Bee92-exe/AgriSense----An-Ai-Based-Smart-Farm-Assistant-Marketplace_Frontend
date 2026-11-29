@@ -11,8 +11,8 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/states.dart';
+import '../../core/voice/voice_sync.dart';
 import '../../data/models/enums.dart';
-import '../../data/providers.dart';
 import '../../core/utils/labels.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shell/farmer_shell.dart';
@@ -31,15 +31,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  /// True while an account write for the voice is in flight.
-  bool _savingVoice = false;
-
-  /// The newest voice waiting to be written. Rapid taps coalesce onto the last
-  /// choice instead of racing: two writes in flight can commit out of order, and
-  /// the older one winning would leave the account on a voice the user had
-  /// already moved past.
-  String? _queuedVoice;
-
   @override
   Widget build(BuildContext context) {
     final l = AppL10n.of(context);
@@ -289,66 +280,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   /// on this device, but the user should not be surprised when their other phone
   /// still speaks in the old voice.
   ///
-  /// Writes are serialised. Two taps in quick succession would otherwise race,
-  /// and the older response arriving last would put the account back on a voice
-  /// the user had already left.
+  /// The save itself belongs to [voiceSyncProvider], which outlives this screen.
+  /// Tapping another tab replaces the Profile route without signing anyone out,
+  /// and a write owned by the widget would be dropped with it — leaving the
+  /// account on the older voice. Everything read from `context` or `ref` here is
+  /// taken before the first await, and the mounted check below guards only the
+  /// warning, never the save.
   Future<void> _changeVoice(String value) async {
     final messenger = ScaffoldMessenger.of(context);
     final message = AppL10n.of(context).voiceSyncFailed;
-    final settings = ref.read(settingsProvider.notifier);
-    final session = ref.read(sessionProvider.notifier);
-    final repository = ref.read(authRepositoryProvider);
-
-    try {
-      await settings.setVoiceGender(value);
-    } catch (_) {
-      // The device copy is what makes the next answer use the new voice; failing
-      // to persist it must not stop the account write from being attempted.
-    }
-
-    // Which account this choice belongs to. The request carries whichever token
-    // is current when it is sent, so a queued choice left over from one account
-    // must never be written against another.
+    // The account this choice belongs to, captured at the tap: the request
+    // carries whichever token is current when it is sent, so a queued choice
+    // left over from one account must never be written against another.
     final accountId = ref.read(sessionProvider).value?.id;
-    if (accountId == null) return;
 
-    _queuedVoice = value;
-    if (_savingVoice) return;
+    final stored =
+        await ref.read(voiceSyncProvider).save(accountId: accountId, voice: value);
 
-    _savingVoice = true;
-    var failed = false;
-    try {
-      while (_queuedVoice != null) {
-        if (!mounted || ref.read(sessionProvider).value?.id != accountId) {
-          // Signed out, or signed in as someone else, while this was pending.
-          _queuedVoice = null;
-          break;
-        }
-        final target = _queuedVoice!;
-        _queuedVoice = null;
-        try {
-          final updated = await repository.updateVoiceGender(target);
-          // Only the newest choice's outcome is reported, so a later success
-          // clears an earlier failure: the account does hold the right voice.
-          failed = false;
-          // A late response must not sign a signed-out user back in, or write
-          // over a different account that signed in while it was in flight.
-          if (mounted && ref.read(sessionProvider).value?.id == updated.id) {
-            session.replaceUser(updated);
-          }
-        } catch (_) {
-          failed = true;
-          // A newer choice may still be queued. It is a separate write and worth
-          // attempting: dropping it would leave the account on neither voice,
-          // while the phone speaks the newer one.
-          if (_queuedVoice == null) break;
-        }
-      }
-    } finally {
-      _savingVoice = false;
-    }
-
-    if (failed && mounted) {
+    if (!stored && mounted) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
