@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../data/providers.dart';
+import '../providers/settings_provider.dart';
 import 'server_speaker.dart';
 
 /// Reading things out loud.
@@ -141,7 +142,13 @@ class TtsSpeaker implements Speaker {
 /// speaker died with the widget that started it.
 final speakerProvider = Provider<Speaker>((ref) {
   return FallbackSpeaker(
-    primary: ServerTtsSpeaker(client: ref.watch(apiClientProvider)),
+    primary: ServerTtsSpeaker(
+      client: ref.watch(apiClientProvider),
+      // Read through the notifier rather than watching the settings: watching
+      // would rebuild the provider and cut off whatever is being spoken the
+      // moment a setting changed.
+      voiceGender: () => ref.read(settingsProvider).voiceGender,
+    ),
     fallback: TtsSpeaker(),
   );
 });

@@ -61,6 +61,7 @@ class AppUser {
     this.language = 'bn',
     this.highContrast = false,
     this.voiceMode = false,
+    this.voiceGender = 'female',
     this.vendor,
     this.expert,
   });
@@ -80,6 +81,14 @@ class AppUser {
   final String language;
   final bool highContrast;
   final bool voiceMode;
+
+  /// 'female' or 'male', as stored on the account.
+  ///
+  /// The server is the source of truth here, unlike [language] and
+  /// [highContrast] which the profile endpoint still reports as constants: this
+  /// one changes what the server synthesises, so the app has to know it to show
+  /// the right selection after a fresh login on another phone.
+  final String voiceGender;
   final VendorProfile? vendor;
   final ExpertProfile? expert;
 
@@ -118,6 +127,7 @@ class AppUser {
         language: json['language'] as String? ?? 'bn',
         highContrast: json['high_contrast'] as bool? ?? false,
         voiceMode: json['voice_mode'] as bool? ?? false,
+        voiceGender: json['voice_gender'] as String? ?? 'female',
         vendor: json['vendor'] == null
             ? null
             : VendorProfile.fromJson(json['vendor'] as Map<String, dynamic>),
@@ -138,6 +148,7 @@ class AppUser {
         'language': language,
         'high_contrast': highContrast,
         'voice_mode': voiceMode,
+        'voice_gender': voiceGender,
         if (vendor != null)
           'vendor': {
             'shop_name': vendor!.shopName,
@@ -159,6 +170,7 @@ class AppUser {
     String? language,
     bool? highContrast,
     bool? voiceMode,
+    String? voiceGender,
     AccountStatus? status,
   }) =>
       AppUser(
@@ -173,6 +185,7 @@ class AppUser {
         language: language ?? this.language,
         highContrast: highContrast ?? this.highContrast,
         voiceMode: voiceMode ?? this.voiceMode,
+        voiceGender: voiceGender ?? this.voiceGender,
         vendor: vendor,
         expert: expert,
       );

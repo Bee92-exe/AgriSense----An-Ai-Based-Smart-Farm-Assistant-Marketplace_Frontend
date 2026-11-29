@@ -135,6 +135,12 @@ abstract interface class AuthRepository {
 
   Future<void> logout();
 
+  /// Stores the voice the account's answers should be read in.
+  ///
+  /// Returns the updated user so the caller can trust the server's value rather
+  /// than its own optimistic copy. 'female' or 'male'.
+  Future<AppUser> updateVoiceGender(String voiceGender);
+
   /// Restores a session from secure storage on cold start, or null.
   Future<AppUser?> restoreSession();
 }

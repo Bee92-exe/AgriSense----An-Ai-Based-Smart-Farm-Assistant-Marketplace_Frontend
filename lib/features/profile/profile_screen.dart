@@ -12,6 +12,7 @@ import '../../core/widgets/app_screen.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/states.dart';
 import '../../data/models/enums.dart';
+import '../../data/providers.dart';
 import '../../core/utils/labels.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shell/farmer_shell.dart';
@@ -173,6 +174,21 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 _SettingRow(
+                  icon: Icons.record_voice_over_rounded,
+                  title: l.profileVoiceGender,
+                  subtitle: l.profileVoiceGenderHint,
+                  stacked: true,
+                  trailing: SegmentedButton<String>(
+                    segments: [
+                      ButtonSegment(value: 'female', label: Text(l.voiceFemale)),
+                      ButtonSegment(value: 'male', label: Text(l.voiceMale)),
+                    ],
+                    selected: {settings.voiceGender},
+                    onSelectionChanged: (s) => _changeVoice(context, ref, s.first),
+                  ),
+                ),
+                const Divider(height: 1),
+                _SettingRow(
                   icon: Icons.notifications_active_outlined,
                   title: l.profileNotifications,
                   trailing: Switch(
@@ -249,6 +265,32 @@ class ProfileScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// Applies the voice at once, then stores it on the account.
+  ///
+  /// The local setting is what the speech request carries, so the tap takes
+  /// effect even with no network. The account copy is what a second phone reads,
+  /// so a failure here is said out loud rather than hidden: the change is real
+  /// on this device, but the user should not be surprised when their other phone
+  /// still speaks in the old voice.
+  Future<void> _changeVoice(
+    BuildContext context,
+    WidgetRef ref,
+    String value,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = AppL10n.of(context).voiceSyncFailed;
+
+    await ref.read(settingsProvider.notifier).setVoiceGender(value);
+    try {
+      final updated = await ref.read(authRepositoryProvider).updateVoiceGender(value);
+      // Take the server's copy rather than the optimistic one, so anything else
+      // reading the session sees what was actually stored.
+      ref.read(sessionProvider.notifier).replaceUser(updated);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 }
 

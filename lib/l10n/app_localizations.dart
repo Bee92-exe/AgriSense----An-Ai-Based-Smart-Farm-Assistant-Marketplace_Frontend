@@ -1351,6 +1351,36 @@ abstract class AppL10n {
   /// **'ফলাফল নিজে থেকে পড়ে শোনানো হবে'**
   String get profileVoiceModeHint;
 
+  /// No description provided for @profileVoiceGender.
+  ///
+  /// In bn, this message translates to:
+  /// **'কণ্ঠস্বর'**
+  String get profileVoiceGender;
+
+  /// No description provided for @profileVoiceGenderHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'উত্তর কোন কণ্ঠে পড়ে শোনানো হবে'**
+  String get profileVoiceGenderHint;
+
+  /// No description provided for @voiceFemale.
+  ///
+  /// In bn, this message translates to:
+  /// **'নারী'**
+  String get voiceFemale;
+
+  /// No description provided for @voiceMale.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুরুষ'**
+  String get voiceMale;
+
+  /// No description provided for @voiceSyncFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'কণ্ঠস্বর এই ফোনে বদলেছে, কিন্তু অ্যাকাউন্টে সংরক্ষণ হয়নি'**
+  String get voiceSyncFailed;
+
   /// No description provided for @profileNotifications.
   ///
   /// In bn, this message translates to:
