@@ -16,7 +16,11 @@ abstract interface class Speaker {
   /// rather than offering a control that does nothing.
   bool get isAvailable;
 
-  Future<void> speak(String text, {required String languageCode});
+  /// Returns whether anything was actually heard. A speaker that fails without
+  /// saying so leaves [FallbackSpeaker] unable to tell "spoke" from "tried and
+  /// produced silence", which is how a phone with a perfectly good device voice
+  /// played nothing at all.
+  Future<bool> speak(String text, {required String languageCode});
 
   Future<void> stop();
 }
@@ -43,15 +47,17 @@ class TtsSpeaker implements Speaker {
   bool get isAvailable => _available;
 
   @override
-  Future<void> speak(String text, {required String languageCode}) async {
-    if (text.trim().isEmpty) return;
+  Future<bool> speak(String text, {required String languageCode}) async {
+    if (text.trim().isEmpty) return false;
     final tag = languageCode == 'en' ? 'en-US' : 'bn-BD';
     try {
       await _configure(tag);
       await _tts.stop();
       await _tts.speak(text);
+      return true;
     } catch (_) {
       _available = false;
+      return false;
     }
   }
 
@@ -235,7 +241,7 @@ class SilentSpeaker implements Speaker {
   bool get isAvailable => false;
 
   @override
-  Future<void> speak(String text, {required String languageCode}) async {}
+  Future<bool> speak(String text, {required String languageCode}) async => false;
 
   @override
   Future<void> stop() async {}

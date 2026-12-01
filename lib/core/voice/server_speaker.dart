@@ -42,6 +42,15 @@ class ServerTtsSpeaker implements Speaker {
   /// syllable.
   AudioPlayer? _player;
 
+  /// The in-flight construction. Without it two overlapping `speak()` calls both
+  /// see `_player == null` while the first awaits `setReleaseMode`, and each
+  /// builds a player — the loser's element is then orphaned.
+  Future<AudioPlayer>? _playerBuild;
+
+  /// Bumped by every `speak()` and by [stop]. A superseded reading compares it
+  /// and gives up instead of carrying on with its next chunk.
+  int _generation = 0;
+
   /// The clip currently being spoken, completed by [stop] as well as by the end
   /// of the audio.
   Completer<void>? _playing;
@@ -62,11 +71,19 @@ class ServerTtsSpeaker implements Speaker {
   /// nothing until the page is reloaded (bluefireteam/audioplayers#1696). Read
   /// aloud is tapped repeatedly in one session, so the player must outlive a
   /// clip, which is exactly what `ReleaseMode.stop` keeps it for.
-  Future<AudioPlayer> _ensurePlayer() async {
+  Future<AudioPlayer> _ensurePlayer() {
     final existing = _player;
-    if (existing != null) return existing;
+    if (existing != null) return Future.value(existing);
+    return _playerBuild ??= _createPlayer();
+  }
+
+  Future<AudioPlayer> _createPlayer() async {
     final created = AudioPlayer();
-    await created.setReleaseMode(ReleaseMode.stop);
+    try {
+      await created.setReleaseMode(ReleaseMode.stop);
+    } catch (_) {
+      // Leave the default mode rather than failing the attempt outright.
+    }
     _player = created;
     return created;
   }
@@ -75,6 +92,7 @@ class ServerTtsSpeaker implements Speaker {
   Future<void> _discardPlayer() async {
     final player = _player;
     _player = null;
+    _playerBuild = null;
     try {
       await player?.dispose();
     } catch (_) {
@@ -83,13 +101,20 @@ class ServerTtsSpeaker implements Speaker {
   }
 
   @override
-  Future<void> speak(String text, {required String languageCode}) async {
-    if (!_available || text.trim().isEmpty) return;
+  Future<bool> speak(String text, {required String languageCode}) async {
+    if (!_available || text.trim().isEmpty) return false;
     _cancelled = false;
+    // A reading that starts now supersedes any earlier one. `_cancelled` alone
+    // cannot express that: the new call has just cleared it, so the old loop
+    // would see "not cancelled" and keep talking.
+    final generation = ++_generation;
 
     final language = languageCode == 'en' ? 'en' : 'bn';
     for (final chunk in _chunks(text)) {
-      if (_cancelled) return;
+      // True, not false: a cancelled reading has done what was asked of it, and
+      // reporting failure would send the same text to the device voice after the
+      // farmer pressed stop.
+      if (_cancelled || generation != _generation) return true;
       try {
         final response = await _client.post(
           '/ai/tts',
@@ -105,20 +130,33 @@ class ServerTtsSpeaker implements Speaker {
         final audio = response['audio_base64'];
         if (audio is! String || audio.isEmpty) {
           _available = false;
-          return;
+          return false;
         }
+
+        // Stop can arrive while the request is in flight; without this check the
+        // clip starts playing after the control has already gone back to idle.
+        if (_cancelled || generation != _generation) return true;
 
         final player = await _ensurePlayer();
         await player.stop();
+        if (_cancelled || generation != _generation) return true;
 
         // Awaiting the stream directly would keep [stop] from ending the wait,
         // so the completer is completed by either the end of the clip or the
         // farmer tapping stop.
         final done = Completer<void>();
         _playing = done;
-        final subscription = player.onPlayerComplete.listen((_) {
-          if (!done.isCompleted) done.complete();
-        });
+        final subscription = player.onPlayerComplete.listen(
+          (_) {
+            if (!done.isCompleted) done.complete();
+          },
+          // A media error after `play()` returns never reaches the catch below
+          // on its own: without this the wait never ends and the control stays
+          // in its "speaking" state until something else completes it.
+          onError: (Object error) {
+            if (!done.isCompleted) done.completeError(error);
+          },
+        );
         try {
           await player.play(
             BytesSource(
@@ -141,21 +179,23 @@ class ServerTtsSpeaker implements Speaker {
         if (error.statusCode == 503 || error.code == 'network_error') {
           _available = false;
         }
-        return;
+        return false;
       } catch (_) {
         // A playback failure is about this attempt, not about the session: drop
         // the player so the next tap starts from a clean one. Marking the
         // speaker unavailable here is what made the button silently dead until
         // the page was reloaded.
         await _discardPlayer();
-        return;
+        return false;
       }
     }
+    return true;
   }
 
   @override
   Future<void> stop() async {
     _cancelled = true;
+    _generation += 1;
     final playing = _playing;
     if (playing != null && !playing.isCompleted) playing.complete();
     try {
@@ -206,14 +246,14 @@ class FallbackSpeaker implements Speaker {
   bool get isAvailable => primary.isAvailable || fallback.isAvailable;
 
   @override
-  Future<void> speak(String text, {required String languageCode}) async {
+  Future<bool> speak(String text, {required String languageCode}) async {
     if (primary.isAvailable) {
-      await primary.speak(text, languageCode: languageCode);
-      // The primary marks itself unavailable when it fails, which is the signal
-      // to re-speak this same text through the fallback.
-      if (primary.isAvailable) return;
+      // The return value is the signal, not `isAvailable`: a playback failure is
+      // reported without disabling the server voice for the session, and reading
+      // only the flag is what left the phone silent with a working device voice.
+      if (await primary.speak(text, languageCode: languageCode)) return true;
     }
-    await fallback.speak(text, languageCode: languageCode);
+    return fallback.speak(text, languageCode: languageCode);
   }
 
   @override
