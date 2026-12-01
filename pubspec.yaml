@@ -49,6 +49,7 @@ dependencies:
   uuid: ^4.6.0
   flutter_secure_storage: ^11.2.0
   audioplayers: ^6.8.1
+  url_launcher: ^6.3.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

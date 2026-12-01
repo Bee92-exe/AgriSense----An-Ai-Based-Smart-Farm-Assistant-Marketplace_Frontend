@@ -12,6 +12,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/read_aloud.dart';
+import '../../core/widgets/source_credit.dart';
 import '../../core/widgets/states.dart';
 import '../../data/models/news_item.dart';
 import '../../data/providers.dart';
@@ -119,9 +120,18 @@ class _Body extends StatelessWidget {
         const SizedBox(height: Space.sm),
         Text(item.title(locale), style: context.texts.titleLarge),
         const SizedBox(height: Space.xs),
-        Text(
-          '${item.source.name} · ${f.longDate(item.publishedAt)}',
-          style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SourceCredit(
+              source: item.source,
+              style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
+            ),
+            Text(
+              ' · ${f.longDate(item.publishedAt)}',
+              style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
+            ),
+          ],
         ),
         const SizedBox(height: Space.md),
 

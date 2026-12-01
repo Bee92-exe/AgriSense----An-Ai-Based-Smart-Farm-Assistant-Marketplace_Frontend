@@ -10,6 +10,7 @@ import '../../core/widgets/ambience.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
 import '../../core/widgets/badges.dart';
+import '../../core/widgets/source_credit.dart';
 import '../../core/widgets/states.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/news_item.dart';
@@ -263,8 +264,8 @@ class _NewsTile extends ConsumerWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     SeverityChip(severity: item.severity, compact: true),
-                    Text(
-                      item.source.name,
+                    SourceCredit(
+                      source: item.source,
                       style: context.texts.bodySmall
                           ?.copyWith(color: p.onSurfaceMuted),
                     ),
