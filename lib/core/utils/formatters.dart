@@ -43,8 +43,12 @@ class AppFormat {
       value is DateTime ? value : DateTime.parse(value as String);
 
   /// `12/06/2026` in the locale's own pattern.
+  ///
+  /// Converted to local time first: an offset-bearing timestamp from the API is
+  /// a UTC instant, and formatting it as-is shows the UTC day. A story published
+  /// at 23:30 in Dhaka would otherwise be dated the day before.
   String shortDate(dynamic value) =>
-      DateFormat.yMd(localeName).format(_asDate(value));
+      DateFormat.yMd(localeName).format(_asDate(value).toLocal());
 
   /// `১২ জুন, ২০২৬`
   String longDate(dynamic value) =>

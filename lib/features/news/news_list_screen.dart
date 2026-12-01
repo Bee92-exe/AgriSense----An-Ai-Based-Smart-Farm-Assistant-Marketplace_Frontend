@@ -35,7 +35,10 @@ class _NewsFilter extends Notifier<NewsQuery> {
 final _newsFilterProvider =
     NotifierProvider<_NewsFilter, NewsQuery>(_NewsFilter.new);
 
-final _newsListProvider = FutureProvider<List<NewsItem>>((ref) async {
+/// Auto-disposed so closing the tab drops the feed: a plain FutureProvider keeps
+/// its last value for the life of the app, and reopening News with the same
+/// filters would show that instead of fetching again.
+final _newsListProvider = FutureProvider.autoDispose<List<NewsItem>>((ref) async {
   final query = ref.watch(_newsFilterProvider);
   return ref.watch(newsRepositoryProvider).list(query: query);
 });
@@ -55,11 +58,22 @@ class NewsListScreen extends ConsumerStatefulWidget {
 class _NewsListScreenState extends ConsumerState<NewsListScreen> {
   /// A daily feed must look daily when the app returns to the foreground, not
   /// only after the refresh button is tapped.
-  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
-    onResume: () {
-      if (mounted) ref.invalidate(_newsListProvider);
-    },
-  );
+  ///
+  /// Built in initState, not as a lazy `late` initializer: a `late` field is
+  /// only evaluated when it is first read, and the only read here was in
+  /// `dispose` — so the listener was created at teardown and never heard a
+  /// resume while the screen was actually visible.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (mounted) ref.invalidate(_newsListProvider);
+      },
+    );
+  }
 
   @override
   void dispose() {
