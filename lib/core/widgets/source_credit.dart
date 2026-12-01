@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/link.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/news_item.dart';
+import '../theme/app_metrics.dart';
 
 /// Who published an item, with a way back to the original when the source
 /// recorded a link.
@@ -12,10 +14,19 @@ import '../../data/models/news_item.dart';
 /// http(s) URL renders as a link and anything else stays plain text — never a
 /// label that looks tappable and does nothing.
 class SourceCredit extends StatelessWidget {
-  const SourceCredit({super.key, required this.source, this.style});
+  const SourceCredit({
+    super.key,
+    required this.source,
+    this.style,
+    this.launcher,
+  });
 
   final NewsSource source;
   final TextStyle? style;
+
+  /// How the URL is opened. Production uses the platform browser; tests inject
+  /// their own so a tap can be asserted without launching anything.
+  final Future<void> Function(Uri uri)? launcher;
 
   @override
   Widget build(BuildContext context) {
@@ -24,18 +35,46 @@ class SourceCredit extends StatelessWidget {
       return Text(source.name, style: style);
     }
 
-    return Semantics(
-      link: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(6),
-        onTap: () => unawaited(_open(uri)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Text(
-            source.name,
-            style: style?.copyWith(
-              decoration: TextDecoration.underline,
-              decorationColor: style?.color,
+    final open = launcher ?? _open;
+
+    // `Link` is what makes this a link on the web: it renders a real `<a href>`,
+    // so a screen reader offers it while navigating by link and the browser
+    // shows the destination. A bare `InkWell` with `Semantics(link: true)`
+    // announces a link that has nowhere to go.
+    return Link(
+      uri: uri,
+      target: LinkTarget.blank,
+      builder: (context, followLink) => Semantics(
+        link: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: () {
+            // An injected launcher wins: it is the seam tests use, and it must
+            // not be shadowed by the delegate's own navigation.
+            final custom = launcher;
+            if (custom != null) {
+              unawaited(custom(uri));
+              return;
+            }
+            // On web the widget owns the navigation; on native the delegate
+            // calls url_launcher itself.
+            final follow = followLink;
+            unawaited(follow != null ? follow() : open(uri));
+          },
+          child: ConstrainedBox(
+            // A single line of bodySmall is well under the tap minimum, and a
+            // miss here opens nothing at all — this is a credit line, not a
+            // dense toolbar, so the height is worth the pixels.
+            constraints: const BoxConstraints(minHeight: Sizes.minTapTarget),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                source.name,
+                style: style?.copyWith(
+                  decoration: TextDecoration.underline,
+                  decorationColor: style?.color,
+                ),
+              ),
             ),
           ),
         ),

@@ -1,3 +1,4 @@
+import 'package:agrisense/core/theme/app_metrics.dart';
 import 'package:agrisense/core/widgets/source_credit.dart';
 import 'package:agrisense/data/models/news_item.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,44 @@ void main() {
     expect(find.text('কৃষি বার্তা ২৪'), findsOneWidget);
     expect(find.byType(InkWell), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('কৃষি বার্তা ২৪')), findsOneWidget);
+  });
+
+  testWidgets('tapping the credit opens the publisher URL', (tester) async {
+    // Finding the InkWell proves nothing on its own: a no-op callback, or one
+    // that opened the wrong address, would pass just as well.
+    Uri? opened;
+    await tester.pumpWidget(
+      _host(
+        SourceCredit(
+          source: const NewsSource(
+            name: 'কৃষি বার্তা ২৪',
+            url: 'https://www.krishibarta24.com/cultivation/news/505',
+          ),
+          launcher: (uri) async => opened = uri,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell));
+    await tester.pump();
+
+    expect(opened?.toString(), 'https://www.krishibarta24.com/cultivation/news/505');
+  });
+
+  testWidgets('the tap target meets the minimum size', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const SourceCredit(
+          source: NewsSource(
+            name: 'কৃষি বার্তা ২৪',
+            url: 'https://www.krishibarta24.com/cultivation/news/505',
+          ),
+        ),
+      ),
+    );
+
+    final size = tester.getSize(find.byType(InkWell));
+    expect(size.height, greaterThanOrEqualTo(Sizes.minTapTarget));
   });
 
   testWidgets('a source without a link stays plain text', (tester) async {
