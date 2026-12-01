@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/link.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/news_item.dart';
 import '../theme/app_metrics.dart';
@@ -35,8 +34,6 @@ class SourceCredit extends StatelessWidget {
       return Text(source.name, style: style);
     }
 
-    final open = launcher ?? _open;
-
     // `Link` is what makes this a link on the web: it renders a real `<a href>`,
     // so a screen reader offers it while navigating by link and the browser
     // shows the destination. A bare `InkWell` with `Semantics(link: true)`
@@ -56,10 +53,11 @@ class SourceCredit extends StatelessWidget {
               unawaited(custom(uri));
               return;
             }
-            // On web the widget owns the navigation; on native the delegate
-            // calls url_launcher itself.
+            // `Link` always supplies this on both platforms — the web delegate
+            // renders an anchor, the native one calls url_launcher — so there is
+            // nothing to fall back to. Null only when the link is disabled.
             final follow = followLink;
-            unawaited(follow != null ? follow() : open(uri));
+            if (follow != null) unawaited(follow());
           },
           child: ConstrainedBox(
             // A single line of bodySmall is well under the tap minimum, and a
@@ -80,16 +78,6 @@ class SourceCredit extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  /// Opens the publisher's page in the platform browser. A link that will not
-  /// open is not worth an error dialog over the story the farmer is reading.
-  Future<void> _open(Uri uri) async {
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      return;
-    }
   }
 }
 
