@@ -45,11 +45,30 @@ final _newsListProvider = FutureProvider<List<NewsItem>>((ref) async {
 /// The urgent strip is pinned above the filters so it cannot be filtered away —
 /// a farmer with a potato filter should still see a rice outbreak that affects
 /// their district.
-class NewsListScreen extends ConsumerWidget {
+class NewsListScreen extends ConsumerStatefulWidget {
   const NewsListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NewsListScreen> createState() => _NewsListScreenState();
+}
+
+class _NewsListScreenState extends ConsumerState<NewsListScreen> {
+  /// A daily feed must look daily when the app returns to the foreground, not
+  /// only after the refresh button is tapped.
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () {
+      if (mounted) ref.invalidate(_newsListProvider);
+    },
+  );
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppL10n.of(context);
     final p = context.palette;
     final filter = ref.watch(_newsFilterProvider);
@@ -236,7 +255,7 @@ class _NewsTile extends ConsumerWidget {
                           ?.copyWith(color: p.onSurfaceMuted),
                     ),
                     Text(
-                      f.relative(item.publishedAt),
+                      f.shortDate(item.publishedAt),
                       style: context.texts.bodySmall
                           ?.copyWith(color: p.onSurfaceMuted),
                     ),
