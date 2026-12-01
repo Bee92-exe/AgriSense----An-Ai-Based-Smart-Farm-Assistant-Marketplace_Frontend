@@ -37,21 +37,59 @@ class ServerTtsSpeaker implements Speaker {
   /// old voice until the app restarted.
   final String Function() _voiceGender;
 
+  /// One player for the whole session, deliberately. Creating one per clip leaks
+  /// an audio element on the web and adds a platform round trip before the first
+  /// syllable.
   AudioPlayer? _player;
+
+  /// The clip currently being spoken, completed by [stop] as well as by the end
+  /// of the audio.
+  Completer<void>? _playing;
+
+  /// Set by [stop] so a multi-sentence answer does not start its next chunk
+  /// after the farmer has asked it to be quiet.
+  bool _cancelled = false;
 
   bool _available = true;
 
   @override
   bool get isAvailable => _available;
 
-  AudioPlayer get _audio => _player ??= AudioPlayer();
+  /// Returns a player configured to survive the end of a clip.
+  ///
+  /// The default `ReleaseMode.release` tears the audio element down when
+  /// playback finishes; the next `play()` on that player then silently does
+  /// nothing until the page is reloaded (bluefireteam/audioplayers#1696). Read
+  /// aloud is tapped repeatedly in one session, so the player must outlive a
+  /// clip, which is exactly what `ReleaseMode.stop` keeps it for.
+  Future<AudioPlayer> _ensurePlayer() async {
+    final existing = _player;
+    if (existing != null) return existing;
+    final created = AudioPlayer();
+    await created.setReleaseMode(ReleaseMode.stop);
+    _player = created;
+    return created;
+  }
+
+  /// Throws the player away so the next attempt starts from a clean element.
+  Future<void> _discardPlayer() async {
+    final player = _player;
+    _player = null;
+    try {
+      await player?.dispose();
+    } catch (_) {
+      // A dead element is already unusable; nothing to report.
+    }
+  }
 
   @override
   Future<void> speak(String text, {required String languageCode}) async {
     if (!_available || text.trim().isEmpty) return;
+    _cancelled = false;
 
     final language = languageCode == 'en' ? 'en' : 'bn';
     for (final chunk in _chunks(text)) {
+      if (_cancelled) return;
       try {
         final response = await _client.post(
           '/ai/tts',
@@ -69,19 +107,33 @@ class ServerTtsSpeaker implements Speaker {
           _available = false;
           return;
         }
-        await _audio.stop();
-        await _audio.play(
-          BytesSource(
-            base64Decode(audio),
-            mimeType: response['mime_type'] as String? ?? 'audio/mpeg',
-          ),
-        );
-        // Finish this sentence before requesting the next one, so the answer is
-        // not spoken over itself.
-        await _audio.onPlayerComplete.first.timeout(
-          const Duration(seconds: 60),
-          onTimeout: () {},
-        );
+
+        final player = await _ensurePlayer();
+        await player.stop();
+
+        // Awaiting the stream directly would keep [stop] from ending the wait,
+        // so the completer is completed by either the end of the clip or the
+        // farmer tapping stop.
+        final done = Completer<void>();
+        _playing = done;
+        final subscription = player.onPlayerComplete.listen((_) {
+          if (!done.isCompleted) done.complete();
+        });
+        try {
+          await player.play(
+            BytesSource(
+              base64Decode(audio),
+              mimeType: response['mime_type'] as String? ?? 'audio/mpeg',
+            ),
+          );
+          // Finish this sentence before requesting the next one, so the answer
+          // is not spoken over itself.
+          await done.future;
+        } finally {
+          await subscription.cancel();
+          if (!done.isCompleted) done.complete();
+          if (identical(_playing, done)) _playing = null;
+        }
       } on ApiException catch (error) {
         // 503 means the server has no TTS key: that will not fix itself this
         // session, so stop trying and let the device voice take over. A 4xx on
@@ -91,7 +143,11 @@ class ServerTtsSpeaker implements Speaker {
         }
         return;
       } catch (_) {
-        _available = false;
+        // A playback failure is about this attempt, not about the session: drop
+        // the player so the next tap starts from a clean one. Marking the
+        // speaker unavailable here is what made the button silently dead until
+        // the page was reloaded.
+        await _discardPlayer();
         return;
       }
     }
@@ -99,8 +155,11 @@ class ServerTtsSpeaker implements Speaker {
 
   @override
   Future<void> stop() async {
+    _cancelled = true;
+    final playing = _playing;
+    if (playing != null && !playing.isCompleted) playing.complete();
     try {
-      await _audio.stop();
+      await _player?.stop();
     } catch (_) {
       // Nothing playing.
     }
