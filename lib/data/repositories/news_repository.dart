@@ -40,6 +40,17 @@ abstract interface class NewsRepository {
   /// can show "last updated".
   Future<List<NewsItem>> latest({int limit = 20});
 
+  /// Bookmarks an item on the account, so the saved list follows the farmer to
+  /// another device instead of living on one phone.
+  Future<void> save(String id);
+
+  /// Removes a bookmark. Idempotent — removing one that is not there is not an
+  /// error.
+  Future<void> unsave(String id);
+
+  /// The farmer's bookmarks, most recently saved first.
+  Future<List<NewsItem>> saved({int page = 1});
+
   /// FR-49: treatment products for a disease/pest item.
   Future<List<Product>> productsFor(String newsId);
 }

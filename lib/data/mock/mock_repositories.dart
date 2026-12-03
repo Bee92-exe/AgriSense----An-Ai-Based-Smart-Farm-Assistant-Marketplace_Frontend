@@ -398,11 +398,15 @@ class MockNewsRepository implements NewsRepository {
 
   final MockConfig _config;
   final Map<String, bool> _readState = {};
+  final Set<String> _savedIds = {};
   List<NewsItem>? _cache;
 
   List<NewsItem> get _items => _cache ??= newsSeed(_nowIso())
       .map(NewsItem.fromJson)
-      .map((n) => n.copyWith(isRead: _readState[n.id] ?? n.isRead))
+      .map((n) => n.copyWith(
+            isRead: _readState[n.id] ?? n.isRead,
+            isSaved: _savedIds.contains(n.id),
+          ))
       .toList();
 
   @override
@@ -447,6 +451,29 @@ class MockNewsRepository implements NewsRepository {
   Future<List<NewsItem>> latest({int limit = 20}) async {
     final all = await list();
     return all.take(limit).toList();
+  }
+
+  @override
+  Future<void> save(String id) async {
+    await _maybeFail(_config);
+    _savedIds.add(id);
+    _cache = null;
+    await _lag();
+  }
+
+  @override
+  Future<void> unsave(String id) async {
+    await _maybeFail(_config);
+    _savedIds.remove(id);
+    _cache = null;
+    await _lag();
+  }
+
+  @override
+  Future<List<NewsItem>> saved({int page = 1}) async {
+    await _maybeFail(_config);
+    if (page > 1) return const [];
+    return _items.where((n) => _savedIds.contains(n.id)).toList();
   }
 
   @override

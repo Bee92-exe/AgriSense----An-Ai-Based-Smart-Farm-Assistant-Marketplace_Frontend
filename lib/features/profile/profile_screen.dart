@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/router/app_router.dart';
 
 import '../../core/providers/session_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -114,6 +117,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+
+          const SizedBox(height: Space.md),
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: InkWell(
+              onTap: () => context.push(Routes.savedNews),
+              child: _SettingRow(
+                icon: Icons.bookmark_rounded,
+                title: l.navSavedNews,
+                subtitle: l.navSavedNewsHint,
+                trailing: const Icon(Icons.chevron_right_rounded),
+              ),
             ),
           ),
 

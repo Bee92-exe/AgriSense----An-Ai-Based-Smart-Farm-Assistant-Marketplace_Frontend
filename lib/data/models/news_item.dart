@@ -42,6 +42,7 @@ class NewsItem {
     this.imageUrls = const [],
     this.isUrgent = false,
     this.isRead = false,
+    this.isSaved = false,
   });
 
   final String id;
@@ -61,6 +62,10 @@ class NewsItem {
   final List<String> imageUrls;
   final bool isUrgent;
   final bool isRead;
+
+  /// Bookmarked by this farmer. Saved items live in their own section, so the
+  /// flag travels with the item instead of being looked up again on screen.
+  final bool isSaved;
 
   String title(String locale) =>
       locale == 'en' && (titleEn?.isNotEmpty ?? false) ? titleEn! : titleBn;
@@ -95,9 +100,10 @@ class NewsItem {
             .toList(),
         isUrgent: json['is_urgent'] as bool? ?? false,
         isRead: json['read'] as bool? ?? false,
+        isSaved: json['saved'] as bool? ?? false,
       );
 
-  NewsItem copyWith({bool? isRead}) => NewsItem(
+  NewsItem copyWith({bool? isRead, bool? isSaved}) => NewsItem(
         id: id,
         titleBn: titleBn,
         titleEn: titleEn,
@@ -115,5 +121,6 @@ class NewsItem {
         imageUrls: imageUrls,
         isUrgent: isUrgent,
         isRead: isRead ?? this.isRead,
+        isSaved: isSaved ?? this.isSaved,
       );
 }
