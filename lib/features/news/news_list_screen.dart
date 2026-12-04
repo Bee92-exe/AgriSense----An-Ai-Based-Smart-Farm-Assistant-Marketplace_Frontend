@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/labels.dart';
 import '../../core/widgets/ambience.dart';
-import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
-import '../../core/widgets/badges.dart';
-import '../../core/widgets/source_credit.dart';
 import '../../core/widgets/states.dart';
+import 'news_tile.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/news_item.dart';
 import '../../data/providers.dart';
@@ -158,7 +155,10 @@ class _NewsListScreenState extends ConsumerState<NewsListScreen> {
                   for (final item in items)
                     Padding(
                       padding: const EdgeInsets.only(bottom: Space.xs),
-                      child: _NewsTile(item: item),
+                      child: NewsTile(
+                        item: item,
+                        onOpened: () => ref.invalidate(_newsListProvider),
+                      ),
                     ),
                   const SizedBox(height: Space.sm),
                   Text(
@@ -172,109 +172,6 @@ class _NewsListScreenState extends ConsumerState<NewsListScreen> {
                 ],
               );
             },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NewsTile extends ConsumerWidget {
-  const _NewsTile({required this.item});
-
-  final NewsItem item;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppL10n.of(context);
-    final p = context.palette;
-    final f = AppFormat.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
-
-    return AppCard(
-      padding: const EdgeInsets.all(Space.sm),
-      onTap: () async {
-        await ref.read(newsRepositoryProvider).markRead(item.id);
-        ref.invalidate(_newsListProvider);
-        if (context.mounted) context.push('/news/${item.id}');
-      },
-      semanticLabel: item.title(locale),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: item.isUrgent ? p.errorContainer : p.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              item.category.icon,
-              color: item.isUrgent ? p.error : p.onPrimaryContainer,
-            ),
-          ),
-          const SizedBox(width: Space.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        item.title(locale),
-                        style: context.texts.titleSmall,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (!item.isRead) ...[
-                      const SizedBox(width: Space.xs),
-                      Container(
-                        width: 10,
-                        height: 10,
-                        margin: const EdgeInsets.only(top: 6),
-                        decoration: BoxDecoration(
-                          color: p.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        // Read state is announced, not just coloured.
-                        child: Semantics(label: l.actionSeeAll),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: Space.xxs),
-                Text(
-                  item.summary(locale),
-                  style: context.texts.bodySmall
-                      ?.copyWith(color: p.onSurfaceMuted),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: Space.xs),
-                Wrap(
-                  spacing: Space.xs,
-                  runSpacing: Space.xxs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    SeverityChip(severity: item.severity, compact: true),
-                    SourceCredit(
-                      source: item.source,
-                      style: context.texts.bodySmall
-                          ?.copyWith(color: p.onSurfaceMuted),
-                    ),
-                    Text(
-                      f.shortDate(item.publishedAt),
-                      style: context.texts.bodySmall
-                          ?.copyWith(color: p.onSurfaceMuted),
-                    ),
-                  ],
-                ),
-              ],
-            ),
           ),
         ],
       ),

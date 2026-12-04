@@ -131,6 +131,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
 
+          const SizedBox(height: Space.sm),
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: InkWell(
+              onTap: () => context.push(Routes.savedNews),
+              child: _SettingRow(
+                icon: Icons.bookmark_rounded,
+                title: l.navSavedNews,
+                subtitle: l.navSavedNewsHint,
+                trailing: const Icon(Icons.chevron_right_rounded),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: Space.lg),
+          SectionHeader(
+            title: l.profileSettings,
+            icon: Icons.tune_rounded,
+          ),
+
           const SizedBox(height: Space.md),
           // The dashboard lives here rather than on Home: it is reference
           // material, not a daily action.

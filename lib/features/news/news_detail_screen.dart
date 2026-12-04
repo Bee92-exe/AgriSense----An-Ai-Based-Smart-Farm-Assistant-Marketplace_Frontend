@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/providers/settings_provider.dart';
-import '../../core/router/app_router.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -17,6 +15,7 @@ import '../../core/widgets/states.dart';
 import '../../data/models/news_item.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import 'saved_news_screen.dart';
 
 final _newsItemProvider =
     FutureProvider.family<NewsItem, String>((ref, id) async {
@@ -60,7 +59,16 @@ class NewsDetailScreen extends ConsumerWidget {
       // an empty page. Read-aloud is a control, not a placeholder: it used to
       // open a "coming soon" snackbar.
       actions: [
-        if (item != null)
+        if (item != null) ...[
+          IconButton(
+            onPressed: () => _toggleSave(context, ref, item),
+            tooltip: item.isSaved ? l.actionUnsaveNews : l.actionSaveNews,
+            icon: Icon(
+              item.isSaved
+                  ? Icons.bookmark_rounded
+                  : Icons.bookmark_border_rounded,
+            ),
+          ),
           ReadAloudButton(
             text: speechForNews(
               item,
@@ -68,6 +76,7 @@ class NewsDetailScreen extends ConsumerWidget {
             ),
             autoPlay: ref.watch(settingsProvider).voiceMode,
           ),
+        ],
       ],
       child: async.when(
         loading: () => const LoadingState(rows: 3),
@@ -78,15 +87,54 @@ class NewsDetailScreen extends ConsumerWidget {
       ),
     );
   }
+
+  /// Saves or unsaves, then reloads the item so the icon reflects the server
+  /// rather than a guess that could drift after a failed request.
+  Future<void> _toggleSave(
+    BuildContext context,
+    WidgetRef ref,
+    NewsItem item,
+  ) async {
+    final l = AppL10n.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(newsRepositoryProvider);
+    // The detail screen can be popped while the request is in flight. `ref`
+    // belongs to this widget, so invalidating through it after disposal throws —
+    // and that throw was landing in the catch below, reporting a failed save
+    // that had actually succeeded and leaving the list stale. The container
+    // outlives the widget.
+    final container = ProviderScope.containerOf(context, listen: false);
+
+    try {
+      if (item.isSaved) {
+        await repository.unsave(item.id);
+      } else {
+        await repository.save(item.id);
+      }
+      container.invalidate(_newsItemProvider(item.id));
+      container.invalidate(savedNewsProvider);
+      if (context.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(item.isSaved ? l.savedNewsRemoved : l.savedNewsAdded),
+          ),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l.savedNewsFailed)));
+      }
+    }
+  }
 }
 
-class _Body extends StatelessWidget {
+class _Body extends ConsumerWidget {
   const _Body({required this.item});
 
   final NewsItem item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppL10n.of(context);
     final p = context.palette;
     final f = AppFormat.of(context);
@@ -133,6 +181,17 @@ class _Body extends StatelessWidget {
             ),
           ],
         ),
+        if (item.imageUrls.isNotEmpty) ...[
+          const SizedBox(height: Space.md),
+          _HeroImage(
+            // Through our own API: a direct hotlink is blocked by some publishers
+            // and cannot be decoded on Flutter web without CORS headers.
+            url: '${ref.watch(apiClientProvider).baseUrl}'
+                '/news/${item.id}/image/0',
+            label: item.title(locale),
+          ),
+        ],
+
         const SizedBox(height: Space.md),
 
         AppCard(
@@ -226,21 +285,56 @@ class _Body extends StatelessWidget {
             ),
           ),
 
-        const SizedBox(height: Space.lg),
-        OutlinedButton.icon(
-          onPressed: () => context.push(Routes.capture),
-          icon: const Icon(Icons.center_focus_strong_rounded),
-          label: Text(l.homeTileCheckCrop),
-        ),
-        const SizedBox(height: Space.xs),
-        OutlinedButton.icon(
-          onPressed: () => context.push(Routes.market),
-          icon: const Icon(Icons.storefront_rounded),
-          label: Text(l.homeTileMarket),
-        ),
-        const SizedBox(height: Space.md),
-        DisclaimerNote(),
       ],
+    );
+  }
+}
+
+/// The picture the publisher put on the story.
+///
+/// Scraped items carry the og:image the site itself advertises, so it is loaded
+/// from their server. A failure has to degrade to a neutral panel instead of a
+/// broken box in the middle of the page.
+class _HeroImage extends StatefulWidget {
+  const _HeroImage({required this.url, required this.label});
+
+  final String url;
+  final String label;
+
+  @override
+  State<_HeroImage> createState() => _HeroImageState();
+}
+
+class _HeroImageState extends State<_HeroImage> {
+  /// Set once the picture is known to be unavailable. The block is then removed
+  /// entirely rather than leaving a grey hole in the article: a headline the
+  /// reader cannot see a picture for should not reserve space for one.
+  bool _failed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    if (_failed) return const SizedBox.shrink();
+
+    return ClipRRect(
+      borderRadius: Radii.cardAll,
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Image.network(
+          widget.url,
+          fit: BoxFit.cover,
+          semanticLabel: widget.label,
+          errorBuilder: (_, _, _) {
+            // Cannot rebuild during the build that produced the error.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) setState(() => _failed = true);
+            });
+            return const SizedBox.shrink();
+          },
+          loadingBuilder: (context, child, progress) =>
+              progress == null ? child : ColoredBox(color: p.surfaceSunken),
+        ),
+      ),
     );
   }
 }

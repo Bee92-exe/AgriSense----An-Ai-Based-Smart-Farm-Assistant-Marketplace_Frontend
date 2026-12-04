@@ -20,6 +20,7 @@ import '../../features/market/orders_screen.dart';
 import '../../features/market/product_detail_screen.dart';
 import '../../features/news/news_detail_screen.dart';
 import '../../features/news/news_list_screen.dart';
+import '../../features/news/saved_news_screen.dart';
 import '../../features/onboarding/consent_screen.dart';
 import '../../features/onboarding/language_screen.dart';
 import '../../features/home/farm_snapshot_screen.dart';
@@ -55,6 +56,7 @@ abstract final class Routes {
   static const orders = '/orders';
   static const news = '/news';
   static const farmSnapshot = '/farm-snapshot';
+  static const savedNews = '/news/saved';
   static const weather = '/weather';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
@@ -165,6 +167,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.orders, builder: (_, _) => const OrdersScreen()),
       GoRoute(path: Routes.news, builder: (_, _) => const NewsListScreen()),
+      // Ahead of the `:id` route below, so `/news/saved` is never read as an id.
+      GoRoute(
+        path: Routes.savedNews,
+        builder: (_, _) => const SavedNewsScreen(),
+      ),
       GoRoute(
         path: '${Routes.news}/:id',
         builder: (_, state) =>
