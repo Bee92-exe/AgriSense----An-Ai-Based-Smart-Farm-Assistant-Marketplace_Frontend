@@ -75,7 +75,7 @@ class _BigActionTileState extends State<BigActionTile> {
                   child: Icon(
                     widget.icon,
                     size: 104,
-                    color: tint.foreground.withValues(alpha: 0.10),
+                    color: tint.foreground.withValues(alpha: 0.07),
                   ),
                 ),
                 Material(
@@ -97,12 +97,20 @@ class _BigActionTileState extends State<BigActionTile> {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // A larger glyph than the plate's default: the
+                                // tile has to say what it does before the label
+                                // is read.
                                 Medallion(
                                   icon: widget.icon,
                                   size: Sizes.medallionLarge,
                                   background:
-                                      tint.foreground.withValues(alpha: 0.14),
+                                      tint.foreground.withValues(alpha: 0.16),
                                   foreground: tint.foreground,
+                                  child: Icon(
+                                    widget.icon,
+                                    size: 38,
+                                    color: tint.foreground,
+                                  ),
                                 ),
                                 const Spacer(),
                                 if (widget.badgeCount != null &&

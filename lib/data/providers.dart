@@ -159,6 +159,12 @@ final articleRepositoryProvider = Provider<ArticleRepository>((ref) {
   return RemoteArticleRepository(ref.watch(apiClientProvider));
 });
 
-final adminRepositoryProvider = Provider<AdminRepository>(
-  (ref) => RemoteAdminRepository(ref.watch(apiClientProvider)),
-);
+/// Unlike every other repository this one used to be remote-only, so the
+/// admin console could not be opened against the mock data at all — its
+/// overview sat on a loading skeleton forever.
+final adminRepositoryProvider = Provider<AdminRepository>((ref) {
+  if (ref.watch(useMockRepositoriesProvider)) {
+    return MockAdminRepository(config: ref.watch(mockConfigProvider));
+  }
+  return RemoteAdminRepository(ref.watch(apiClientProvider));
+});

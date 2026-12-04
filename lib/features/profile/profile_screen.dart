@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/router/app_router.dart';
 
 import '../../core/providers/session_provider.dart';
 import '../../core/providers/settings_provider.dart';
@@ -42,10 +45,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       return AppScreen(
         title: l.profileTitle,
         showBack: false,
-        child: const EmptyState(
-          icon: Icons.person_off_rounded,
-          title: '—',
-        ),
+        child: const EmptyState(icon: Icons.person_off_rounded, title: '—'),
       );
     }
 
@@ -66,8 +66,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   backgroundColor: p.primaryContainer,
                   child: Text(
                     user.initials,
-                    style: context.texts.titleLarge
-                        ?.copyWith(color: p.onPrimaryContainer),
+                    style: context.texts.titleLarge?.copyWith(
+                      color: p.onPrimaryContainer,
+                    ),
                   ),
                 ),
                 const SizedBox(width: Space.sm),
@@ -78,8 +79,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       Text(user.name, style: context.texts.titleSmall),
                       Text(
                         user.mobile,
-                        style: context.texts.bodySmall
-                            ?.copyWith(color: p.onSurfaceMuted),
+                        style: context.texts.bodySmall?.copyWith(
+                          color: p.onSurfaceMuted,
+                        ),
                       ),
                       const SizedBox(height: Space.xxs),
                       Row(
@@ -117,11 +119,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
 
-          const SizedBox(height: Space.lg),
-          SectionHeader(
-            title: l.profileSettings,
-            icon: Icons.tune_rounded,
+          const SizedBox(height: Space.md),
+          // The dashboard lives here rather than on Home: it is reference
+          // material, not a daily action.
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: InkWell(
+              onTap: () => context.push(Routes.farmSnapshot),
+              child: _SettingRow(
+                icon: Icons.insights_rounded,
+                title: l.dashSnapshotTitle,
+                subtitle: l.dashSnapshotHint,
+                trailing: const Icon(Icons.chevron_right_rounded),
+              ),
+            ),
           ),
+
+          const SizedBox(height: Space.lg),
+          SectionHeader(title: l.profileSettings, icon: Icons.tune_rounded),
           const SizedBox(height: Space.xs),
           AppCard(
             padding: EdgeInsets.zero,
@@ -134,7 +149,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   trailing: SegmentedButton<String>(
                     segments: [
                       ButtonSegment(value: 'bn', label: Text(l.languageBangla)),
-                      ButtonSegment(value: 'en', label: Text(l.languageEnglish)),
+                      ButtonSegment(
+                        value: 'en',
+                        label: Text(l.languageEnglish),
+                      ),
                     ],
                     selected: {settings.language},
                     onSelectionChanged: (s) => ref
@@ -149,9 +167,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   subtitle: l.homeContrastToggleHint,
                   trailing: Switch(
                     value: settings.highContrast,
-                    onChanged: (v) => ref
-                        .read(settingsProvider.notifier)
-                        .setHighContrast(v),
+                    onChanged: (v) =>
+                        ref.read(settingsProvider.notifier).setHighContrast(v),
                   ),
                 ),
                 const Divider(height: 1),
@@ -161,9 +178,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   subtitle: l.profileAnimationHint,
                   trailing: Switch(
                     value: settings.animatedMode,
-                    onChanged: (v) => ref
-                        .read(settingsProvider.notifier)
-                        .setAnimatedMode(v),
+                    onChanged: (v) =>
+                        ref.read(settingsProvider.notifier).setAnimatedMode(v),
                   ),
                 ),
                 const Divider(height: 1),
@@ -185,7 +201,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   stacked: true,
                   trailing: SegmentedButton<String>(
                     segments: [
-                      ButtonSegment(value: 'female', label: Text(l.voiceFemale)),
+                      ButtonSegment(
+                        value: 'female',
+                        label: Text(l.voiceFemale),
+                      ),
                       ButtonSegment(value: 'male', label: Text(l.voiceMale)),
                     ],
                     selected: {settings.voiceGender},
@@ -209,7 +228,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
 
           const SizedBox(height: Space.lg),
-          SectionHeader(title: l.consentTitle, icon: Icons.privacy_tip_outlined),
+          SectionHeader(
+            title: l.consentTitle,
+            icon: Icons.privacy_tip_outlined,
+          ),
           const SizedBox(height: Space.xs),
           AppCard(
             tint: p.surfaceSunken,
@@ -218,14 +240,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               children: [
                 Text(
                   l.consentSubtitle,
-                  style: context.texts.bodySmall
-                      ?.copyWith(color: p.onSurfaceMuted),
+                  style: context.texts.bodySmall?.copyWith(
+                    color: p.onSurfaceMuted,
+                  ),
                 ),
                 const SizedBox(height: Space.sm),
                 Text(
                   l.profileVersion('1.0.0'),
-                  style: context.texts.bodySmall
-                      ?.copyWith(color: p.onSurfaceMuted),
+                  style: context.texts.bodySmall?.copyWith(
+                    color: p.onSurfaceMuted,
+                  ),
                 ),
               ],
             ),
@@ -263,9 +287,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             label: l.profileDeleteAccount,
             tone: AppButtonTone.quiet,
             icon: Icons.delete_outline_rounded,
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l.comingSoonBody)),
-            ),
+            onPressed: () => ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l.comingSoonBody))),
           ),
         ],
       ),

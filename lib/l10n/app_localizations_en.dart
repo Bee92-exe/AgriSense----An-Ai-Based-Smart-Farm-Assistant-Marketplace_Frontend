@@ -15,6 +15,102 @@ class AppL10nEn extends AppL10n {
   String get dashSnapshotTitle => 'Your field at a glance';
 
   @override
+  String get dashSnapshotHint => 'Weather, alerts and crop history';
+
+  @override
+  String get dashStoreTitle => 'Your shop at a glance';
+
+  @override
+  String get dashStockHealth => 'Stock health';
+
+  @override
+  String get dashStockOk => 'In stock';
+
+  @override
+  String get dashStockLow => 'Running low';
+
+  @override
+  String get dashStockOut => 'Out of stock';
+
+  @override
+  String get dashOrderStages => 'Where the orders are';
+
+  @override
+  String get dashOrdersWaiting => 'Waiting';
+
+  @override
+  String get dashOrdersMoving => 'Moving';
+
+  @override
+  String get dashOrdersDone => 'Delivered';
+
+  @override
+  String get dashOrdersLost => 'Cancelled';
+
+  @override
+  String get dashNoOrders => 'No orders yet';
+
+  @override
+  String get dashExpertTitle => 'Your advice desk';
+
+  @override
+  String get dashAnswerRate => 'Answer rate';
+
+  @override
+  String get dashUnanswered => 'Unanswered';
+
+  @override
+  String get dashAnswered => 'Answered';
+
+  @override
+  String get dashQuestions => 'Questions';
+
+  @override
+  String get dashBookings => 'Bookings';
+
+  @override
+  String get dashBooked => 'Upcoming';
+
+  @override
+  String get dashFinished => 'Completed';
+
+  @override
+  String get dashCancelled => 'Cancelled';
+
+  @override
+  String get dashNoQuestions => 'No questions this week';
+
+  @override
+  String get dashPlatformTitle => 'The platform at a glance';
+
+  @override
+  String get dashApprovalClear => 'Approval rate';
+
+  @override
+  String get dashApproved => 'Approved';
+
+  @override
+  String get dashPending => 'Waiting';
+
+  @override
+  String get dashRevenueSplit => 'Where the money goes';
+
+  @override
+  String get dashCommission => 'Commission';
+
+  @override
+  String get dashVendorShare => 'Vendor share';
+
+  @override
+  String get dashIssues => 'Open issues';
+
+  @override
+  String get dashVendors => 'Vendors';
+
+  @override
+  String get dashNoRevenue => 'No sales yet';
+
+  @override
   String get dashTodayTemp => 'Today\'s temperature';
 
   @override

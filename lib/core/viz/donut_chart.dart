@@ -58,23 +58,31 @@ class DonutChart extends StatelessWidget {
                 borderWidth: p.borderWidth,
               ),
               child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      centreValue,
-                      style: context.texts.headlineMedium,
-                      maxLines: 1,
+                // scaleDown, not ellipsis: a money total like ৳১৮,৪২,৫০০ is
+                // the one thing the centre must not truncate.
+                child: Padding(
+                  padding: const EdgeInsets.all(Space.sm),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          centreValue,
+                          style: context.texts.headlineMedium,
+                          maxLines: 1,
+                        ),
+                        Text(
+                          centreLabel,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: context.texts.labelSmall?.copyWith(
+                            color: p.onSurfaceMuted,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      centreLabel,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      style: context.texts.labelSmall?.copyWith(
-                        color: p.onSurfaceMuted,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -234,35 +242,37 @@ class Gauge extends StatelessWidget {
       label: '$label, $text',
       child: SizedBox(
         width: size,
-        // Room for the readout at a 1.3x text scale: a fixed 0.72 of the width
-        // leaves the label 5px short and overflows inside the arc.
-        height: size * 0.86,
-        child: CustomPaint(
-          painter: _GaugePainter(
-            value: clamped,
-            colour: colour,
-            track: p.surfaceSunken,
-            border: p.outline,
-            borderWidth: p.borderWidth,
-          ),
-          child: Align(
-            alignment: const Alignment(0, 0.3),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(text, style: context.texts.headlineMedium),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.texts.labelSmall?.copyWith(
-                    color: p.onSurfaceMuted,
-                  ),
+        // The readout sits below the arc, not inside it. Insetting it in the
+        // bowl collides with the stroke at any text scale — the arc's apex is
+        // exactly where the number wants to be.
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: size,
+              height: size * 0.52,
+              child: CustomPaint(
+                painter: _GaugePainter(
+                  value: clamped,
+                  colour: colour,
+                  track: p.surfaceSunken,
+                  border: p.outline,
+                  borderWidth: p.borderWidth,
                 ),
-              ],
+              ),
             ),
-          ),
+            const SizedBox(height: Space.xxs),
+            Text(text, style: context.texts.headlineMedium),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.texts.labelSmall?.copyWith(
+                color: p.onSurfaceMuted,
+              ),
+            ),
+          ],
         ),
       ),
     );

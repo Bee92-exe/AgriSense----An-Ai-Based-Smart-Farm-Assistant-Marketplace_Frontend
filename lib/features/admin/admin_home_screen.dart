@@ -23,6 +23,7 @@ import '../staff/staff_widgets.dart';
 import 'admin_news_screens.dart';
 import 'admin_providers.dart';
 import 'admin_screens.dart';
+import 'admin_snapshot.dart';
 
 final adminTabProvider = Provider<ValueNotifier<int>>((ref) {
   final notifier = ValueNotifier<int>(0);
@@ -217,18 +218,7 @@ class AdminHomeScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: Space.lg),
-                SectionHeader(
-                  title: l.adminPlatformHealth,
-                  icon: Icons.monitor_heart_rounded,
-                ),
-                const SizedBox(height: Space.xs),
-                AppCard(
-                  child: StaffChart(
-                    points: data.week,
-                    labels: [for (final point in data.week) f.weekday(point.day)],
-                    valueLabel: f.taka(data.week.last.value.round()),
-                  ),
-                ),
+                AdminSnapshot(overview: data),
                 const SizedBox(height: Space.lg),
                 SectionHeader(
                   title: l.adminApprovalQueue,

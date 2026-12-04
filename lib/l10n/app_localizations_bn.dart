@@ -15,6 +15,102 @@ class AppL10nBn extends AppL10n {
   String get dashSnapshotTitle => 'আপনার খেত এক নজরে';
 
   @override
+  String get dashSnapshotHint => 'আবহাওয়া, সতর্কতা আর ফসলের হিসাব';
+
+  @override
+  String get dashStoreTitle => 'আপনার দোকান এক নজরে';
+
+  @override
+  String get dashStockHealth => 'স্টক অবস্থা';
+
+  @override
+  String get dashStockOk => 'স্টকে আছে';
+
+  @override
+  String get dashStockLow => 'কম স্টক';
+
+  @override
+  String get dashStockOut => 'স্টক শেষ';
+
+  @override
+  String get dashOrderStages => 'অর্ডার কোথায় আছে';
+
+  @override
+  String get dashOrdersWaiting => 'অপেক্ষমাণ';
+
+  @override
+  String get dashOrdersMoving => 'চলমান';
+
+  @override
+  String get dashOrdersDone => 'সম্পন্ন';
+
+  @override
+  String get dashOrdersLost => 'বাতিল';
+
+  @override
+  String get dashNoOrders => 'এখনো কোনো অর্ডার নেই';
+
+  @override
+  String get dashExpertTitle => 'আপনার পরামর্শ ডেস্ক';
+
+  @override
+  String get dashAnswerRate => 'উত্তরের হার';
+
+  @override
+  String get dashUnanswered => 'উত্তর বাকি';
+
+  @override
+  String get dashAnswered => 'উত্তর দেওয়া';
+
+  @override
+  String get dashQuestions => 'প্রশ্ন';
+
+  @override
+  String get dashBookings => 'বুকিং';
+
+  @override
+  String get dashBooked => 'আসন্ন';
+
+  @override
+  String get dashFinished => 'সম্পন্ন';
+
+  @override
+  String get dashCancelled => 'বাতিল';
+
+  @override
+  String get dashNoQuestions => 'এই সপ্তাহে প্রশ্ন আসেনি';
+
+  @override
+  String get dashPlatformTitle => 'প্ল্যাটফর্ম এক নজরে';
+
+  @override
+  String get dashApprovalClear => 'অনুমোদনের হার';
+
+  @override
+  String get dashApproved => 'অনুমোদিত';
+
+  @override
+  String get dashPending => 'অপেক্ষমাণ';
+
+  @override
+  String get dashRevenueSplit => 'আয় কোথায় যাচ্ছে';
+
+  @override
+  String get dashCommission => 'কমিশন';
+
+  @override
+  String get dashVendorShare => 'বিক্রেতার অংশ';
+
+  @override
+  String get dashIssues => 'খোলা সমস্যা';
+
+  @override
+  String get dashVendors => 'বিক্রেতা';
+
+  @override
+  String get dashNoRevenue => 'এখনো কোনো বিক্রি নেই';
+
+  @override
   String get dashTodayTemp => 'আজকের তাপমাত্রা';
 
   @override

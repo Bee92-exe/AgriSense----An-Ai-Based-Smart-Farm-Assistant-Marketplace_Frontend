@@ -8,7 +8,9 @@ import 'package:agrisense/data/models/enums.dart';
 import 'package:agrisense/data/models/user.dart';
 import 'package:agrisense/features/admin/admin_home_screen.dart';
 import 'package:agrisense/features/expert/expert_home_screen.dart';
+import 'package:agrisense/features/home/farm_snapshot_screen.dart';
 import 'package:agrisense/features/home/home_screen.dart';
+import 'package:agrisense/features/profile/profile_screen.dart';
 import 'package:agrisense/features/vendor/vendor_home_screen.dart';
 import 'package:agrisense/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -171,6 +173,19 @@ void main() {
 
   testWidgets('farmer dashboard', (tester) async {
     await shot(tester, 'farmer_home', const HomeScreen(), _farmer);
+  });
+
+  testWidgets('farmer snapshot page', (tester) async {
+    await shot(
+      tester,
+      'farmer_snapshot',
+      const FarmSnapshotScreen(),
+      _farmer,
+    );
+  });
+
+  testWidgets('farmer profile', (tester) async {
+    await shot(tester, 'farmer_profile', const ProfileScreen(), _farmer);
   });
 
   testWidgets('vendor dashboard', (tester) async {

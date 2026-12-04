@@ -109,6 +109,198 @@ abstract class AppL10n {
   /// **'আপনার খেত এক নজরে'**
   String get dashSnapshotTitle;
 
+  /// No description provided for @dashSnapshotHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়া, সতর্কতা আর ফসলের হিসাব'**
+  String get dashSnapshotHint;
+
+  /// No description provided for @dashStoreTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার দোকান এক নজরে'**
+  String get dashStoreTitle;
+
+  /// No description provided for @dashStockHealth.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্টক অবস্থা'**
+  String get dashStockHealth;
+
+  /// No description provided for @dashStockOk.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্টকে আছে'**
+  String get dashStockOk;
+
+  /// No description provided for @dashStockLow.
+  ///
+  /// In bn, this message translates to:
+  /// **'কম স্টক'**
+  String get dashStockLow;
+
+  /// No description provided for @dashStockOut.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্টক শেষ'**
+  String get dashStockOut;
+
+  /// No description provided for @dashOrderStages.
+  ///
+  /// In bn, this message translates to:
+  /// **'অর্ডার কোথায় আছে'**
+  String get dashOrderStages;
+
+  /// No description provided for @dashOrdersWaiting.
+  ///
+  /// In bn, this message translates to:
+  /// **'অপেক্ষমাণ'**
+  String get dashOrdersWaiting;
+
+  /// No description provided for @dashOrdersMoving.
+  ///
+  /// In bn, this message translates to:
+  /// **'চলমান'**
+  String get dashOrdersMoving;
+
+  /// No description provided for @dashOrdersDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পন্ন'**
+  String get dashOrdersDone;
+
+  /// No description provided for @dashOrdersLost.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get dashOrdersLost;
+
+  /// No description provided for @dashNoOrders.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো অর্ডার নেই'**
+  String get dashNoOrders;
+
+  /// No description provided for @dashExpertTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার পরামর্শ ডেস্ক'**
+  String get dashExpertTitle;
+
+  /// No description provided for @dashAnswerRate.
+  ///
+  /// In bn, this message translates to:
+  /// **'উত্তরের হার'**
+  String get dashAnswerRate;
+
+  /// No description provided for @dashUnanswered.
+  ///
+  /// In bn, this message translates to:
+  /// **'উত্তর বাকি'**
+  String get dashUnanswered;
+
+  /// No description provided for @dashAnswered.
+  ///
+  /// In bn, this message translates to:
+  /// **'উত্তর দেওয়া'**
+  String get dashAnswered;
+
+  /// No description provided for @dashQuestions.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রশ্ন'**
+  String get dashQuestions;
+
+  /// No description provided for @dashBookings.
+  ///
+  /// In bn, this message translates to:
+  /// **'বুকিং'**
+  String get dashBookings;
+
+  /// No description provided for @dashBooked.
+  ///
+  /// In bn, this message translates to:
+  /// **'আসন্ন'**
+  String get dashBooked;
+
+  /// No description provided for @dashFinished.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পন্ন'**
+  String get dashFinished;
+
+  /// No description provided for @dashCancelled.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get dashCancelled;
+
+  /// No description provided for @dashNoQuestions.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সপ্তাহে প্রশ্ন আসেনি'**
+  String get dashNoQuestions;
+
+  /// No description provided for @dashPlatformTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্ল্যাটফর্ম এক নজরে'**
+  String get dashPlatformTitle;
+
+  /// No description provided for @dashApprovalClear.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদনের হার'**
+  String get dashApprovalClear;
+
+  /// No description provided for @dashApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত'**
+  String get dashApproved;
+
+  /// No description provided for @dashPending.
+  ///
+  /// In bn, this message translates to:
+  /// **'অপেক্ষমাণ'**
+  String get dashPending;
+
+  /// No description provided for @dashRevenueSplit.
+  ///
+  /// In bn, this message translates to:
+  /// **'আয় কোথায় যাচ্ছে'**
+  String get dashRevenueSplit;
+
+  /// No description provided for @dashCommission.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিশন'**
+  String get dashCommission;
+
+  /// No description provided for @dashVendorShare.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিক্রেতার অংশ'**
+  String get dashVendorShare;
+
+  /// No description provided for @dashIssues.
+  ///
+  /// In bn, this message translates to:
+  /// **'খোলা সমস্যা'**
+  String get dashIssues;
+
+  /// No description provided for @dashVendors.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিক্রেতা'**
+  String get dashVendors;
+
+  /// No description provided for @dashNoRevenue.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো বিক্রি নেই'**
+  String get dashNoRevenue;
+
   /// No description provided for @dashTodayTemp.
   ///
   /// In bn, this message translates to:

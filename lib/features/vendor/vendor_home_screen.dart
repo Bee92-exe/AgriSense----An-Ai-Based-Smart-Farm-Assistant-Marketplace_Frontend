@@ -17,6 +17,7 @@ import '../../l10n/app_localizations.dart';
 import '../staff/staff_design.dart';
 import '../staff/staff_widgets.dart';
 import 'vendor_screens.dart';
+import 'vendor_snapshot.dart';
 
 /// The selected tab of the vendor shell. A notifier rather than shell-local
 /// state so the dashboard's quick actions can send the vendor to the queue that
@@ -213,7 +214,7 @@ class VendorHomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: Space.lg),
                 SectionHeader(
-                  title: l.vendorWeekSales,
+                  title: l.dashStoreTitle,
                   icon: Icons.show_chart_rounded,
                   actionLabel: l.actionSeeAll,
                   onAction: () => tab.value = 3,
@@ -226,16 +227,9 @@ class VendorHomeScreen extends ConsumerWidget {
                     body: staffErrorText(error, l),
                     onRetry: () => ref.invalidate(vendorBusinessProvider),
                   ),
-                  data: (money) => AppCard(
-                    child: StaffChart(
-                      points: money.week,
-                      labels: [
-                        for (final point in money.week) f.weekday(point.day),
-                      ],
-                      valueLabel: f.taka(
-                        money.week.last.value.round(),
-                      ),
-                    ),
+                  data: (money) => VendorSnapshot(
+                    desk: data,
+                    week: money.week,
                   ),
                 ),
                 const SizedBox(height: Space.lg),

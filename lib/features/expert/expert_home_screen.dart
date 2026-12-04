@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../staff/staff_design.dart';
 import '../staff/staff_widgets.dart';
 import 'expert_screens.dart';
+import 'expert_snapshot.dart';
 
 /// The expert shell's selected tab, shared with the feed so its quick actions
 /// can open the queue instead of pushing a second copy of it.
@@ -152,6 +153,8 @@ class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  ExpertSnapshot(desk: data),
+                  const SizedBox(height: Space.lg),
                   if (next != null) ...[
                     StaffNotice(
                       icon: Icons.help_center_rounded,

@@ -22,6 +22,7 @@ import '../../features/news/news_detail_screen.dart';
 import '../../features/news/news_list_screen.dart';
 import '../../features/onboarding/consent_screen.dart';
 import '../../features/onboarding/language_screen.dart';
+import '../../features/home/farm_snapshot_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/weather/weather_screen.dart';
 import '../../shell/vendor_shell.dart';
@@ -52,6 +53,7 @@ abstract final class Routes {
   static const market = '/market';
   static const orders = '/orders';
   static const news = '/news';
+  static const farmSnapshot = '/farm-snapshot';
   static const weather = '/weather';
   static const profile = '/profile';
 
@@ -87,10 +89,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       final user = session.value;
       final path = state.matchedLocation;
 
-      final onOnboarding = path == Routes.splash ||
+      final onOnboarding =
+          path == Routes.splash ||
           path == Routes.language ||
           path == Routes.consent;
-      final onAuth = path == Routes.login ||
+      final onAuth =
+          path == Routes.login ||
           path == Routes.register ||
           path == Routes.reset;
 
@@ -128,21 +132,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: Routes.splash,
-        builder: (_, _) => const _SplashScreen(),
-      ),
-      GoRoute(
-        path: Routes.language,
-        builder: (_, _) => const LanguageScreen(),
-      ),
-      GoRoute(
-        path: Routes.consent,
-        builder: (_, _) => const ConsentScreen(),
-      ),
+      GoRoute(path: Routes.splash, builder: (_, _) => const _SplashScreen()),
+      GoRoute(path: Routes.language, builder: (_, _) => const LanguageScreen()),
+      GoRoute(path: Routes.consent, builder: (_, _) => const ConsentScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
-      GoRoute(path: Routes.reset, builder: (_, _) => const ResetPasswordScreen()),
+      GoRoute(
+        path: Routes.reset,
+        builder: (_, _) => const ResetPasswordScreen(),
+      ),
       GoRoute(
         path: Routes.pending,
         builder: (_, _) => const PendingApprovalScreen(),
@@ -175,10 +173,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.assistant,
         builder: (_, _) => const AssistantScreen(),
       ),
-      GoRoute(
-        path: Routes.advisory,
-        builder: (_, _) => const AdvisoryScreen(),
-      ),
+      GoRoute(path: Routes.advisory, builder: (_, _) => const AdvisoryScreen()),
       GoRoute(
         path: '${Routes.advisory}/:id',
         builder: (_, state) =>
@@ -193,24 +188,25 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             CalendarScreen(crop: state.pathParameters['crop']!),
       ),
+      GoRoute(
+        path: Routes.farmSnapshot,
+        builder: (_, _) => const FarmSnapshotScreen(),
+      ),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
 
       // Vendor / expert / admin share one shell for now; each role's own section
       // is a tab inside it.
-      GoRoute(
-        path: Routes.vendorHome,
-        builder: (_, _) => const VendorShell(),
-      ),
+      GoRoute(path: Routes.vendorHome, builder: (_, _) => const VendorShell()),
     ],
   );
 });
 
 String _homeFor(Role role) => switch (role) {
-      Role.farmer => Routes.home,
-      Role.vendor => Routes.vendorHome,
-      Role.expert => Routes.vendorHome,
-      Role.admin => Routes.vendorHome,
-    };
+  Role.farmer => Routes.home,
+  Role.vendor => Routes.vendorHome,
+  Role.expert => Routes.vendorHome,
+  Role.admin => Routes.vendorHome,
+};
 
 bool _isOtherRolePath(String path, Role role) {
   final isVendorArea = path.startsWith(Routes.vendorHome);
@@ -236,9 +232,9 @@ class _SplashScreen extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               'AgriSense',
-              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                    color: scheme.onPrimary,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineLarge?.copyWith(color: scheme.onPrimary),
             ),
           ],
         ),
