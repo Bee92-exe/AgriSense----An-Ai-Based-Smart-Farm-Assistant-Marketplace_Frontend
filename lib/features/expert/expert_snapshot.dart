@@ -7,6 +7,7 @@ import '../../core/viz/donut_chart.dart';
 import '../../core/viz/trend_chart.dart';
 import '../../core/viz/viz_kit.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/fact_row.dart';
 import '../../data/models/growth.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -111,19 +112,19 @@ class ExpertSnapshot extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _Fact(
+                    FactRow(
                       icon: Icons.check_circle_rounded,
                       colour: p.success,
                       label: l.dashAnswered,
                       value: f.number(answered),
                     ),
-                    _Fact(
+                    FactRow(
                       icon: Icons.hourglass_top_rounded,
                       colour: open == 0 ? p.success : p.error,
                       label: l.dashUnanswered,
                       value: f.number(open),
                     ),
-                    _Fact(
+                    FactRow(
                       icon: Icons.star_rounded,
                       colour: p.harvest,
                       label: l.expertRating,
@@ -157,45 +158,3 @@ class ExpertSnapshot extends StatelessWidget {
   }
 }
 
-class _Fact extends StatelessWidget {
-  const _Fact({
-    required this.icon,
-    required this.colour,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final Color colour;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: colour),
-          const SizedBox(width: Space.xs),
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
-            ),
-          ),
-          Text(
-            value,
-            style: context.texts.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

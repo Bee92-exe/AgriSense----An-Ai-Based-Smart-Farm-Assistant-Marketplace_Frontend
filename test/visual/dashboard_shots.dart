@@ -7,9 +7,12 @@ import 'package:agrisense/core/theme/app_theme.dart';
 import 'package:agrisense/data/models/enums.dart';
 import 'package:agrisense/data/models/user.dart';
 import 'package:agrisense/features/admin/admin_home_screen.dart';
+import 'package:agrisense/features/crop_advice/crop_advice_screen.dart';
 import 'package:agrisense/features/expert/expert_home_screen.dart';
 import 'package:agrisense/features/home/farm_snapshot_screen.dart';
 import 'package:agrisense/features/home/home_screen.dart';
+import 'package:agrisense/features/market/market_screen.dart';
+import 'package:agrisense/features/profile/edit_profile_screen.dart';
 import 'package:agrisense/features/profile/profile_screen.dart';
 import 'package:agrisense/features/vendor/vendor_home_screen.dart';
 import 'package:agrisense/l10n/app_localizations.dart';
@@ -184,8 +187,25 @@ void main() {
     );
   });
 
+  testWidgets('market', (tester) async {
+    await shot(tester, 'farmer_market', const MarketScreen(), _farmer);
+  });
+
+  testWidgets('crop advice', (tester) async {
+    await shot(tester, 'farmer_crop_advice', const CropAdviceScreen(), _farmer);
+  });
+
   testWidgets('farmer profile', (tester) async {
     await shot(tester, 'farmer_profile', const ProfileScreen(), _farmer);
+  });
+
+  testWidgets('profile editor', (tester) async {
+    await shot(
+      tester,
+      'farmer_edit_profile',
+      const EditProfileScreen(),
+      _farmer,
+    );
   });
 
   testWidgets('vendor dashboard', (tester) async {

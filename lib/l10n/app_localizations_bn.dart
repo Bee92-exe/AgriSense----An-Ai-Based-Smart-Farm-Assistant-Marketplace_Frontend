@@ -150,10 +150,16 @@ class AppL10nBn extends AppL10n {
   String get dashPendingSync => 'সিংক বাকি';
 
   @override
-  String get dashPaddyPrice => 'ধানের বাজার দাম';
+  String get adviceSoilRequired => 'পরামর্শ পেতে আগে মাটির ধরন বেছে নিন';
 
   @override
-  String get dashSamplePrices => 'নমুনা দাম — বাজার সংযোগ বাকি';
+  String get dashMarketWatch => 'আজকের বাজার দাম';
+
+  @override
+  String get dashMarketWatchHint => 'হাট_বাজারে এখন যে দাম চলছে';
+
+  @override
+  String get dashNoListings => 'এখন কোনো পণ্য তালিকাভুক্ত নেই';
 
   @override
   String get appTagline => 'পকেটে আপনার কৃষি উপদেষ্টা';
@@ -806,6 +812,48 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get profileEditTitle => 'তথ্য সম্পাদনা';
+
+  @override
+  String get profileEditHint => 'নাম, ছবি আর তথ্য বদলান';
+
+  @override
+  String get profilePhotoHint => 'আপনার ছবি হোম আর প্রোফাইলে দেখা যাবে';
+
+  @override
+  String get profilePhotoChange => 'ছবি বদলান';
+
+  @override
+  String get profilePhotoFailed => 'ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get profileName => 'নাম';
+
+  @override
+  String get profileNameInvalid => 'নাম অন্তত ২ অক্ষরের হতে হবে';
+
+  @override
+  String get profileDistrict => 'জেলা';
+
+  @override
+  String get profileDistrictInvalid => 'জেলা লিখুন';
+
+  @override
+  String get profileFarmSize => 'জমির পরিমাণ (একর)';
+
+  @override
+  String get profileShopName => 'দোকানের নাম';
+
+  @override
+  String get profileShopNameInvalid => 'দোকানের নাম লিখুন';
+
+  @override
+  String get profileSpecialization => 'বিশেষত্ব';
+
+  @override
+  String get profileMobile => 'মোবাইল নম্বর';
+
+  @override
+  String get profileSaveFailed => 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
   String get profileLanguage => 'ভাষা';

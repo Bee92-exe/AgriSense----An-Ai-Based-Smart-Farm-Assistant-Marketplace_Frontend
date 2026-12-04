@@ -16,9 +16,11 @@ import '../../core/widgets/badges.dart';
 import '../../core/widgets/big_action_tile.dart';
 import '../../core/widgets/living_field.dart';
 import '../../core/widgets/states.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../../data/models/diagnosis.dart';
 import '../../data/models/growth.dart';
 import '../../data/models/news_item.dart';
+import '../../data/models/user.dart';
 import '../../data/models/weather.dart';
 import '../../features/advisory/advisory_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -105,6 +107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 scrollOffset: _offset,
                 child: _Hero(
                   greetingName: greetingName,
+                  user: user,
                   weather: weather,
                   sky: sky,
                   animated: settings.animatedMode,
@@ -116,6 +119,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       .read(settingsProvider.notifier)
                       .setHighContrast(!settings.highContrast),
                   onScan: () => context.push(Routes.capture),
+                  onProfile: () => context.push(Routes.profile),
                   onWeather: () => context.push(Routes.weather),
                   onRetryWeather: () => ref.invalidate(homeWeatherProvider),
                 ),
@@ -239,6 +243,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 class _Hero extends StatelessWidget {
   const _Hero({
     required this.greetingName,
+    required this.user,
     required this.weather,
     required this.sky,
     required this.animated,
@@ -246,11 +251,16 @@ class _Hero extends StatelessWidget {
     required this.onToggleAnimated,
     required this.onToggleContrast,
     required this.onScan,
+    required this.onProfile,
     required this.onWeather,
     required this.onRetryWeather,
   });
 
   final String greetingName;
+
+  /// Null only in the instant before the session settles; the hero then falls
+  /// back to the app's own mark.
+  final AppUser? user;
   final AsyncValue<WeatherReport> weather;
   final SkyGradient sky;
   final bool animated;
@@ -258,12 +268,16 @@ class _Hero extends StatelessWidget {
   final VoidCallback onToggleAnimated;
   final VoidCallback onToggleContrast;
   final VoidCallback onScan;
+  final VoidCallback onProfile;
   final VoidCallback onWeather;
   final VoidCallback onRetryWeather;
 
   @override
   Widget build(BuildContext context) {
     final l = AppL10n.of(context);
+    // Promoted once: a public final field is not promoted by `!`-free checks, and
+    // `user!` twice in one row reads worse than a local.
+    final signedIn = user;
 
     return SafeArea(
       bottom: false,
@@ -274,12 +288,23 @@ class _Hero extends StatelessWidget {
           children: [
             Row(
               children: [
-                Medallion(
-                  icon: Icons.eco_rounded,
-                  size: Sizes.avatar,
-                  background: sky.ink.withValues(alpha: 0.92),
-                  foreground: sky.flat,
-                ),
+                if (signedIn == null)
+                  Medallion(
+                    icon: Icons.eco_rounded,
+                    size: Sizes.avatar,
+                    background: sky.ink.withValues(alpha: 0.92),
+                    foreground: sky.flat,
+                  )
+                else
+                  // The hero is where a farmer checks that they are signed in as
+                  // themselves, so it carries their photo once they add one.
+                  UserAvatar(
+                    user: signedIn,
+                    size: Sizes.avatar,
+                    background: sky.ink.withValues(alpha: 0.92),
+                    foreground: sky.flat,
+                    onTap: onProfile,
+                  ),
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: Text(

@@ -379,17 +379,29 @@ abstract class AppL10n {
   /// **'সিংক বাকি'**
   String get dashPendingSync;
 
-  /// No description provided for @dashPaddyPrice.
+  /// No description provided for @adviceSoilRequired.
   ///
   /// In bn, this message translates to:
-  /// **'ধানের বাজার দাম'**
-  String get dashPaddyPrice;
+  /// **'পরামর্শ পেতে আগে মাটির ধরন বেছে নিন'**
+  String get adviceSoilRequired;
 
-  /// No description provided for @dashSamplePrices.
+  /// No description provided for @dashMarketWatch.
   ///
   /// In bn, this message translates to:
-  /// **'নমুনা দাম — বাজার সংযোগ বাকি'**
-  String get dashSamplePrices;
+  /// **'আজকের বাজার দাম'**
+  String get dashMarketWatch;
+
+  /// No description provided for @dashMarketWatchHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'হাট_বাজারে এখন যে দাম চলছে'**
+  String get dashMarketWatchHint;
+
+  /// No description provided for @dashNoListings.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন কোনো পণ্য তালিকাভুক্ত নেই'**
+  String get dashNoListings;
 
   /// No description provided for @appTagline.
   ///
@@ -1614,6 +1626,90 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'তথ্য সম্পাদনা'**
   String get profileEditTitle;
+
+  /// No description provided for @profileEditHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম, ছবি আর তথ্য বদলান'**
+  String get profileEditHint;
+
+  /// No description provided for @profilePhotoHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার ছবি হোম আর প্রোফাইলে দেখা যাবে'**
+  String get profilePhotoHint;
+
+  /// No description provided for @profilePhotoChange.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি বদলান'**
+  String get profilePhotoChange;
+
+  /// No description provided for @profilePhotoFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।'**
+  String get profilePhotoFailed;
+
+  /// No description provided for @profileName.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম'**
+  String get profileName;
+
+  /// No description provided for @profileNameInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম অন্তত ২ অক্ষরের হতে হবে'**
+  String get profileNameInvalid;
+
+  /// No description provided for @profileDistrict.
+  ///
+  /// In bn, this message translates to:
+  /// **'জেলা'**
+  String get profileDistrict;
+
+  /// No description provided for @profileDistrictInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'জেলা লিখুন'**
+  String get profileDistrictInvalid;
+
+  /// No description provided for @profileFarmSize.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমির পরিমাণ (একর)'**
+  String get profileFarmSize;
+
+  /// No description provided for @profileShopName.
+  ///
+  /// In bn, this message translates to:
+  /// **'দোকানের নাম'**
+  String get profileShopName;
+
+  /// No description provided for @profileShopNameInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'দোকানের নাম লিখুন'**
+  String get profileShopNameInvalid;
+
+  /// No description provided for @profileSpecialization.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিশেষত্ব'**
+  String get profileSpecialization;
+
+  /// No description provided for @profileMobile.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোবাইল নম্বর'**
+  String get profileMobile;
+
+  /// No description provided for @profileSaveFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'**
+  String get profileSaveFailed;
 
   /// No description provided for @profileLanguage.
   ///

@@ -23,6 +23,7 @@ import '../../features/news/news_list_screen.dart';
 import '../../features/onboarding/consent_screen.dart';
 import '../../features/onboarding/language_screen.dart';
 import '../../features/home/farm_snapshot_screen.dart';
+import '../../features/profile/edit_profile_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/weather/weather_screen.dart';
 import '../../shell/vendor_shell.dart';
@@ -56,6 +57,7 @@ abstract final class Routes {
   static const farmSnapshot = '/farm-snapshot';
   static const weather = '/weather';
   static const profile = '/profile';
+  static const editProfile = '/profile/edit';
 
   static const vendorHome = '/vendor';
 }
@@ -193,6 +195,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const FarmSnapshotScreen(),
       ),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
+      GoRoute(
+        path: Routes.editProfile,
+        builder: (_, _) => const EditProfileScreen(),
+      ),
 
       // Vendor / expert / admin share one shell for now; each role's own section
       // is a tab inside it.

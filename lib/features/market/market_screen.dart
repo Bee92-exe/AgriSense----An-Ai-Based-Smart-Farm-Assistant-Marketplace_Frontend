@@ -85,35 +85,38 @@ class MarketScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Space.sm),
+          // Wrapped, not a horizontal scroller. The scroll cut the last chip in
+          // half at the screen edge, so a farmer had no way to know that
+          // "যন্ত্রপাতি" existed — a filter nobody can see is a filter nobody
+          // uses. Every category now takes as many rows as it needs.
           categories.maybeWhen(
-            data: (list) => SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
+            data: (list) => Wrap(
+              spacing: Space.xs,
+              runSpacing: Space.xs,
+              children: [
+                FilterChip(
+                  label: Text(l.marketAllCategories),
+                  selected: filter.category == null,
+                  onSelected: (_) => ref
+                      .read(marketFilterProvider.notifier)
+                      .setCategory(null),
+                ),
+                for (final c in list)
                   FilterChip(
-                    label: Text(l.marketAllCategories),
-                    selected: filter.category == null,
-                    onSelected: (_) => ref
+                    label: Text(_categoryLabel(c, l)),
+                    selected: filter.category == c,
+                    onSelected: (v) => ref
                         .read(marketFilterProvider.notifier)
-                        .setCategory(null),
+                        .setCategory(v ? c : null),
                   ),
-                  const SizedBox(width: Space.xs),
-                  for (final c in list) ...[
-                    FilterChip(
-                      label: Text(_categoryLabel(c, l)),
-                      selected: filter.category == c,
-                      onSelected: (v) => ref
-                          .read(marketFilterProvider.notifier)
-                          .setCategory(v ? c : null),
-                    ),
-                    const SizedBox(width: Space.xs),
-                  ],
-                ],
-              ),
+              ],
             ),
             orElse: () => const SizedBox.shrink(),
           ),
-          const SizedBox(height: Space.xs),
+          // A wider break than the chip rows themselves: the stock toggle is a
+          // different kind of filter, and at run spacing it read as a third row
+          // of categories.
+          const SizedBox(height: Space.sm),
           Align(
             alignment: Alignment.centerLeft,
             child: FilterChip(

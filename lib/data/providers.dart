@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/providers/settings_provider.dart';
 import 'local/diagnosis_queue.dart';
+import 'models/product.dart';
 import 'local/pending_diagnosis_store.dart';
 import 'mock/mock_article_repository.dart';
 import 'mock/mock_ops_repositories.dart';
@@ -97,6 +98,15 @@ final marketRepositoryProvider = Provider<MarketRepository>((ref) {
   }
   return RemoteMarketRepository(ref.watch(apiClientProvider));
 });
+
+/// Every verified listing, unfiltered.
+///
+/// The farmer's price watch is not a search result: it answers "what does the
+/// haat cost right now" regardless of whatever was last typed into the market
+/// screen, so it cannot reuse that screen's filtered provider.
+final marketFeedProvider = FutureProvider<List<Product>>(
+  (ref) => ref.watch(marketRepositoryProvider).products(),
+);
 
 final newsRepositoryProvider = Provider<NewsRepository>((ref) {
   if (ref.watch(useMockRepositoriesProvider)) {

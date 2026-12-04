@@ -150,10 +150,17 @@ class AppL10nEn extends AppL10n {
   String get dashPendingSync => 'Waiting to sync';
 
   @override
-  String get dashPaddyPrice => 'Paddy market price';
+  String get adviceSoilRequired =>
+      'Choose your soil type to get a recommendation';
 
   @override
-  String get dashSamplePrices => 'Sample prices — market feed not wired';
+  String get dashMarketWatch => 'Today\'s market prices';
+
+  @override
+  String get dashMarketWatchHint => 'What Haat Bazar is charging right now';
+
+  @override
+  String get dashNoListings => 'No listings right now';
 
   @override
   String get appTagline => 'Your farming adviser, in your pocket';
@@ -808,6 +815,49 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get profileEditTitle => 'Edit details';
+
+  @override
+  String get profileEditHint => 'Change your name, photo and details';
+
+  @override
+  String get profilePhotoHint => 'Your photo appears on Home and your profile';
+
+  @override
+  String get profilePhotoChange => 'Change photo';
+
+  @override
+  String get profilePhotoFailed =>
+      'The photo could not be uploaded. Please try again.';
+
+  @override
+  String get profileName => 'Name';
+
+  @override
+  String get profileNameInvalid => 'Name must be at least 2 characters';
+
+  @override
+  String get profileDistrict => 'District';
+
+  @override
+  String get profileDistrictInvalid => 'Enter your district';
+
+  @override
+  String get profileFarmSize => 'Farm size (acre)';
+
+  @override
+  String get profileShopName => 'Shop name';
+
+  @override
+  String get profileShopNameInvalid => 'Enter your shop name';
+
+  @override
+  String get profileSpecialization => 'Specialization';
+
+  @override
+  String get profileMobile => 'Mobile number';
+
+  @override
+  String get profileSaveFailed => 'Could not save. Please try again.';
 
   @override
   String get profileLanguage => 'Language';

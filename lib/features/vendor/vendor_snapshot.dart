@@ -7,6 +7,7 @@ import '../../core/viz/donut_chart.dart';
 import '../../core/viz/trend_chart.dart';
 import '../../core/viz/viz_kit.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/fact_row.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/growth.dart';
 import '../../data/models/ops.dart';
@@ -116,19 +117,19 @@ class VendorSnapshot extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _StockFact(
+                    FactRow(
                       icon: Icons.inventory_2_rounded,
                       colour: p.success,
                       label: l.dashStockOk,
                       value: f.number(inStock),
                     ),
-                    _StockFact(
+                    FactRow(
                       icon: Icons.warning_amber_rounded,
                       colour: p.harvest,
                       label: l.dashStockLow,
                       value: f.number(low),
                     ),
-                    _StockFact(
+                    FactRow(
                       icon: Icons.remove_shopping_cart_rounded,
                       colour: p.error,
                       label: l.dashStockOut,
@@ -158,49 +159,6 @@ class VendorSnapshot extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _StockFact extends StatelessWidget {
-  const _StockFact({
-    required this.icon,
-    required this.colour,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final Color colour;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: colour),
-          const SizedBox(width: Space.xs),
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
-            ),
-          ),
-          Text(
-            value,
-            style: context.texts.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

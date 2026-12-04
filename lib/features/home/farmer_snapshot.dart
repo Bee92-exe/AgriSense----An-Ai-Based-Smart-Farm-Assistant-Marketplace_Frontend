@@ -13,6 +13,7 @@ import '../../data/models/enums.dart';
 import '../../data/models/weather.dart';
 import '../../l10n/app_localizations.dart';
 import 'home_providers.dart';
+import 'market_watch_card.dart';
 
 /// The farmer's at-a-glance health strip.
 ///
@@ -38,7 +39,7 @@ class FarmerSnapshot extends ConsumerWidget {
         const SizedBox(height: Space.sm),
         _CropHealthCard(diagnoses: diagnoses.value),
         const SizedBox(height: Space.sm),
-        const _PriceCard(),
+        const MarketWatchCard(),
       ],
     );
   }
@@ -352,87 +353,6 @@ class _MiniFact extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// What the farmer's main crop is fetching this week.
-///
-/// The numbers are a seeded series: the market API exposes today's price only,
-/// so a seven-day history is a UI placeholder until the price endpoint grows a
-/// range query. Labelled as a sample on screen so it is never mistaken for live.
-/// shortcut: seeded price series, upgrade when /market/prices accepts `from`/`to`.
-class _PriceCard extends StatelessWidget {
-  const _PriceCard();
-
-  static const _paddyPrice = <double>[27.4, 27.9, 28.3, 27.8, 28.9, 29.2, 29.6];
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppL10n.of(context);
-    final f = AppFormat.of(context);
-    final p = context.palette;
-
-    final points = [
-      for (var i = 0; i < _paddyPrice.length; i++)
-        VizPoint(
-          ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'][i],
-          _paddyPrice[i],
-        ),
-    ];
-    final latest = _paddyPrice.last;
-    final change = (_paddyPrice.last - _paddyPrice.first) / _paddyPrice.first;
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionHeader(
-            title: l.dashPaddyPrice,
-            icon: Icons.trending_up_rounded,
-          ),
-          const SizedBox(height: Space.xs),
-                    // A price is a trend, not a set of comparable bars: bars scaled to a
-          // 27–30৳ range all look identical, which reads as "nothing changed".
-          TrendChart(
-            points: points,
-            accent: p.harvest,
-            height: 108,
-          ),
-          const SizedBox(height: Space.xs),
-          // Wrap, not Row: at 320dp with Bangla at 1.3x the price and the change
-          // cannot share a line, and a Row would clip the value.
-          Wrap(
-            spacing: Space.xs,
-            runSpacing: Space.xxs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                '৳${f.number(latest, decimals: 0)} / মন',
-                style: context.texts.titleSmall,
-              ),
-              Icon(
-                change >= 0
-                    ? Icons.arrow_upward_rounded
-                    : Icons.arrow_downward_rounded,
-                size: 16,
-                color: change >= 0 ? p.success : p.error,
-              ),
-              Text(
-                f.percentFromFraction(change.abs(), decimals: 1),
-                style: context.texts.labelSmall?.copyWith(
-                  color: change >= 0 ? p.success : p.error,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.xxs),
-          Text(
-            l.dashSamplePrices,
-            style: context.texts.labelSmall?.copyWith(color: p.onSurfaceMuted),
-          ),
-        ],
-      ),
     );
   }
 }

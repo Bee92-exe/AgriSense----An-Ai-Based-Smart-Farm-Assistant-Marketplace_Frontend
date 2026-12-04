@@ -57,6 +57,7 @@ class AppUser {
     required this.status,
     this.district,
     this.farmSize,
+    this.avatarUrl,
     this.cropPreferences = const [],
     this.language = 'bn',
     this.highContrast = false,
@@ -77,6 +78,11 @@ class AppUser {
   final AccountStatus status;
   final String? district;
   final double? farmSize;
+
+  /// Absolute URL of the account's photo, or null while it is still initials.
+  ///
+  /// Every role can set one, so it is not inside [vendor] or [expert].
+  final String? avatarUrl;
   final List<CropType> cropPreferences;
   final String language;
   final bool highContrast;
@@ -120,6 +126,7 @@ class AppUser {
         status: AccountStatus.fromWire(json['status'] as String?),
         district: json['district'] as String?,
         farmSize: (json['farm_size'] as num?)?.toDouble(),
+        avatarUrl: json['avatar_url'] as String?,
         cropPreferences: ((json['crop_preferences'] as List<dynamic>?) ?? [])
             .map((e) => CropType.fromWire(e as String?))
             .whereType<CropType>()
@@ -144,6 +151,7 @@ class AppUser {
         'status': status.wire,
         'district': district,
         'farm_size': farmSize,
+        'avatar_url': avatarUrl,
         'crop_preferences': cropPreferences.map((c) => c.wire).toList(),
         'language': language,
         'high_contrast': highContrast,
@@ -166,6 +174,7 @@ class AppUser {
     String? name,
     String? district,
     double? farmSize,
+    String? avatarUrl,
     List<CropType>? cropPreferences,
     String? language,
     bool? highContrast,
@@ -181,6 +190,7 @@ class AppUser {
         status: status ?? this.status,
         district: district ?? this.district,
         farmSize: farmSize ?? this.farmSize,
+        avatarUrl: avatarUrl ?? this.avatarUrl,
         cropPreferences: cropPreferences ?? this.cropPreferences,
         language: language ?? this.language,
         highContrast: highContrast ?? this.highContrast,

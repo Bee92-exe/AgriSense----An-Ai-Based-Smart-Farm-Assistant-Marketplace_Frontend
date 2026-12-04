@@ -61,6 +61,23 @@ class _RecordingAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AppUser> updateProfile({
+    String? name,
+    String? district,
+    double? farmSize,
+    String? businessName,
+    String? specialization,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<AppUser> uploadAvatar({
+    required List<int> bytes,
+    required String filename,
+  }) =>
+      throw UnimplementedError();
+
+  @override
   Future<void> logout() async {}
 
   @override

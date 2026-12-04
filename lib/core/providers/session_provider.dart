@@ -85,6 +85,44 @@ class SessionNotifier extends AsyncNotifier<AppUser?> {
 
   /// Applies a profile edit the server has already accepted.
   void replaceUser(AppUser user) => state = AsyncValue.data(user);
+
+  /// Saves the profile this role owns and adopts the server's reply.
+  ///
+  /// The reply, not the form, becomes the session: the server lowercases enums
+  /// and may normalise the text, and a later screen reading the session must see
+  /// what was actually stored.
+  Future<AppUser> saveProfile({
+    String? name,
+    String? district,
+    double? farmSize,
+    String? businessName,
+    String? specialization,
+  }) async {
+    final user = await ref
+        .read(authRepositoryProvider)
+        .updateProfile(
+          name: name,
+          district: district,
+          farmSize: farmSize,
+          businessName: businessName,
+          specialization: specialization,
+        );
+    state = AsyncValue.data(user);
+    return user;
+  }
+
+  /// Uploads a new profile photo and puts its URL into the session so the home
+  /// header and the profile card both redraw without a restart.
+  Future<AppUser> saveAvatar({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final user = await ref
+        .read(authRepositoryProvider)
+        .uploadAvatar(bytes: bytes, filename: filename);
+    state = AsyncValue.data(user);
+    return user;
+  }
 }
 
 final sessionProvider =
