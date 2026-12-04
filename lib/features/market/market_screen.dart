@@ -6,6 +6,7 @@ import '../../core/router/app_router.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/labels.dart';
 import '../../core/widgets/ambience.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
@@ -103,7 +104,7 @@ class MarketScreen extends ConsumerWidget {
                 ),
                 for (final c in list)
                   FilterChip(
-                    label: Text(_categoryLabel(c, l)),
+                    label: Text(l.productCategory(c)),
                     selected: filter.category == c,
                     onSelected: (v) => ref
                         .read(marketFilterProvider.notifier)
@@ -164,14 +165,7 @@ class MarketScreen extends ConsumerWidget {
   /// Wire category to Bangla label. An unknown category falls back to its raw
   /// name rather than being hidden — a new server-side category should show up
   /// in the filter, not silently disappear.
-  static String _categoryLabel(String wire, AppL10n l) => switch (wire) {
-        'seed' => l.categorySeed,
-        'fertilizer' => l.categoryFertilizer,
-        'pesticide' => l.categoryPesticide,
-        'fungicide' => l.categoryFungicide,
-        'equipment' => l.categoryEquipment,
-        _ => wire,
-      };
+
 }
 
 class _ProductTile extends StatelessWidget {
