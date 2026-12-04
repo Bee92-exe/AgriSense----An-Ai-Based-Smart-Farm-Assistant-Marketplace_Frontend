@@ -295,6 +295,19 @@ void main() {
     );
   });
 
+  testWidgets('expert news desk', (tester) async {
+    await shot(tester, 'expert_news', const ExpertNewsScreen(), _expert);
+  });
+
+  testWidgets('expert consultations', (tester) async {
+    await shot(
+      tester,
+      'expert_consultations',
+      const ExpertConsultationsScreen(),
+      _expert,
+    );
+  });
+
   testWidgets('admin dashboard', (tester) async {
     await shot(tester, 'admin_home', const AdminHomeScreen(), _admin);
   });
@@ -317,5 +330,9 @@ void main() {
 
   testWidgets('admin sources', (tester) async {
     await shot(tester, 'admin_sources', const AdminSourcesScreen(), _admin);
+  });
+
+  testWidgets('admin logs', (tester) async {
+    await shot(tester, 'admin_logs', const AdminLogsScreen(), _admin);
   });
 }
