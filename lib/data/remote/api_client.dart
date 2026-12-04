@@ -124,7 +124,7 @@ class ApiClient {
     final usedToken = auth ? await tokens.readAccess() : null;
     var response = await send();
     if (response.statusCode == 401 && auth) {
-      if (await _refresh()) {
+      if (await _refreshOrNetworkError()) {
         // Retry only if the stored token actually changed. If the session was
         // swapped while this request was in flight, re-sending would write the
         // photo to whoever is signed in now.
@@ -211,7 +211,7 @@ class ApiClient {
     }
 
     if (response.statusCode == 401 && auth && retry) {
-      final refreshed = await _refresh();
+      final refreshed = await _refreshOrNetworkError();
       if (refreshed) {
         return _send(
           method,
@@ -262,6 +262,19 @@ class ApiClient {
         .toList(growable: false);
   }
 
+  /// `_refresh`, with a stalled renewal reported as a network failure rather
+  /// than as an invalid session.
+  Future<bool> _refreshOrNetworkError() async {
+    try {
+      return await _refresh();
+    } on TimeoutException {
+      throw const ApiException(
+        code: 'network_error',
+        messageKey: 'stateErrorBody',
+      );
+    }
+  }
+
   Future<bool> _refresh() {
     final inFlight = _refreshing;
     if (inFlight != null) return inFlight;
@@ -272,6 +285,12 @@ class ApiClient {
     () async {
       try {
         completer.complete(await _performRefresh());
+      } on TimeoutException catch (error) {
+        // A renewal that never answered says nothing about the session. Reporting
+        // it as "not refreshed" made the caller return the original 401, and the
+        // startup restore treats a 401 as an invalid session and deletes both
+        // tokens — signing the farmer out over a slow network.
+        completer.completeError(error);
       } catch (_) {
         completer.complete(false);
       } finally {
