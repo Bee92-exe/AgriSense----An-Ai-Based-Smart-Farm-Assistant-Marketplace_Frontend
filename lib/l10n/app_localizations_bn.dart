@@ -45,6 +45,34 @@ class AppL10nBn extends AppL10n {
   String get actionReadAloud => 'পড়ে শোনান';
 
   @override
+  String get navSavedNews => 'সংরক্ষিত খবর';
+
+  @override
+  String get navSavedNewsHint => 'পরে পড়ার জন্য রাখা কৃষি বার্তা';
+
+  @override
+  String get actionSaveNews => 'খবরটি সংরক্ষণ করুন';
+
+  @override
+  String get actionUnsaveNews => 'সংরক্ষণ থেকে সরান';
+
+  @override
+  String get savedNewsAdded => 'খবরটি সংরক্ষিত হয়েছে';
+
+  @override
+  String get savedNewsRemoved => 'সংরক্ষণ থেকে সরানো হয়েছে';
+
+  @override
+  String get savedNewsFailed => 'সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন';
+
+  @override
+  String get savedNewsEmptyTitle => 'এখনো কিছু সংরক্ষিত নেই';
+
+  @override
+  String get savedNewsEmptyBody =>
+      'খবরের পাতায় সংরক্ষণ চিহ্নে চাপ দিলে খবরটি এখানে জমা থাকবে, পরে পড়তে পারবেন।';
+
+  @override
   String get actionStopReading => 'পড়া থামান';
 
   @override

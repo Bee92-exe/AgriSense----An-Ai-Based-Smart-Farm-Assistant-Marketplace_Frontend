@@ -169,6 +169,60 @@ abstract class AppL10n {
   /// **'পড়ে শোনান'**
   String get actionReadAloud;
 
+  /// No description provided for @navSavedNews.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষিত খবর'**
+  String get navSavedNews;
+
+  /// No description provided for @navSavedNewsHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরে পড়ার জন্য রাখা কৃষি বার্তা'**
+  String get navSavedNewsHint;
+
+  /// No description provided for @actionSaveNews.
+  ///
+  /// In bn, this message translates to:
+  /// **'খবরটি সংরক্ষণ করুন'**
+  String get actionSaveNews;
+
+  /// No description provided for @actionUnsaveNews.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ থেকে সরান'**
+  String get actionUnsaveNews;
+
+  /// No description provided for @savedNewsAdded.
+  ///
+  /// In bn, this message translates to:
+  /// **'খবরটি সংরক্ষিত হয়েছে'**
+  String get savedNewsAdded;
+
+  /// No description provided for @savedNewsRemoved.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ থেকে সরানো হয়েছে'**
+  String get savedNewsRemoved;
+
+  /// No description provided for @savedNewsFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন'**
+  String get savedNewsFailed;
+
+  /// No description provided for @savedNewsEmptyTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কিছু সংরক্ষিত নেই'**
+  String get savedNewsEmptyTitle;
+
+  /// No description provided for @savedNewsEmptyBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'খবরের পাতায় সংরক্ষণ চিহ্নে চাপ দিলে খবরটি এখানে জমা থাকবে, পরে পড়তে পারবেন।'**
+  String get savedNewsEmptyBody;
+
   /// No description provided for @actionStopReading.
   ///
   /// In bn, this message translates to:

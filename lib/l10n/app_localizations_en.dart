@@ -45,6 +45,34 @@ class AppL10nEn extends AppL10n {
   String get actionReadAloud => 'Read aloud';
 
   @override
+  String get navSavedNews => 'Saved news';
+
+  @override
+  String get navSavedNewsHint => 'Krishi Barta you kept to read later';
+
+  @override
+  String get actionSaveNews => 'Save this news';
+
+  @override
+  String get actionUnsaveNews => 'Remove from saved';
+
+  @override
+  String get savedNewsAdded => 'Saved to your list';
+
+  @override
+  String get savedNewsRemoved => 'Removed from saved';
+
+  @override
+  String get savedNewsFailed => 'Could not save, please try again';
+
+  @override
+  String get savedNewsEmptyTitle => 'Nothing saved yet';
+
+  @override
+  String get savedNewsEmptyBody =>
+      'Tap the save icon on a news item and it will wait for you here.';
+
+  @override
   String get actionStopReading => 'Stop reading';
 
   @override

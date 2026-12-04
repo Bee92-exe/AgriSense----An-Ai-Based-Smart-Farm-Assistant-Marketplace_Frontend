@@ -398,11 +398,15 @@ class MockNewsRepository implements NewsRepository {
 
   final MockConfig _config;
   final Map<String, bool> _readState = {};
+  final Set<String> _savedIds = {};
   List<NewsItem>? _cache;
 
   List<NewsItem> get _items => _cache ??= newsSeed(_nowIso())
       .map(NewsItem.fromJson)
-      .map((n) => n.copyWith(isRead: _readState[n.id] ?? n.isRead))
+      .map((n) => n.copyWith(
+            isRead: _readState[n.id] ?? n.isRead,
+            isSaved: _savedIds.contains(n.id),
+          ))
       .toList();
 
   @override
@@ -447,6 +451,35 @@ class MockNewsRepository implements NewsRepository {
   Future<List<NewsItem>> latest({int limit = 20}) async {
     final all = await list();
     return all.take(limit).toList();
+  }
+
+  @override
+  Future<void> save(String id) async {
+    await _maybeFail(_config);
+    _savedIds.add(id);
+    _cache = null;
+    await _lag();
+  }
+
+  @override
+  Future<void> unsave(String id) async {
+    await _maybeFail(_config);
+    _savedIds.remove(id);
+    _cache = null;
+    await _lag();
+  }
+
+  @override
+  Future<List<NewsItem>> saved({int page = 1}) async {
+    await _maybeFail(_config);
+    if (page > 1) return const [];
+    // Newest save first, which is what `GET /news/saved` returns. `_savedIds` is
+    // insertion-ordered, so reversing it is the save order.
+    final byId = {for (final item in _items) item.id: item};
+    return _savedIds.toList().reversed
+        .map((id) => byId[id])
+        .whereType<NewsItem>()
+        .toList();
   }
 
   @override
