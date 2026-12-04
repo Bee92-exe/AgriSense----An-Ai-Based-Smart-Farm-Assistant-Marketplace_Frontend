@@ -22,6 +22,7 @@ import '../../data/models/news_item.dart';
 import '../../data/models/weather.dart';
 import '../../features/advisory/advisory_screen.dart';
 import '../../l10n/app_localizations.dart';
+import 'farmer_snapshot.dart';
 import '../../shell/farmer_shell.dart';
 import 'home_providers.dart';
 
@@ -161,6 +162,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         },
                         orElse: () => const SizedBox.shrink(),
                       ),
+                      SectionHeader(
+                        title: l.dashSnapshotTitle,
+                        icon: Icons.insights_rounded,
+                      ),
+                      const SizedBox(height: Space.sm),
+                      const FarmerSnapshot(),
+                      const SizedBox(height: Space.lg),
                       SectionHeader(
                         title: l.homeSubtitle,
                         icon: Icons.grid_view_rounded,

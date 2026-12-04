@@ -12,6 +12,54 @@ class AppL10nEn extends AppL10n {
   String get appName => 'AgriSense';
 
   @override
+  String get dashSnapshotTitle => 'Your field at a glance';
+
+  @override
+  String get dashTodayTemp => 'Today\'s temperature';
+
+  @override
+  String get dashRainWeek => 'Rain this week';
+
+  @override
+  String get dashAlerts => 'Alerts';
+
+  @override
+  String get dashChecks => 'Crop checks';
+
+  @override
+  String get unitMm => 'mm';
+
+  @override
+  String get dashWeatherWeek => 'This week\'s weather';
+
+  @override
+  String get dashMaxTempLabel => 'Max temperature';
+
+  @override
+  String get dashUpdated => 'updated';
+
+  @override
+  String get dashNoForecast => 'No forecast right now';
+
+  @override
+  String get dashFarmHealth => 'Your crop health';
+
+  @override
+  String get dashAvgConfidence => 'average confidence';
+
+  @override
+  String get dashDetected => 'Diseases detected';
+
+  @override
+  String get dashPendingSync => 'Waiting to sync';
+
+  @override
+  String get dashPaddyPrice => 'Paddy market price';
+
+  @override
+  String get dashSamplePrices => 'Sample prices — market feed not wired';
+
+  @override
   String get appTagline => 'Your farming adviser, in your pocket';
 
   @override

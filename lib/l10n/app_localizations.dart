@@ -103,6 +103,102 @@ abstract class AppL10n {
   /// **'AgriSense'**
   String get appName;
 
+  /// No description provided for @dashSnapshotTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার খেত এক নজরে'**
+  String get dashSnapshotTitle;
+
+  /// No description provided for @dashTodayTemp.
+  ///
+  /// In bn, this message translates to:
+  /// **'আজকের তাপমাত্রা'**
+  String get dashTodayTemp;
+
+  /// No description provided for @dashRainWeek.
+  ///
+  /// In bn, this message translates to:
+  /// **'৭ দিনে বৃষ্টি'**
+  String get dashRainWeek;
+
+  /// No description provided for @dashAlerts.
+  ///
+  /// In bn, this message translates to:
+  /// **'সতর্কতা'**
+  String get dashAlerts;
+
+  /// No description provided for @dashChecks.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফসল পরীক্ষা'**
+  String get dashChecks;
+
+  /// No description provided for @unitMm.
+  ///
+  /// In bn, this message translates to:
+  /// **'মিমি'**
+  String get unitMm;
+
+  /// No description provided for @dashWeatherWeek.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সপ্তাহের আবহাওয়া'**
+  String get dashWeatherWeek;
+
+  /// No description provided for @dashMaxTempLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'সর্বোচ্চ তাপমাত্রা'**
+  String get dashMaxTempLabel;
+
+  /// No description provided for @dashUpdated.
+  ///
+  /// In bn, this message translates to:
+  /// **'হালনাগাদ'**
+  String get dashUpdated;
+
+  /// No description provided for @dashNoForecast.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবহাওয়ার পূর্বাভাস এখন নেই'**
+  String get dashNoForecast;
+
+  /// No description provided for @dashFarmHealth.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার খেতের স্বাস্থ্য'**
+  String get dashFarmHealth;
+
+  /// No description provided for @dashAvgConfidence.
+  ///
+  /// In bn, this message translates to:
+  /// **'গড় নিশ্চয়তা'**
+  String get dashAvgConfidence;
+
+  /// No description provided for @dashDetected.
+  ///
+  /// In bn, this message translates to:
+  /// **'রোগ শনাক্ত'**
+  String get dashDetected;
+
+  /// No description provided for @dashPendingSync.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিংক বাকি'**
+  String get dashPendingSync;
+
+  /// No description provided for @dashPaddyPrice.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধানের বাজার দাম'**
+  String get dashPaddyPrice;
+
+  /// No description provided for @dashSamplePrices.
+  ///
+  /// In bn, this message translates to:
+  /// **'নমুনা দাম — বাজার সংযোগ বাকি'**
+  String get dashSamplePrices;
+
   /// No description provided for @appTagline.
   ///
   /// In bn, this message translates to:

@@ -12,6 +12,54 @@ class AppL10nBn extends AppL10n {
   String get appName => 'AgriSense';
 
   @override
+  String get dashSnapshotTitle => 'আপনার খেত এক নজরে';
+
+  @override
+  String get dashTodayTemp => 'আজকের তাপমাত্রা';
+
+  @override
+  String get dashRainWeek => '৭ দিনে বৃষ্টি';
+
+  @override
+  String get dashAlerts => 'সতর্কতা';
+
+  @override
+  String get dashChecks => 'ফসল পরীক্ষা';
+
+  @override
+  String get unitMm => 'মিমি';
+
+  @override
+  String get dashWeatherWeek => 'এই সপ্তাহের আবহাওয়া';
+
+  @override
+  String get dashMaxTempLabel => 'সর্বোচ্চ তাপমাত্রা';
+
+  @override
+  String get dashUpdated => 'হালনাগাদ';
+
+  @override
+  String get dashNoForecast => 'আবহাওয়ার পূর্বাভাস এখন নেই';
+
+  @override
+  String get dashFarmHealth => 'আপনার খেতের স্বাস্থ্য';
+
+  @override
+  String get dashAvgConfidence => 'গড় নিশ্চয়তা';
+
+  @override
+  String get dashDetected => 'রোগ শনাক্ত';
+
+  @override
+  String get dashPendingSync => 'সিংক বাকি';
+
+  @override
+  String get dashPaddyPrice => 'ধানের বাজার দাম';
+
+  @override
+  String get dashSamplePrices => 'নমুনা দাম — বাজার সংযোগ বাকি';
+
+  @override
   String get appTagline => 'পকেটে আপনার কৃষি উপদেষ্টা';
 
   @override
