@@ -737,13 +737,21 @@ class _CustomerCard extends StatelessWidget {
                       ),
                   ],
                 ),
+                // Recency rides on the muted line, which ellipsises. It sat on
+                // the pill row and was cut to "১৯/১১/২০…" there, and on the name
+                // row it overflowed at 320dp with 1.3x text.
                 Text(
                   '${customer.district} · '
-                  '${l.vendorOrdersCount(f.number(customer.orders))}',
+                  '${l.vendorOrdersCount(f.number(customer.orders))} · '
+                  '${f.relative(customer.lastOrderAt)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: context.texts.bodySmall
                       ?.copyWith(color: p.onSurfaceMuted),
                 ),
                 const SizedBox(height: Space.xxs),
+                // Only two short children now, so this fits on one line at
+                // 320dp; it is still a Wrap so 1.3x text cannot overflow it.
                 Wrap(
                   spacing: Space.xs,
                   runSpacing: 2,
@@ -755,11 +763,6 @@ class _CustomerCard extends StatelessWidget {
                       style: context.texts.labelMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
-                    ),
-                    Text(
-                      f.relative(customer.lastOrderAt),
-                      style: context.texts.labelSmall
-                          ?.copyWith(color: p.onSurfaceMuted),
                     ),
                   ],
                 ),

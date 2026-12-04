@@ -830,9 +830,11 @@ class _TransitionButtonState extends ConsumerState<_TransitionButton> {
 
     return AppButton(
       label: _label(l),
-      // Rejecting is destructive and asks for a reason; everything else is the
-      // forward step and is styled as such.
-      tone: isReject ? AppButtonTone.danger : AppButtonTone.secondary,
+      // The forward step is the action the vendor is here to take, so it is the
+      // filled primary. Rejecting stays filled red but sits second: when both
+      // were outlined, the destructive button was the only saturated thing in
+      // the card and read as the default.
+      tone: isReject ? AppButtonTone.danger : AppButtonTone.primary,
       expand: false,
       isLoading: _busy,
       onPressed: _apply,

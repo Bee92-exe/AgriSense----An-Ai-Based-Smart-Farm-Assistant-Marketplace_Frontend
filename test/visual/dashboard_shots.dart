@@ -7,8 +7,19 @@ import 'package:agrisense/core/theme/app_theme.dart';
 import 'package:agrisense/data/models/enums.dart';
 import 'package:agrisense/data/models/user.dart';
 import 'package:agrisense/features/admin/admin_home_screen.dart';
+import 'package:agrisense/features/admin/admin_news_screens.dart';
+import 'package:agrisense/features/admin/admin_screens.dart';
+import 'package:agrisense/features/advisory/advisory_screen.dart';
+import 'package:agrisense/features/assistant/assistant_screen.dart';
+import 'package:agrisense/features/crop_advice/calendar_screen.dart';
 import 'package:agrisense/features/crop_advice/crop_advice_screen.dart';
+import 'package:agrisense/features/diagnosis/history_screen.dart';
 import 'package:agrisense/features/expert/expert_home_screen.dart';
+import 'package:agrisense/features/expert/expert_screens.dart';
+import 'package:agrisense/features/market/orders_screen.dart';
+import 'package:agrisense/features/news/news_list_screen.dart';
+import 'package:agrisense/features/vendor/vendor_screens.dart';
+import 'package:agrisense/features/weather/weather_screen.dart';
 import 'package:agrisense/features/home/farm_snapshot_screen.dart';
 import 'package:agrisense/features/home/home_screen.dart';
 import 'package:agrisense/features/market/market_screen.dart';
@@ -208,15 +219,103 @@ void main() {
     );
   });
 
+  testWidgets('news list', (tester) async {
+    await shot(tester, 'farmer_news', const NewsListScreen(), _farmer);
+  });
+
+  testWidgets('weather', (tester) async {
+    await shot(tester, 'farmer_weather', const WeatherScreen(), _farmer);
+  });
+
+  testWidgets('orders', (tester) async {
+    await shot(tester, 'farmer_orders', const OrdersScreen(), _farmer);
+  });
+
+  testWidgets('assistant', (tester) async {
+    await shot(tester, 'farmer_assistant', const AssistantScreen(), _farmer);
+  });
+
+  testWidgets('diagnosis history', (tester) async {
+    await shot(tester, 'farmer_history', const HistoryScreen(), _farmer);
+  });
+
+  testWidgets('crop calendar', (tester) async {
+    await shot(
+      tester,
+      'farmer_calendar',
+      // The screen takes the wire crop name, not the enum: it is also reached
+      // from a deep link.
+      const CalendarScreen(crop: 'rice'),
+      _farmer,
+    );
+  });
+
+  testWidgets('advisory articles', (tester) async {
+    await shot(tester, 'farmer_advisory', const AdvisoryScreen(), _farmer);
+  });
+
   testWidgets('vendor dashboard', (tester) async {
     await shot(tester, 'vendor_home', const VendorHomeScreen(), _vendor);
+  });
+
+  testWidgets('vendor products', (tester) async {
+    await shot(tester, 'vendor_products', const VendorProductsScreen(), _vendor);
+  });
+
+  testWidgets('vendor orders', (tester) async {
+    await shot(tester, 'vendor_orders', const VendorOrdersScreen(), _vendor);
+  });
+
+  testWidgets('vendor business', (tester) async {
+    await shot(tester, 'vendor_business', const VendorBusinessScreen(), _vendor);
   });
 
   testWidgets('expert dashboard', (tester) async {
     await shot(tester, 'expert_home', const ExpertHomeScreen(), _expert);
   });
 
+  testWidgets('expert reviews', (tester) async {
+    await shot(tester, 'expert_reviews', const ExpertReviewsScreen(), _expert);
+  });
+
+  testWidgets('expert questions', (tester) async {
+    await shot(tester, 'expert_questions', const ExpertQuestionsScreen(), _expert);
+  });
+
+  testWidgets('expert studio', (tester) async {
+    await shot(tester, 'expert_studio', const ExpertStudioScreen(), _expert);
+  });
+
+  testWidgets('expert knowledge', (tester) async {
+    await shot(
+      tester,
+      'expert_knowledge',
+      const ExpertKnowledgeScreen(),
+      _expert,
+    );
+  });
+
   testWidgets('admin dashboard', (tester) async {
     await shot(tester, 'admin_home', const AdminHomeScreen(), _admin);
+  });
+
+  testWidgets('admin approvals', (tester) async {
+    await shot(tester, 'admin_approvals', const AdminApprovalsScreen(), _admin);
+  });
+
+  testWidgets('admin monitor', (tester) async {
+    await shot(tester, 'admin_monitor', const AdminMonitorScreen(), _admin);
+  });
+
+  testWidgets('admin system', (tester) async {
+    await shot(tester, 'admin_system', const AdminSystemScreen(), _admin);
+  });
+
+  testWidgets('admin accounts', (tester) async {
+    await shot(tester, 'admin_users', const AdminUsersScreen(), _admin);
+  });
+
+  testWidgets('admin sources', (tester) async {
+    await shot(tester, 'admin_sources', const AdminSourcesScreen(), _admin);
   });
 }

@@ -1255,6 +1255,9 @@ class AppL10nEn extends AppL10n {
   String get assistantAsk => 'Type your question';
 
   @override
+  String get assistantSend => 'Ask';
+
+  @override
   String get assistantMicHint => 'Speak your question';
 
   @override

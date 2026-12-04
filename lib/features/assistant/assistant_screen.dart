@@ -170,7 +170,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       title: l.assistantTitle,
       ambience: AmbienceMood.field,
       bottomNav: const FarmerNav(current: FarmerTab.home),
-      fab: const FarmerMicFab(),
+      // No docked FAB here: the ask panel's own microphone is the same widget
+      // and the same action, and two red microphones one above the other read
+      // as two different controls.
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -267,7 +269,10 @@ class _AskPanel extends StatelessWidget {
           ),
           const SizedBox(height: Space.sm),
           AppButton(
-            label: l.assistantAsk,
+            // The hint inside the field already says "প্রশ্ন লিখুন"; a button
+            // with the same words reads as a label for the field, not as the
+            // action that sends it.
+            label: l.assistantSend,
             icon: Icons.send_rounded,
             onPressed: onSubmit,
           ),

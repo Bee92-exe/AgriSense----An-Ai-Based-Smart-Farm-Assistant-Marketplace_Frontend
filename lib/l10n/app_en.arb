@@ -441,6 +441,7 @@
   "assistantTitle": "Farming assistant",
   "assistantIntro": "Ask anything about crop disease, fertiliser or pests. Answers come from the verified knowledge base.",
   "assistantAsk": "Type your question",
+  "assistantSend": "Ask",
   "assistantMicHint": "Speak your question",
   "assistantListening": "Listening…",
   "assistantThinking": "Looking for an answer…",

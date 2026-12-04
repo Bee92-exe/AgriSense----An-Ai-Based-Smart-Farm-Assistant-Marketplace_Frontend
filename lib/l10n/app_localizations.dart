@@ -2074,13 +2074,13 @@ abstract class AppL10n {
   /// No description provided for @orderStatusRejected.
   ///
   /// In bn, this message translates to:
-  /// **'বাতিল করা হয়েছে'**
+  /// **'প্রত্যাখ্যাত'**
   String get orderStatusRejected;
 
   /// No description provided for @orderStatusCancelled.
   ///
   /// In bn, this message translates to:
-  /// **'বাতিল'**
+  /// **'বাতিল করা হয়েছে'**
   String get orderStatusCancelled;
 
   /// No description provided for @syncQueued.
@@ -2442,6 +2442,12 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'প্রশ্ন লিখুন'**
   String get assistantAsk;
+
+  /// No description provided for @assistantSend.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাঠান'**
+  String get assistantSend;
 
   /// No description provided for @assistantMicHint.
   ///

@@ -102,41 +102,38 @@ class _NewsListScreenState extends ConsumerState<NewsListScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final crop in CropType.values) ...[
-                  FilterChip(
-                    label: Text(crop.label(l)),
-                    selected: filter.crop == crop,
-                    onSelected: (v) => ref
-                        .read(_newsFilterProvider.notifier)
-                        .setCrop(v ? crop : null),
-                  ),
-                  const SizedBox(width: Space.xs),
-                ],
-              ],
-            ),
+          // Wraps, not horizontal scrollers: a scroller cuts the last chip in
+          // half at the screen edge, which reads as a broken row rather than as
+          // "there is more to scroll". Both rows fit on two lines instead.
+          Wrap(
+            spacing: Space.xs,
+            runSpacing: Space.xxs,
+            children: [
+              for (final crop in CropType.values)
+                FilterChip(
+                  label: Text(crop.label(l)),
+                  selected: filter.crop == crop,
+                  onSelected: (v) => ref
+                      .read(_newsFilterProvider.notifier)
+                      .setCrop(v ? crop : null),
+                ),
+            ],
           ),
           const SizedBox(height: Space.xs),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final category in NewsCategory.values) ...[
-                  FilterChip(
-                    avatar: Icon(category.icon, size: 18),
-                    label: Text(category.label(l)),
-                    selected: filter.category == category,
-                    onSelected: (v) => ref
-                        .read(_newsFilterProvider.notifier)
-                        .setCategory(v ? category : null),
-                  ),
-                  const SizedBox(width: Space.xs),
-                ],
-              ],
-            ),
+          Wrap(
+            spacing: Space.xs,
+            runSpacing: Space.xxs,
+            children: [
+              for (final category in NewsCategory.values)
+                FilterChip(
+                  avatar: Icon(category.icon, size: 18),
+                  label: Text(category.label(l)),
+                  selected: filter.category == category,
+                  onSelected: (v) => ref
+                      .read(_newsFilterProvider.notifier)
+                      .setCategory(v ? category : null),
+                ),
+            ],
           ),
           const SizedBox(height: Space.md),
           async.when(

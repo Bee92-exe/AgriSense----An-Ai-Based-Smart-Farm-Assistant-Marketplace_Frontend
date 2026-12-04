@@ -1045,10 +1045,10 @@ class AppL10nBn extends AppL10n {
   String get orderStatusDelivered => 'পৌঁছে দেওয়া হয়েছে';
 
   @override
-  String get orderStatusRejected => 'বাতিল করা হয়েছে';
+  String get orderStatusRejected => 'প্রত্যাখ্যাত';
 
   @override
-  String get orderStatusCancelled => 'বাতিল';
+  String get orderStatusCancelled => 'বাতিল করা হয়েছে';
 
   @override
   String get syncQueued => 'অপেক্ষায় আছে';
@@ -1247,6 +1247,9 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get assistantAsk => 'প্রশ্ন লিখুন';
+
+  @override
+  String get assistantSend => 'পাঠান';
 
   @override
   String get assistantMicHint => 'প্রশ্ন বলুন';
