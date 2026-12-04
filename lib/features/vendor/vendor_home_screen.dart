@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/providers/session_provider.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -17,6 +19,7 @@ import '../../l10n/app_localizations.dart';
 import '../staff/staff_design.dart';
 import '../staff/staff_widgets.dart';
 import 'vendor_screens.dart';
+import 'vendor_snapshot.dart';
 
 /// The selected tab of the vendor shell. A notifier rather than shell-local
 /// state so the dashboard's quick actions can send the vendor to the queue that
@@ -161,6 +164,12 @@ class VendorHomeScreen extends ConsumerWidget {
                 onTap: () => tab.value = 2,
               ),
               StaffActionTile(
+                icon: Icons.gavel_rounded,
+                label: l.produceAuction,
+                tone: p.harvestContainer,
+                onTap: () => context.push(Routes.auction),
+              ),
+              StaffActionTile(
                 icon: Icons.people_alt_rounded,
                 label: l.vendorCustomerBook,
                 onTap: () => tab.value = 3,
@@ -213,7 +222,7 @@ class VendorHomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: Space.lg),
                 SectionHeader(
-                  title: l.vendorWeekSales,
+                  title: l.dashStoreTitle,
                   icon: Icons.show_chart_rounded,
                   actionLabel: l.actionSeeAll,
                   onAction: () => tab.value = 3,
@@ -226,16 +235,9 @@ class VendorHomeScreen extends ConsumerWidget {
                     body: staffErrorText(error, l),
                     onRetry: () => ref.invalidate(vendorBusinessProvider),
                   ),
-                  data: (money) => AppCard(
-                    child: StaffChart(
-                      points: money.week,
-                      labels: [
-                        for (final point in money.week) f.weekday(point.day),
-                      ],
-                      valueLabel: f.taka(
-                        money.week.last.value.round(),
-                      ),
-                    ),
+                  data: (money) => VendorSnapshot(
+                    desk: data,
+                    week: money.week,
                   ),
                 ),
                 const SizedBox(height: Space.lg),
@@ -743,13 +745,21 @@ class _CustomerCard extends StatelessWidget {
                       ),
                   ],
                 ),
+                // Recency rides on the muted line, which ellipsises. It sat on
+                // the pill row and was cut to "১৯/১১/২০…" there, and on the name
+                // row it overflowed at 320dp with 1.3x text.
                 Text(
                   '${customer.district} · '
-                  '${l.vendorOrdersCount(f.number(customer.orders))}',
+                  '${l.vendorOrdersCount(f.number(customer.orders))} · '
+                  '${f.relative(customer.lastOrderAt)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: context.texts.bodySmall
                       ?.copyWith(color: p.onSurfaceMuted),
                 ),
                 const SizedBox(height: Space.xxs),
+                // Only two short children now, so this fits on one line at
+                // 320dp; it is still a Wrap so 1.3x text cannot overflow it.
                 Wrap(
                   spacing: Space.xs,
                   runSpacing: 2,
@@ -761,11 +771,6 @@ class _CustomerCard extends StatelessWidget {
                       style: context.texts.labelMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
-                    ),
-                    Text(
-                      f.relative(customer.lastOrderAt),
-                      style: context.texts.labelSmall
-                          ?.copyWith(color: p.onSurfaceMuted),
                     ),
                   ],
                 ),

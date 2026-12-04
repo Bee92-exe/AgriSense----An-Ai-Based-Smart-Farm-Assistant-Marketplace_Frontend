@@ -58,3 +58,7 @@ ios/Flutter/ephemeral/
 .env
 .env.*
 .brud/
+
+# Review artefacts from the UI loop: regenerate with --update-goldens.
+test/visual/goldens/
+test/visual/failures/

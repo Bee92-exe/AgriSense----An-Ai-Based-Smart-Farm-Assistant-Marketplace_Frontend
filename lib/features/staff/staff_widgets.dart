@@ -74,8 +74,12 @@ class OpsPill extends StatelessWidget {
   }
 }
 
-/// One row of single-choice filters. Scrolls horizontally rather than wrapping
-/// so the page does not jump when a long Bangla label is selected.
+/// One row of single-choice filters.
+///
+/// Wraps rather than scrolling horizontally: a scroller clips the last chip at
+/// the screen edge, which reads as a cut-off label rather than as "more to the
+/// right". The row is a little taller when the labels do not fit, and nothing
+/// is hidden.
 class OpsFilters extends StatelessWidget {
   const OpsFilters({
     super.key,
@@ -90,21 +94,18 @@ class OpsFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (var i = 0; i < labels.length; i++) ...[
-            ChoiceChip(
-              label: Text(labels[i]),
-              selected: i == index,
-              onSelected: (_) => onChanged(i),
-              showCheckmark: false,
-            ),
-            if (i != labels.length - 1) const SizedBox(width: Space.xs),
-          ],
-        ],
-      ),
+    return Wrap(
+      spacing: Space.xs,
+      runSpacing: Space.xxs,
+      children: [
+        for (var i = 0; i < labels.length; i++)
+          ChoiceChip(
+            label: Text(labels[i]),
+            selected: i == index,
+            onSelected: (_) => onChanged(i),
+            showCheckmark: false,
+          ),
+      ],
     );
   }
 }

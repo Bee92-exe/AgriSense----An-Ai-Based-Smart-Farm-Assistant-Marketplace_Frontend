@@ -12,6 +12,157 @@ class AppL10nEn extends AppL10n {
   String get appName => 'AgriSense';
 
   @override
+  String get dashSnapshotTitle => 'Your field at a glance';
+
+  @override
+  String get dashSnapshotHint => 'Weather, alerts and crop history';
+
+  @override
+  String get dashStoreTitle => 'Your shop at a glance';
+
+  @override
+  String get dashStockHealth => 'Stock health';
+
+  @override
+  String get dashStockOk => 'In stock';
+
+  @override
+  String get dashStockLow => 'Running low';
+
+  @override
+  String get dashStockOut => 'Out of stock';
+
+  @override
+  String get dashOrderStages => 'Where the orders are';
+
+  @override
+  String get dashOrdersWaiting => 'Waiting';
+
+  @override
+  String get dashOrdersMoving => 'Moving';
+
+  @override
+  String get dashOrdersDone => 'Delivered';
+
+  @override
+  String get dashOrdersLost => 'Cancelled';
+
+  @override
+  String get dashNoOrders => 'No orders yet';
+
+  @override
+  String get dashExpertTitle => 'Your advice desk';
+
+  @override
+  String get dashAnswerRate => 'Answer rate';
+
+  @override
+  String get dashUnanswered => 'Unanswered';
+
+  @override
+  String get dashAnswered => 'Answered';
+
+  @override
+  String get dashQuestions => 'Questions';
+
+  @override
+  String get dashBookings => 'Bookings';
+
+  @override
+  String get dashBooked => 'Upcoming';
+
+  @override
+  String get dashFinished => 'Completed';
+
+  @override
+  String get dashCancelled => 'Cancelled';
+
+  @override
+  String get dashNoQuestions => 'No questions this week';
+
+  @override
+  String get dashPlatformTitle => 'The platform at a glance';
+
+  @override
+  String get dashApprovalClear => 'Approval rate';
+
+  @override
+  String get dashApproved => 'Approved';
+
+  @override
+  String get dashPending => 'Waiting';
+
+  @override
+  String get dashRevenueSplit => 'Where the money goes';
+
+  @override
+  String get dashCommission => 'Commission';
+
+  @override
+  String get dashVendorShare => 'Vendor share';
+
+  @override
+  String get dashIssues => 'Open issues';
+
+  @override
+  String get dashVendors => 'Vendors';
+
+  @override
+  String get dashNoRevenue => 'No sales yet';
+
+  @override
+  String get dashTodayTemp => 'Today\'s temperature';
+
+  @override
+  String get dashRainWeek => 'Rain this week';
+
+  @override
+  String get dashAlerts => 'Alerts';
+
+  @override
+  String get dashChecks => 'Crop checks';
+
+  @override
+  String get unitMm => 'mm';
+
+  @override
+  String get dashWeatherWeek => 'This week\'s weather';
+
+  @override
+  String get dashMaxTempLabel => 'Max temperature';
+
+  @override
+  String get dashUpdated => 'updated';
+
+  @override
+  String get dashNoForecast => 'No forecast right now';
+
+  @override
+  String get dashFarmHealth => 'Your crop health';
+
+  @override
+  String get dashAvgConfidence => 'average confidence';
+
+  @override
+  String get dashDetected => 'Diseases detected';
+
+  @override
+  String get dashPendingSync => 'Waiting to sync';
+
+  @override
+  String get adviceSoilRequired =>
+      'Choose your soil type to get a recommendation';
+
+  @override
+  String get dashMarketWatch => 'Today\'s market prices';
+
+  @override
+  String get dashMarketWatchHint => 'What Haat Bazar is charging right now';
+
+  @override
+  String get dashNoListings => 'No listings right now';
+
+  @override
   String get appTagline => 'Your farming adviser, in your pocket';
 
   @override
@@ -694,6 +845,49 @@ class AppL10nEn extends AppL10n {
   String get profileEditTitle => 'Edit details';
 
   @override
+  String get profileEditHint => 'Change your name, photo and details';
+
+  @override
+  String get profilePhotoHint => 'Your photo appears on Home and your profile';
+
+  @override
+  String get profilePhotoChange => 'Change photo';
+
+  @override
+  String get profilePhotoFailed =>
+      'The photo could not be uploaded. Please try again.';
+
+  @override
+  String get profileName => 'Name';
+
+  @override
+  String get profileNameInvalid => 'Name must be at least 2 characters';
+
+  @override
+  String get profileDistrict => 'District';
+
+  @override
+  String get profileDistrictInvalid => 'Enter your district';
+
+  @override
+  String get profileFarmSize => 'Farm size (acre)';
+
+  @override
+  String get profileShopName => 'Shop name';
+
+  @override
+  String get profileShopNameInvalid => 'Enter your shop name';
+
+  @override
+  String get profileSpecialization => 'Specialization';
+
+  @override
+  String get profileMobile => 'Mobile number';
+
+  @override
+  String get profileSaveFailed => 'Could not save. Please try again.';
+
+  @override
   String get profileLanguage => 'Language';
 
   @override
@@ -1087,6 +1281,9 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get assistantAsk => 'Type your question';
+
+  @override
+  String get assistantSend => 'Ask';
 
   @override
   String get assistantMicHint => 'Speak your question';
@@ -2416,4 +2613,157 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get actionUnlike => 'Remove like';
+
+  @override
+  String get produceMyCrops => 'My crops';
+
+  @override
+  String get produceAuction => 'Crop auction';
+
+  @override
+  String get produceNewLot => 'New crop';
+
+  @override
+  String get produceCrop => 'Crop';
+
+  @override
+  String get produceTitleLabel => 'Title';
+
+  @override
+  String get produceQuantityMaund => 'Quantity (maund)';
+
+  @override
+  String get produceRatePerMaund => 'Price per maund (৳)';
+
+  @override
+  String get produceDistrict => 'District';
+
+  @override
+  String get produceDescription => 'Description';
+
+  @override
+  String get producePhoto => 'Photo';
+
+  @override
+  String get produceAddPhoto => 'Add a photo';
+
+  @override
+  String get produceChangePhoto => 'Change photo';
+
+  @override
+  String get produceSaveLot => 'List in auction';
+
+  @override
+  String get produceSaved => 'The crop is in the auction.';
+
+  @override
+  String get produceSaveFailed => 'The crop could not be listed.';
+
+  @override
+  String get producePhotoFailed =>
+      'The photo could not be added; the lot is still listed.';
+
+  @override
+  String get produceEmptyMyLots => 'No crops listed yet';
+
+  @override
+  String get produceEmptyMyLotsBody =>
+      'List a harvest and shops can bid for it.';
+
+  @override
+  String get produceWithdraw => 'Withdraw';
+
+  @override
+  String get produceWithdrawDone => 'The lot was removed from the auction.';
+
+  @override
+  String get produceAuctionLive => 'Auction is live';
+
+  @override
+  String get produceAuctionClosed => 'Auction is closed';
+
+  @override
+  String get produceNextSession => 'Next session';
+
+  @override
+  String get produceBid => 'Place a bid';
+
+  @override
+  String get produceCurrentBid => 'Current bid';
+
+  @override
+  String get produceAsking => 'Asking';
+
+  @override
+  String get produceBidsCount => 'bids';
+
+  @override
+  String get produceClosesIn => 'left';
+
+  @override
+  String get produceNoLots => 'No crops in the auction';
+
+  @override
+  String get produceNoLotsBody =>
+      'Farmer lots appear here once they are listed.';
+
+  @override
+  String get produceBidAmount => 'Your bid';
+
+  @override
+  String get produceBidSubmit => 'Bid';
+
+  @override
+  String get produceBidDone => 'You are the highest bidder.';
+
+  @override
+  String get produceBidTooLow =>
+      'A bid cannot be below the farmer\'s asking price.';
+
+  @override
+  String get produceBidWindowNote =>
+      'A bid starts a 60-second window; a higher bid starts it again.';
+
+  @override
+  String get produceMyPurchases => 'Crops I bought';
+
+  @override
+  String get produceNoSales => 'Nothing bought at auction yet.';
+
+  @override
+  String get produceTotal => 'Total';
+
+  @override
+  String get produceMaundUnit => 'maund';
+
+  @override
+  String get produceExpires => 'Ends';
+
+  @override
+  String get produceStatusActive => 'In auction';
+
+  @override
+  String get produceStatusSold => 'Sold';
+
+  @override
+  String get produceStatusExpired => 'Expired';
+
+  @override
+  String get produceStatusWithdrawn => 'Withdrawn';
+
+  @override
+  String get produceBoughtBy => 'Bought by';
+
+  @override
+  String get produceSoldTo => 'Sold to';
+
+  @override
+  String get produceLotLifetime =>
+      'A lot leaves the auction three days after it is listed.';
+
+  @override
+  String get produceFarmerLabel => 'Farmer';
+
+  @override
+  String get produceMySales => 'My sales';
 }

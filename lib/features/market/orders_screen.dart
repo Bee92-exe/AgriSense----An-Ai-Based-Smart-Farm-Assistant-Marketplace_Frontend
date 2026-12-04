@@ -12,6 +12,7 @@ import '../../core/widgets/states.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/product.dart';
 import '../../data/providers.dart';
+import '../produce/produce_ui.dart';
 import '../../l10n/app_localizations.dart';
 
 final ordersProvider = FutureProvider<List<Order>>((ref) async {
@@ -23,13 +24,26 @@ final ordersProvider = FutureProvider<List<Order>>((ref) async {
 /// The list shows `displayStatus`, not `status`: decision A4 lets the server fold
 /// `confirmed` into `pending` for farmers, and the client follows the server's
 /// grouping rather than re-deriving it.
-class OrdersScreen extends ConsumerWidget {
+/// The farmer's own orders and the harvests they sold at auction.
+///
+/// A sale is not an order — the farmer is the seller there — so it gets its own
+/// tab rather than being forced into the buyer's list. Both are things that
+/// happened over the same account, which is why they live together.
+class OrdersScreen extends ConsumerStatefulWidget {
   const OrdersScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
+}
+
+class _OrdersScreenState extends ConsumerState<OrdersScreen> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppL10n.of(context);
-    final async = ref.watch(ordersProvider);
+    final orders = ref.watch(ordersProvider);
+    final sales = ref.watch(produceSalesProvider);
 
     return AppScreen(
       title: l.navOrders,
@@ -37,31 +51,79 @@ class OrdersScreen extends ConsumerWidget {
       actions: [
         IconButton(
           tooltip: l.actionRetry,
-          onPressed: () => ref.invalidate(ordersProvider),
+          onPressed: () {
+            ref.invalidate(ordersProvider);
+            ref.invalidate(produceSalesProvider);
+          },
           icon: const Icon(Icons.refresh_rounded),
         ),
       ],
-      child: async.when(
-        loading: () => const LoadingState(rows: 3),
-        error: (_, _) => ErrorState(onRetry: () => ref.invalidate(ordersProvider)),
-        data: (orders) {
-          if (orders.isEmpty) {
-            return EmptyState(
-              icon: Icons.receipt_long_rounded,
-              title: l.stateEmptyTitle,
-              body: l.stateEmptyBody,
-            );
-          }
-          return Column(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: Space.xs,
             children: [
-              for (final order in orders)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Space.xs),
-                  child: _OrderCard(order: order),
-                ),
+              ChoiceChip(
+                label: Text(l.navOrders),
+                selected: _tab == 0,
+                onSelected: (_) => setState(() => _tab = 0),
+              ),
+              ChoiceChip(
+                label: Text(l.produceMySales),
+                selected: _tab == 1,
+                onSelected: (_) => setState(() => _tab = 1),
+              ),
             ],
-          );
-        },
+          ),
+          const SizedBox(height: Space.md),
+          if (_tab == 0)
+            orders.when(
+              loading: () => const LoadingState(rows: 3),
+              error: (_, _) =>
+                  ErrorState(onRetry: () => ref.invalidate(ordersProvider)),
+              data: (orders) {
+                if (orders.isEmpty) {
+                  return EmptyState(
+                    icon: Icons.receipt_long_rounded,
+                    title: l.stateEmptyTitle,
+                    body: l.stateEmptyBody,
+                  );
+                }
+                return Column(
+                  children: [
+                    for (final order in orders)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: Space.xs),
+                        child: _OrderCard(order: order),
+                      ),
+                  ],
+                );
+              },
+            )
+          else
+            sales.when(
+              loading: () => const LoadingState(rows: 3),
+              error: (_, _) => ErrorState(
+                onRetry: () => ref.invalidate(produceSalesProvider),
+              ),
+              data: (sales) => sales.isEmpty
+                  ? EmptyState(
+                      icon: Icons.gavel_rounded,
+                      title: l.produceNoSales,
+                      body: l.produceEmptyMyLotsBody,
+                    )
+                  : Column(
+                      children: [
+                        for (final sale in sales)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: Space.xs),
+                            child: CropSaleTile(sale: sale),
+                          ),
+                      ],
+                    ),
+            ),
+        ],
       ),
     );
   }

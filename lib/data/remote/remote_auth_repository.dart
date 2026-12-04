@@ -87,6 +87,59 @@ class RemoteAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AppUser> updateProfile({
+    String? name,
+    String? district,
+    String? farmSize,
+    String? businessName,
+    String? specialization,
+  }) async {
+    final data = await _api.put(
+      '/users/me',
+      // A null field is "leave it alone", not "clear it": the server treats a
+      // missing key as no change, so the form sends only what this role owns.
+      body: {
+        'name': ?name,
+        'district': ?district,
+        'farmSize': ?farmSize,
+        'businessName': ?businessName,
+        'specialization': ?specialization,
+      },
+    );
+    return _userFrom(data);
+  }
+
+  @override
+  Future<AppUser> uploadAvatar({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    // The server sniffs the bytes rather than trusting the part's content type,
+    // which is why the filename is carried alongside them.
+    final data = await _api.multipartPost(
+      '/users/me/avatar',
+      fileBytes: bytes,
+      filename: filename,
+      fieldName: 'image',
+    );
+    return _userFrom(data);
+  }
+
+  /// A 200 without a user body is a server error, not a null session: casting
+  /// would throw a TypeError out of the repository instead of a handled
+  /// [ApiException] the form can show.
+  AppUser _userFrom(Map<String, dynamic> data) {
+    final user = data['user'];
+    if (user is! Map<String, dynamic>) {
+      throw const ApiException(
+        code: 'server_error',
+        messageKey: 'stateErrorBody',
+      );
+    }
+    return AppUser.fromJson(user);
+  }
+
+  @override
   Future<AppUser> updateVoiceGender(String voiceGender) async {
     final data = await _api.put(
       '/users/me',

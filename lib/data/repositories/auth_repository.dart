@@ -135,6 +135,26 @@ abstract interface class AuthRepository {
 
   Future<void> logout();
 
+  /// Saves the profile fields this account's role owns.
+  ///
+  /// One call for every role: a farmer sends a name, district and farm size, a
+  /// vendor a shop name, an expert a specialization. The server ignores the
+  /// fields the role does not own, so the rule lives in one place instead of
+  /// once per form.
+  Future<AppUser> updateProfile({
+    String? name,
+    String? district,
+    String? farmSize,
+    String? businessName,
+    String? specialization,
+  });
+
+  /// Uploads a profile photo and returns the account with its new URL.
+  Future<AppUser> uploadAvatar({
+    required List<int> bytes,
+    required String filename,
+  });
+
   /// Stores the voice the account's answers should be read in.
   ///
   /// Returns the updated user so the caller can trust the server's value rather

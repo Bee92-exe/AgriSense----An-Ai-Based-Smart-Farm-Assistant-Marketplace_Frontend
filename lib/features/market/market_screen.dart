@@ -6,6 +6,7 @@ import '../../core/router/app_router.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/labels.dart';
 import '../../core/widgets/ambience.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
@@ -66,6 +67,13 @@ class MarketScreen extends ConsumerWidget {
       fab: const FarmerMicFab(),
       ambience: AmbienceMood.market,
       actions: [
+        // A farmer is a seller too: their own harvest lives one tap from the
+        // shelf they shop on.
+        IconButton(
+          tooltip: l.produceMyCrops,
+          onPressed: () => context.push(Routes.produce),
+          icon: const Icon(Icons.agriculture_rounded),
+        ),
         IconButton(
           tooltip: l.navOrders,
           onPressed: () => context.push(Routes.orders),
@@ -85,35 +93,38 @@ class MarketScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Space.sm),
+          // Wrapped, not a horizontal scroller. The scroll cut the last chip in
+          // half at the screen edge, so a farmer had no way to know that
+          // "যন্ত্রপাতি" existed — a filter nobody can see is a filter nobody
+          // uses. Every category now takes as many rows as it needs.
           categories.maybeWhen(
-            data: (list) => SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
+            data: (list) => Wrap(
+              spacing: Space.xs,
+              runSpacing: Space.xs,
+              children: [
+                FilterChip(
+                  label: Text(l.marketAllCategories),
+                  selected: filter.category == null,
+                  onSelected: (_) => ref
+                      .read(marketFilterProvider.notifier)
+                      .setCategory(null),
+                ),
+                for (final c in list)
                   FilterChip(
-                    label: Text(l.marketAllCategories),
-                    selected: filter.category == null,
-                    onSelected: (_) => ref
+                    label: Text(l.productCategory(c)),
+                    selected: filter.category == c,
+                    onSelected: (v) => ref
                         .read(marketFilterProvider.notifier)
-                        .setCategory(null),
+                        .setCategory(v ? c : null),
                   ),
-                  const SizedBox(width: Space.xs),
-                  for (final c in list) ...[
-                    FilterChip(
-                      label: Text(_categoryLabel(c, l)),
-                      selected: filter.category == c,
-                      onSelected: (v) => ref
-                          .read(marketFilterProvider.notifier)
-                          .setCategory(v ? c : null),
-                    ),
-                    const SizedBox(width: Space.xs),
-                  ],
-                ],
-              ),
+              ],
             ),
             orElse: () => const SizedBox.shrink(),
           ),
-          const SizedBox(height: Space.xs),
+          // A wider break than the chip rows themselves: the stock toggle is a
+          // different kind of filter, and at run spacing it read as a third row
+          // of categories.
+          const SizedBox(height: Space.sm),
           Align(
             alignment: Alignment.centerLeft,
             child: FilterChip(
@@ -161,14 +172,7 @@ class MarketScreen extends ConsumerWidget {
   /// Wire category to Bangla label. An unknown category falls back to its raw
   /// name rather than being hidden — a new server-side category should show up
   /// in the filter, not silently disappear.
-  static String _categoryLabel(String wire, AppL10n l) => switch (wire) {
-        'seed' => l.categorySeed,
-        'fertilizer' => l.categoryFertilizer,
-        'pesticide' => l.categoryPesticide,
-        'fungicide' => l.categoryFungicide,
-        'equipment' => l.categoryEquipment,
-        _ => wire,
-      };
+
 }
 
 class _ProductTile extends StatelessWidget {

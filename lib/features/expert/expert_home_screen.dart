@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../staff/staff_design.dart';
 import '../staff/staff_widgets.dart';
 import 'expert_screens.dart';
+import 'expert_snapshot.dart';
 
 /// The expert shell's selected tab, shared with the feed so its quick actions
 /// can open the queue instead of pushing a second copy of it.
@@ -152,6 +153,8 @@ class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  ExpertSnapshot(desk: data),
+                  const SizedBox(height: Space.lg),
                   if (next != null) ...[
                     StaffNotice(
                       icon: Icons.help_center_rounded,
@@ -1117,16 +1120,21 @@ class _QuestionCard extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: Space.xs),
+          // The channel pill is its own row and the actions are the row below.
+          // In one Wrap the answer button sat beside the pill on short cards
+          // and dropped below it on long ones, so two cards with the same
+          // actions had different shapes.
+          OpsPill(label: modeLabel, tone: modeTone),
+          const SizedBox(height: Space.xs),
           Wrap(
             spacing: Space.xs,
             runSpacing: Space.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              OpsPill(label: modeLabel, tone: modeTone),
               if (question.mode == 'call' || question.mode == 'video')
                 AppButton(
-                  // The pill beside it already names the channel, so the
-                  // action says what the tap does instead of repeating it.
+                  // The pill above already names the channel, so the action
+                  // says what the tap does instead of repeating it.
                   label: l.expertConnectNow,
                   icon: modeIcon,
                   tone: AppButtonTone.secondary,

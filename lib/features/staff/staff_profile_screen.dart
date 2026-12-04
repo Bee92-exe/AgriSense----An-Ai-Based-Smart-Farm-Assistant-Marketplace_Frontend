@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/providers/session_provider.dart';
 import '../../core/providers/settings_provider.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/labels.dart';
@@ -55,6 +57,11 @@ class StaffProfileScreen extends ConsumerWidget {
                 CircleAvatar(
                   radius: 28,
                   backgroundColor: p.primaryContainer,
+                  foregroundImage: (user.avatarUrl?.isNotEmpty ?? false)
+                      ? NetworkImage(user.avatarUrl!)
+                      : null,
+                  // Initials stay underneath, so a photo that fails to load
+                  // still leaves a readable avatar rather than a blank circle.
                   child: Text(
                     user.initials,
                     style: context.texts.titleSmall
@@ -79,6 +86,13 @@ class StaffProfileScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+                ),
+                // Staff had no route into the editor: the guard sent them back
+                // to their shell, and there was no action here either.
+                IconButton(
+                  onPressed: () => context.push(Routes.editProfile),
+                  icon: const Icon(Icons.edit_rounded),
+                  tooltip: l.profileEditTitle,
                 ),
               ],
             ),

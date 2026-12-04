@@ -23,6 +23,10 @@ import '../../features/news/news_list_screen.dart';
 import '../../features/news/saved_news_screen.dart';
 import '../../features/onboarding/consent_screen.dart';
 import '../../features/onboarding/language_screen.dart';
+import '../../features/home/farm_snapshot_screen.dart';
+import '../../features/produce/auction_screen.dart';
+import '../../features/produce/farmer_produce_screen.dart';
+import '../../features/profile/edit_profile_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/weather/weather_screen.dart';
 import '../../shell/vendor_shell.dart';
@@ -53,11 +57,18 @@ abstract final class Routes {
   static const market = '/market';
   static const orders = '/orders';
   static const news = '/news';
+  static const farmSnapshot = '/farm-snapshot';
   static const savedNews = '/news/saved';
   static const weather = '/weather';
   static const profile = '/profile';
+  static const editProfile = '/profile/edit';
 
   static const vendorHome = '/vendor';
+
+  /// The farmer as a seller, and the auction a vendor bids in.
+  static const produce = '/produce';
+  static const produceNew = '/produce/new';
+  static const auction = '/vendor/auction';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -89,10 +100,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       final user = session.value;
       final path = state.matchedLocation;
 
-      final onOnboarding = path == Routes.splash ||
+      final onOnboarding =
+          path == Routes.splash ||
           path == Routes.language ||
           path == Routes.consent;
-      final onAuth = path == Routes.login ||
+      final onAuth =
+          path == Routes.login ||
           path == Routes.register ||
           path == Routes.reset;
 
@@ -130,21 +143,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: Routes.splash,
-        builder: (_, _) => const _SplashScreen(),
-      ),
-      GoRoute(
-        path: Routes.language,
-        builder: (_, _) => const LanguageScreen(),
-      ),
-      GoRoute(
-        path: Routes.consent,
-        builder: (_, _) => const ConsentScreen(),
-      ),
+      GoRoute(path: Routes.splash, builder: (_, _) => const _SplashScreen()),
+      GoRoute(path: Routes.language, builder: (_, _) => const LanguageScreen()),
+      GoRoute(path: Routes.consent, builder: (_, _) => const ConsentScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
-      GoRoute(path: Routes.reset, builder: (_, _) => const ResetPasswordScreen()),
+      GoRoute(
+        path: Routes.reset,
+        builder: (_, _) => const ResetPasswordScreen(),
+      ),
       GoRoute(
         path: Routes.pending,
         builder: (_, _) => const PendingApprovalScreen(),
@@ -182,10 +189,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.assistant,
         builder: (_, _) => const AssistantScreen(),
       ),
-      GoRoute(
-        path: Routes.advisory,
-        builder: (_, _) => const AdvisoryScreen(),
-      ),
+      GoRoute(path: Routes.advisory, builder: (_, _) => const AdvisoryScreen()),
       GoRoute(
         path: '${Routes.advisory}/:id',
         builder: (_, state) =>
@@ -200,26 +204,47 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             CalendarScreen(crop: state.pathParameters['crop']!),
       ),
+      GoRoute(
+        path: Routes.farmSnapshot,
+        builder: (_, _) => const FarmSnapshotScreen(),
+      ),
+      GoRoute(path: Routes.produce, builder: (_, _) => const FarmerProduceScreen()),
+      GoRoute(path: Routes.produceNew, builder: (_, _) => const NewLotScreen()),
+      GoRoute(
+        path: Routes.auction,
+        builder: (_, _) => const AuctionScreen(),
+      ),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
+      GoRoute(
+        path: Routes.editProfile,
+        builder: (_, _) => const EditProfileScreen(),
+      ),
 
       // Vendor / expert / admin share one shell for now; each role's own section
       // is a tab inside it.
-      GoRoute(
-        path: Routes.vendorHome,
-        builder: (_, _) => const VendorShell(),
-      ),
+      GoRoute(path: Routes.vendorHome, builder: (_, _) => const VendorShell()),
     ],
   );
 });
 
 String _homeFor(Role role) => switch (role) {
-      Role.farmer => Routes.home,
-      Role.vendor => Routes.vendorHome,
-      Role.expert => Routes.vendorHome,
-      Role.admin => Routes.vendorHome,
-    };
+  Role.farmer => Routes.home,
+  Role.vendor => Routes.vendorHome,
+  Role.expert => Routes.vendorHome,
+  Role.admin => Routes.vendorHome,
+};
 
 bool _isOtherRolePath(String path, Role role) {
+  // Editing your own profile belongs to every role, so it is never "another
+  // role's area" — without this, staff were redirected to their shell before
+  // the editor could build.
+  if (path == Routes.editProfile) return false;
+
+  // The auction lives under /vendor so it inherits the staff guard, but a
+  // farmer's crop desk is their own area and must not be reachable by staff.
+  if (path == Routes.auction) return role == Role.expert;
+  if (path.startsWith(Routes.produce)) return role != Role.farmer;
+
   final isVendorArea = path.startsWith(Routes.vendorHome);
   if (role == Role.farmer) return isVendorArea;
   return !isVendorArea;
@@ -243,9 +268,9 @@ class _SplashScreen extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               'AgriSense',
-              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                    color: scheme.onPrimary,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineLarge?.copyWith(color: scheme.onPrimary),
             ),
           ],
         ),

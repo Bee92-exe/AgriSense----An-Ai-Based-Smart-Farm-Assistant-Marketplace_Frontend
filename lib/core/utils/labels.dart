@@ -98,14 +98,24 @@ extension CropLabel on CropType {
 /// ever reads. Kept next to the enum labels so the same wire value cannot be
 /// worded two ways in two screens.
 extension OpsLabel on AppL10n {
-  String productCategory(String wire) => switch (wire) {
-        'seed' => categorySeed,
-        'fertilizer' => categoryFertilizer,
-        'pesticide' => categoryPesticide,
-        'fungicide' => categoryFungicide,
-        'equipment' => categoryEquipment,
-        _ => categoryOther,
-      };
+  /// Case-insensitive on purpose.
+  ///
+  /// The catalogue holds both the canonical keys (`seed`) and the display names
+  /// the seed script wrote (`Seeds`, `Tools`). A bare switch on the lower-case
+  /// keys left those rows with no label, and the chip fell back to the English
+  /// wire value. Unknown categories read as "অন্যান্য" rather than leaking a
+  /// raw string into a Bangla screen.
+  String productCategory(String wire) {
+    final key = wire.trim().toLowerCase();
+    return switch (key) {
+      'seed' || 'seeds' => categorySeed,
+      'fertilizer' => categoryFertilizer,
+      'pesticide' => categoryPesticide,
+      'fungicide' => categoryFungicide,
+      'equipment' || 'tool' || 'tools' => categoryEquipment,
+      _ => categoryOther,
+    };
+  }
 
   String draftStatus(DraftStatus status) => switch (status) {
         DraftStatus.needsWriting => draftNeedsWriting,

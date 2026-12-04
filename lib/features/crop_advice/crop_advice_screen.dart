@@ -178,6 +178,18 @@ class CropAdviceScreen extends ConsumerWidget {
             isEnabled: selection.soilType != null,
             onPressed: () => ref.read(adviceProvider.notifier).submit(),
           ),
+          // A disabled control has to say what it is waiting for. Without this
+          // the farmer saw a dimmed button and a form with no marked gap.
+          if (selection.soilType == null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.xs),
+              child: Text(
+                l.adviceSoilRequired,
+                textAlign: TextAlign.center,
+                style: context.texts.bodySmall
+                    ?.copyWith(color: context.palette.onSurfaceMuted),
+              ),
+            ),
           const SizedBox(height: Space.lg),
           advice.when(
             loading: () => const LoadingState(rows: 3, showHeader: false),

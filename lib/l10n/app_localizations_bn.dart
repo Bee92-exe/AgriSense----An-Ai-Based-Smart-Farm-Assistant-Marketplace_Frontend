@@ -12,6 +12,156 @@ class AppL10nBn extends AppL10n {
   String get appName => 'AgriSense';
 
   @override
+  String get dashSnapshotTitle => 'আপনার খেত এক নজরে';
+
+  @override
+  String get dashSnapshotHint => 'আবহাওয়া, সতর্কতা আর ফসলের হিসাব';
+
+  @override
+  String get dashStoreTitle => 'আপনার দোকান এক নজরে';
+
+  @override
+  String get dashStockHealth => 'স্টক অবস্থা';
+
+  @override
+  String get dashStockOk => 'স্টকে আছে';
+
+  @override
+  String get dashStockLow => 'কম স্টক';
+
+  @override
+  String get dashStockOut => 'স্টক শেষ';
+
+  @override
+  String get dashOrderStages => 'অর্ডার কোথায় আছে';
+
+  @override
+  String get dashOrdersWaiting => 'অপেক্ষমাণ';
+
+  @override
+  String get dashOrdersMoving => 'চলমান';
+
+  @override
+  String get dashOrdersDone => 'সম্পন্ন';
+
+  @override
+  String get dashOrdersLost => 'বাতিল';
+
+  @override
+  String get dashNoOrders => 'এখনো কোনো অর্ডার নেই';
+
+  @override
+  String get dashExpertTitle => 'আপনার পরামর্শ ডেস্ক';
+
+  @override
+  String get dashAnswerRate => 'উত্তরের হার';
+
+  @override
+  String get dashUnanswered => 'উত্তর বাকি';
+
+  @override
+  String get dashAnswered => 'উত্তর দেওয়া';
+
+  @override
+  String get dashQuestions => 'প্রশ্ন';
+
+  @override
+  String get dashBookings => 'বুকিং';
+
+  @override
+  String get dashBooked => 'আসন্ন';
+
+  @override
+  String get dashFinished => 'সম্পন্ন';
+
+  @override
+  String get dashCancelled => 'বাতিল';
+
+  @override
+  String get dashNoQuestions => 'এই সপ্তাহে প্রশ্ন আসেনি';
+
+  @override
+  String get dashPlatformTitle => 'প্ল্যাটফর্ম এক নজরে';
+
+  @override
+  String get dashApprovalClear => 'অনুমোদনের হার';
+
+  @override
+  String get dashApproved => 'অনুমোদিত';
+
+  @override
+  String get dashPending => 'অপেক্ষমাণ';
+
+  @override
+  String get dashRevenueSplit => 'আয় কোথায় যাচ্ছে';
+
+  @override
+  String get dashCommission => 'কমিশন';
+
+  @override
+  String get dashVendorShare => 'বিক্রেতার অংশ';
+
+  @override
+  String get dashIssues => 'খোলা সমস্যা';
+
+  @override
+  String get dashVendors => 'বিক্রেতা';
+
+  @override
+  String get dashNoRevenue => 'এখনো কোনো বিক্রি নেই';
+
+  @override
+  String get dashTodayTemp => 'আজকের তাপমাত্রা';
+
+  @override
+  String get dashRainWeek => '৭ দিনে বৃষ্টি';
+
+  @override
+  String get dashAlerts => 'সতর্কতা';
+
+  @override
+  String get dashChecks => 'ফসল পরীক্ষা';
+
+  @override
+  String get unitMm => 'মিমি';
+
+  @override
+  String get dashWeatherWeek => 'এই সপ্তাহের আবহাওয়া';
+
+  @override
+  String get dashMaxTempLabel => 'সর্বোচ্চ তাপমাত্রা';
+
+  @override
+  String get dashUpdated => 'হালনাগাদ';
+
+  @override
+  String get dashNoForecast => 'আবহাওয়ার পূর্বাভাস এখন নেই';
+
+  @override
+  String get dashFarmHealth => 'আপনার খেতের স্বাস্থ্য';
+
+  @override
+  String get dashAvgConfidence => 'গড় নিশ্চয়তা';
+
+  @override
+  String get dashDetected => 'রোগ শনাক্ত';
+
+  @override
+  String get dashPendingSync => 'সিংক বাকি';
+
+  @override
+  String get adviceSoilRequired => 'পরামর্শ পেতে আগে মাটির ধরন বেছে নিন';
+
+  @override
+  String get dashMarketWatch => 'আজকের বাজার দাম';
+
+  @override
+  String get dashMarketWatchHint => 'হাট_বাজারে এখন যে দাম চলছে';
+
+  @override
+  String get dashNoListings => 'এখন কোনো পণ্য তালিকাভুক্ত নেই';
+
+  @override
   String get appTagline => 'পকেটে আপনার কৃষি উপদেষ্টা';
 
   @override
@@ -692,6 +842,48 @@ class AppL10nBn extends AppL10n {
   String get profileEditTitle => 'তথ্য সম্পাদনা';
 
   @override
+  String get profileEditHint => 'নাম, ছবি আর তথ্য বদলান';
+
+  @override
+  String get profilePhotoHint => 'আপনার ছবি হোম আর প্রোফাইলে দেখা যাবে';
+
+  @override
+  String get profilePhotoChange => 'ছবি বদলান';
+
+  @override
+  String get profilePhotoFailed => 'ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get profileName => 'নাম';
+
+  @override
+  String get profileNameInvalid => 'নাম অন্তত ২ অক্ষরের হতে হবে';
+
+  @override
+  String get profileDistrict => 'জেলা';
+
+  @override
+  String get profileDistrictInvalid => 'জেলা লিখুন';
+
+  @override
+  String get profileFarmSize => 'জমির পরিমাণ (একর)';
+
+  @override
+  String get profileShopName => 'দোকানের নাম';
+
+  @override
+  String get profileShopNameInvalid => 'দোকানের নাম লিখুন';
+
+  @override
+  String get profileSpecialization => 'বিশেষত্ব';
+
+  @override
+  String get profileMobile => 'মোবাইল নম্বর';
+
+  @override
+  String get profileSaveFailed => 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
   String get profileLanguage => 'ভাষা';
 
   @override
@@ -881,10 +1073,10 @@ class AppL10nBn extends AppL10n {
   String get orderStatusDelivered => 'পৌঁছে দেওয়া হয়েছে';
 
   @override
-  String get orderStatusRejected => 'বাতিল করা হয়েছে';
+  String get orderStatusRejected => 'প্রত্যাখ্যাত';
 
   @override
-  String get orderStatusCancelled => 'বাতিল';
+  String get orderStatusCancelled => 'বাতিল করা হয়েছে';
 
   @override
   String get syncQueued => 'অপেক্ষায় আছে';
@@ -1083,6 +1275,9 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get assistantAsk => 'প্রশ্ন লিখুন';
+
+  @override
+  String get assistantSend => 'পাঠান';
 
   @override
   String get assistantMicHint => 'প্রশ্ন বলুন';
@@ -2405,4 +2600,154 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get actionUnlike => 'পছন্দ সরান';
+
+  @override
+  String get produceMyCrops => 'কৃষকের ফসল';
+
+  @override
+  String get produceAuction => 'ফসলের নিলাম';
+
+  @override
+  String get produceNewLot => 'নতুন ফসল';
+
+  @override
+  String get produceCrop => 'ফসল';
+
+  @override
+  String get produceTitleLabel => 'শিরোনাম';
+
+  @override
+  String get produceQuantityMaund => 'পরিমাণ (মণ)';
+
+  @override
+  String get produceRatePerMaund => 'প্রতি মণের দাম (৳)';
+
+  @override
+  String get produceDistrict => 'জেলা';
+
+  @override
+  String get produceDescription => 'বিবরণ';
+
+  @override
+  String get producePhoto => 'ছবি';
+
+  @override
+  String get produceAddPhoto => 'ছবি যোগ করুন';
+
+  @override
+  String get produceChangePhoto => 'ছবি বদলান';
+
+  @override
+  String get produceSaveLot => 'নিলামে দিন';
+
+  @override
+  String get produceSaved => 'ফসলটি নিলামে যোগ হয়েছে।';
+
+  @override
+  String get produceSaveFailed => 'ফসলটি নিলামে দেওয়া যায়নি।';
+
+  @override
+  String get producePhotoFailed => 'ছবি যোগ করা যায়নি, ফসলটি তবু নিলামে আছে।';
+
+  @override
+  String get produceEmptyMyLots => 'এখনো কোনো ফসল তোলা হয়নি';
+
+  @override
+  String get produceEmptyMyLotsBody =>
+      'ফসল তুলে নিলামে দিলে দোকানদাররা দাম দিতে পারবে।';
+
+  @override
+  String get produceWithdraw => 'ফিরিয়ে নিন';
+
+  @override
+  String get produceWithdrawDone => 'ফসলটি নিলাম থেকে সরানো হয়েছে।';
+
+  @override
+  String get produceAuctionLive => 'নিলাম চলছে';
+
+  @override
+  String get produceAuctionClosed => 'নিলাম এখন বন্ধ';
+
+  @override
+  String get produceNextSession => 'পরের নিলাম';
+
+  @override
+  String get produceBid => 'দাম দিন';
+
+  @override
+  String get produceCurrentBid => 'বর্তমান দাম';
+
+  @override
+  String get produceAsking => 'চাওয়া দাম';
+
+  @override
+  String get produceBidsCount => 'টি দাম';
+
+  @override
+  String get produceClosesIn => 'বাকি';
+
+  @override
+  String get produceNoLots => 'এখন নিলামে ফসল নেই';
+
+  @override
+  String get produceNoLotsBody => 'কৃষক ফসল তুললে এখানে দেখা যাবে।';
+
+  @override
+  String get produceBidAmount => 'আপনার দাম';
+
+  @override
+  String get produceBidSubmit => 'দাম দিন';
+
+  @override
+  String get produceBidDone => 'আপনার দাম এখন সবার উপরে।';
+
+  @override
+  String get produceBidTooLow => 'কৃষকের চাওয়া দামের চেয়ে কম দেওয়া যাবে না।';
+
+  @override
+  String get produceBidWindowNote =>
+      'দাম দিলে ৬০ সেকেন্ডের সময় শুরু হবে; কেউ বেশি দিলে আবার ৬০ সেকেন্ড।';
+
+  @override
+  String get produceMyPurchases => 'আমার কেনা ফসল';
+
+  @override
+  String get produceNoSales => 'এখনো নিলামে কিছু কেনা হয়নি।';
+
+  @override
+  String get produceTotal => 'মোট';
+
+  @override
+  String get produceMaundUnit => 'মণ';
+
+  @override
+  String get produceExpires => 'শেষ হবে';
+
+  @override
+  String get produceStatusActive => 'নিলামে আছে';
+
+  @override
+  String get produceStatusSold => 'বিক্রি হয়েছে';
+
+  @override
+  String get produceStatusExpired => 'সময় শেষ';
+
+  @override
+  String get produceStatusWithdrawn => 'সরানো হয়েছে';
+
+  @override
+  String get produceBoughtBy => 'কিনেছেন';
+
+  @override
+  String get produceSoldTo => 'বিক্রি হয়েছে';
+
+  @override
+  String get produceLotLifetime =>
+      'নিলামে তোলার তিন দিন পর ফসলটি নিজে থেকে সরে যাবে।';
+
+  @override
+  String get produceFarmerLabel => 'কৃষক';
+
+  @override
+  String get produceMySales => 'বিক্রি হয়েছে';
 }

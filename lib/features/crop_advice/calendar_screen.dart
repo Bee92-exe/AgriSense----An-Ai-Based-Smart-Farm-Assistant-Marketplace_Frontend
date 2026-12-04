@@ -112,7 +112,7 @@ class _Body extends StatelessWidget {
             ),
             _Legend(
               colour: p.harvest,
-              icon: Icons.agriculture_rounded,
+              icon: Icons.content_cut_rounded,
               label: l.calendarHarvest,
             ),
           ],
@@ -185,7 +185,7 @@ class _MonthCell extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(left: planting ? 2 : 0),
                     child: Icon(
-                      Icons.agriculture_rounded,
+                      Icons.content_cut_rounded,
                       size: 16,
                       color: p.harvest,
                     ),
@@ -246,7 +246,7 @@ class _WindowRow extends StatelessWidget {
 
     return ListRow(
       leading: Icon(
-        planting ? Icons.grass_rounded : Icons.agriculture_rounded,
+        planting ? Icons.grass_rounded : Icons.content_cut_rounded,
         color: planting ? context.palette.primary : context.palette.harvest,
       ),
       title: planting ? l.calendarPlanting : l.calendarHarvest,

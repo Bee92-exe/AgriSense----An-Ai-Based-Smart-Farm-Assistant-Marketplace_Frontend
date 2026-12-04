@@ -13,6 +13,7 @@ import '../../data/models/enums.dart';
 import '../../data/models/ops.dart';
 import '../../data/models/product.dart';
 import '../../data/providers.dart';
+import '../produce/produce_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../staff/staff_design.dart';
 import '../staff/staff_widgets.dart';
@@ -691,6 +692,32 @@ class _VendorOrdersScreenState extends ConsumerState<VendorOrdersScreen> {
                     padding: const EdgeInsets.only(bottom: Space.xs),
                     child: _VendorOrderCard(order: order),
                   ),
+              // Auction wins sit under the shop's own orders: they are
+              // purchases like any other, and the shop should not have to open
+              // the auction to find out what it bought.
+              ref.watch(produceSalesProvider).maybeWhen(
+                    data: (sales) => sales.isEmpty
+                        ? const SizedBox.shrink()
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const SizedBox(height: Space.md),
+                              StaffSectionTitle(
+                                title: l.produceMyPurchases,
+                                icon: Icons.gavel_rounded,
+                              ),
+                              const SizedBox(height: Space.xs),
+                              for (final sale in sales)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: Space.xs,
+                                  ),
+                                  child: CropSaleTile(sale: sale),
+                                ),
+                            ],
+                          ),
+                    orElse: () => const SizedBox.shrink(),
+                  ),
             ],
           );
         },
@@ -830,9 +857,11 @@ class _TransitionButtonState extends ConsumerState<_TransitionButton> {
 
     return AppButton(
       label: _label(l),
-      // Rejecting is destructive and asks for a reason; everything else is the
-      // forward step and is styled as such.
-      tone: isReject ? AppButtonTone.danger : AppButtonTone.secondary,
+      // The forward step is the action the vendor is here to take, so it is the
+      // filled primary. Rejecting stays filled red but sits second: when both
+      // were outlined, the destructive button was the only saturated thing in
+      // the card and read as the default.
+      tone: isReject ? AppButtonTone.danger : AppButtonTone.primary,
       expand: false,
       isLoading: _busy,
       onPressed: _apply,

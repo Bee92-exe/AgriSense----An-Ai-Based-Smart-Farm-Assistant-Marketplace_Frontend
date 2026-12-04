@@ -92,8 +92,12 @@ class AppButton extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: background,
             foregroundColor: foreground,
-            disabledBackgroundColor: p.outline,
-            disabledForegroundColor: p.surfaceSunken,
+            // A disabled button must not look more solid than an enabled one.
+            // The chalk-line `outline` is near-black, so using it as the fill
+            // painted a full-strength dark bar that read as the primary action
+            // at exactly the moment it could not be pressed.
+            disabledBackgroundColor: p.surfaceSunken,
+            disabledForegroundColor: p.onSurfaceMuted,
             minimumSize: Size(expand ? double.infinity : 0, height),
             padding: const EdgeInsets.symmetric(horizontal: Space.lg),
             elevation: 0,
