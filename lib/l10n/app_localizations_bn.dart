@@ -2600,4 +2600,151 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get actionUnlike => 'পছন্দ সরান';
+
+  @override
+  String get produceMyCrops => 'কৃষকের ফসল';
+
+  @override
+  String get produceAuction => 'ফসলের নিলাম';
+
+  @override
+  String get produceNewLot => 'নতুন ফসল';
+
+  @override
+  String get produceCrop => 'ফসল';
+
+  @override
+  String get produceTitleLabel => 'শিরোনাম';
+
+  @override
+  String get produceQuantityMaund => 'পরিমাণ (মণ)';
+
+  @override
+  String get produceRatePerMaund => 'প্রতি মণের দাম (৳)';
+
+  @override
+  String get produceDistrict => 'জেলা';
+
+  @override
+  String get produceDescription => 'বিবরণ';
+
+  @override
+  String get producePhoto => 'ছবি';
+
+  @override
+  String get produceAddPhoto => 'ছবি যোগ করুন';
+
+  @override
+  String get produceChangePhoto => 'ছবি বদলান';
+
+  @override
+  String get produceSaveLot => 'নিলামে দিন';
+
+  @override
+  String get produceSaved => 'ফসলটি নিলামে যোগ হয়েছে।';
+
+  @override
+  String get produceSaveFailed => 'ফসলটি নিলামে দেওয়া যায়নি।';
+
+  @override
+  String get producePhotoFailed => 'ছবি যোগ করা যায়নি, ফসলটি তবু নিলামে আছে।';
+
+  @override
+  String get produceEmptyMyLots => 'এখনো কোনো ফসল তোলা হয়নি';
+
+  @override
+  String get produceEmptyMyLotsBody =>
+      'ফসল তুলে নিলামে দিলে দোকানদাররা দাম দিতে পারবে।';
+
+  @override
+  String get produceWithdraw => 'ফিরিয়ে নিন';
+
+  @override
+  String get produceWithdrawDone => 'ফসলটি নিলাম থেকে সরানো হয়েছে।';
+
+  @override
+  String get produceAuctionLive => 'নিলাম চলছে';
+
+  @override
+  String get produceAuctionClosed => 'নিলাম এখন বন্ধ';
+
+  @override
+  String get produceNextSession => 'পরের নিলাম';
+
+  @override
+  String get produceBid => 'দাম দিন';
+
+  @override
+  String get produceCurrentBid => 'বর্তমান দাম';
+
+  @override
+  String get produceAsking => 'চাওয়া দাম';
+
+  @override
+  String get produceBidsCount => 'টি দাম';
+
+  @override
+  String get produceClosesIn => 'বাকি';
+
+  @override
+  String get produceNoLots => 'এখন নিলামে ফসল নেই';
+
+  @override
+  String get produceNoLotsBody => 'কৃষক ফসল তুললে এখানে দেখা যাবে।';
+
+  @override
+  String get produceBidAmount => 'আপনার দাম';
+
+  @override
+  String get produceBidSubmit => 'দাম দিন';
+
+  @override
+  String get produceBidDone => 'আপনার দাম এখন সবার উপরে।';
+
+  @override
+  String get produceBidTooLow => 'কৃষকের চাওয়া দামের চেয়ে কম দেওয়া যাবে না।';
+
+  @override
+  String get produceBidWindowNote =>
+      'দাম দিলে ৬০ সেকেন্ডের সময় শুরু হবে; কেউ বেশি দিলে আবার ৬০ সেকেন্ড।';
+
+  @override
+  String get produceMyPurchases => 'আমার কেনা ফসল';
+
+  @override
+  String get produceNoSales => 'এখনো নিলামে কিছু কেনা হয়নি।';
+
+  @override
+  String get produceTotal => 'মোট';
+
+  @override
+  String get produceMaundUnit => 'মণ';
+
+  @override
+  String get produceExpires => 'শেষ হবে';
+
+  @override
+  String get produceStatusActive => 'নিলামে আছে';
+
+  @override
+  String get produceStatusSold => 'বিক্রি হয়েছে';
+
+  @override
+  String get produceStatusExpired => 'সময় শেষ';
+
+  @override
+  String get produceStatusWithdrawn => 'সরানো হয়েছে';
+
+  @override
+  String get produceBoughtBy => 'কিনেছেন';
+
+  @override
+  String get produceSoldTo => 'বিক্রি হয়েছে';
+
+  @override
+  String get produceLotLifetime =>
+      'নিলামে তোলার তিন দিন পর ফসলটি নিজে থেকে সরে যাবে।';
+
+  @override
+  String get produceFarmerLabel => 'কৃষক';
 }

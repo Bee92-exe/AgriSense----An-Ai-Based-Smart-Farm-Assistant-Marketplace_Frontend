@@ -24,6 +24,8 @@ import 'package:agrisense/features/home/farm_snapshot_screen.dart';
 import 'package:agrisense/features/home/home_screen.dart';
 import 'package:agrisense/features/market/market_screen.dart';
 import 'package:agrisense/features/profile/edit_profile_screen.dart';
+import 'package:agrisense/features/produce/auction_screen.dart';
+import 'package:agrisense/features/produce/farmer_produce_screen.dart';
 import 'package:agrisense/features/profile/profile_screen.dart';
 import 'package:agrisense/features/vendor/vendor_home_screen.dart';
 import 'package:agrisense/l10n/app_localizations.dart';
@@ -200,6 +202,14 @@ void main() {
 
   testWidgets('market', (tester) async {
     await shot(tester, 'farmer_market', const MarketScreen(), _farmer);
+  });
+
+  testWidgets('farmer produce desk', (tester) async {
+    await shot(tester, 'farmer_produce', const FarmerProduceScreen(), _farmer);
+  });
+
+  testWidgets('vendor auction', (tester) async {
+    await shot(tester, 'vendor_auction', const AuctionScreen(), _vendor);
   });
 
   testWidgets('crop advice', (tester) async {

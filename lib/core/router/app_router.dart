@@ -24,6 +24,8 @@ import '../../features/news/saved_news_screen.dart';
 import '../../features/onboarding/consent_screen.dart';
 import '../../features/onboarding/language_screen.dart';
 import '../../features/home/farm_snapshot_screen.dart';
+import '../../features/produce/auction_screen.dart';
+import '../../features/produce/farmer_produce_screen.dart';
 import '../../features/profile/edit_profile_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/weather/weather_screen.dart';
@@ -62,6 +64,11 @@ abstract final class Routes {
   static const editProfile = '/profile/edit';
 
   static const vendorHome = '/vendor';
+
+  /// The farmer as a seller, and the auction a vendor bids in.
+  static const produce = '/produce';
+  static const produceNew = '/produce/new';
+  static const auction = '/vendor/auction';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -201,6 +208,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.farmSnapshot,
         builder: (_, _) => const FarmSnapshotScreen(),
       ),
+      GoRoute(path: Routes.produce, builder: (_, _) => const FarmerProduceScreen()),
+      GoRoute(path: Routes.produceNew, builder: (_, _) => const NewLotScreen()),
+      GoRoute(
+        path: Routes.auction,
+        builder: (_, _) => const AuctionScreen(),
+      ),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
       GoRoute(
         path: Routes.editProfile,
@@ -226,6 +239,11 @@ bool _isOtherRolePath(String path, Role role) {
   // role's area" — without this, staff were redirected to their shell before
   // the editor could build.
   if (path == Routes.editProfile) return false;
+
+  // The auction lives under /vendor so it inherits the staff guard, but a
+  // farmer's crop desk is their own area and must not be reachable by staff.
+  if (path == Routes.auction) return role == Role.expert;
+  if (path.startsWith(Routes.produce)) return role != Role.farmer;
 
   final isVendorArea = path.startsWith(Routes.vendorHome);
   if (role == Role.farmer) return isVendorArea;

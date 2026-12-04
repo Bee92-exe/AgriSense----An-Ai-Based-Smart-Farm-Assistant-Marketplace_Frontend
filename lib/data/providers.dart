@@ -8,6 +8,7 @@ import 'models/product.dart';
 import 'local/pending_diagnosis_store.dart';
 import 'mock/mock_article_repository.dart';
 import 'mock/mock_ops_repositories.dart';
+import 'mock/mock_produce_repository.dart';
 import 'mock/mock_repositories.dart';
 import 'remote/api_client.dart';
 import 'remote/remote_admin_repository.dart';
@@ -18,6 +19,7 @@ import 'remote/remote_diagnosis_repository.dart';
 import 'remote/remote_expert_repository.dart';
 import 'remote/remote_market_repository.dart';
 import 'remote/remote_news_repository.dart';
+import 'remote/remote_produce_repository.dart';
 import 'remote/remote_vendor_repository.dart';
 import 'remote/remote_weather_repository.dart';
 import 'remote/remote_voice_repository.dart';
@@ -31,6 +33,8 @@ import 'repositories/expert_repository.dart';
 import 'repositories/expert_review_repository.dart';
 import 'repositories/market_repository.dart';
 import 'repositories/news_repository.dart';
+import 'repositories/produce_repository.dart';
+import 'models/produce.dart';
 import 'repositories/vendor_repository.dart';
 import 'repositories/voice_repository.dart';
 import 'repositories/weather_repository.dart';
@@ -108,6 +112,28 @@ final marketRepositoryProvider = Provider<MarketRepository>((ref) {
 // would otherwise stay invisible for the rest of the session.
 final marketFeedProvider = FutureProvider.autoDispose<List<Product>>(
   (ref) => ref.watch(marketRepositoryProvider).products(),
+);
+
+/// The farmer-to-vendor crop auction.
+final produceRepositoryProvider = Provider<ProduceRepository>((ref) {
+  if (ref.watch(useMockRepositoriesProvider)) {
+    return MockProduceRepository();
+  }
+  return RemoteProduceRepository(ref.watch(apiClientProvider));
+});
+
+/// The live session and its lots. autoDispose so walking away from the auction
+/// and coming back re-reads the price rather than showing a stale bid.
+final auctionFeedProvider = FutureProvider.autoDispose<ProduceFeed>(
+  (ref) => ref.watch(produceRepositoryProvider).auction(),
+);
+
+final myLotsProvider = FutureProvider.autoDispose<ProduceFeed>(
+  (ref) => ref.watch(produceRepositoryProvider).myLots(),
+);
+
+final produceSalesProvider = FutureProvider.autoDispose<List<CropSale>>(
+  (ref) => ref.watch(produceRepositoryProvider).sales(),
 );
 
 final newsRepositoryProvider = Provider<NewsRepository>((ref) {

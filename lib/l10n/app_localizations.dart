@@ -4944,6 +4944,294 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'পছন্দ সরান'**
   String get actionUnlike;
+
+  /// No description provided for @produceMyCrops.
+  ///
+  /// In bn, this message translates to:
+  /// **'কৃষকের ফসল'**
+  String get produceMyCrops;
+
+  /// No description provided for @produceAuction.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফসলের নিলাম'**
+  String get produceAuction;
+
+  /// No description provided for @produceNewLot.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন ফসল'**
+  String get produceNewLot;
+
+  /// No description provided for @produceCrop.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফসল'**
+  String get produceCrop;
+
+  /// No description provided for @produceTitleLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'শিরোনাম'**
+  String get produceTitleLabel;
+
+  /// No description provided for @produceQuantityMaund.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিমাণ (মণ)'**
+  String get produceQuantityMaund;
+
+  /// No description provided for @produceRatePerMaund.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রতি মণের দাম (৳)'**
+  String get produceRatePerMaund;
+
+  /// No description provided for @produceDistrict.
+  ///
+  /// In bn, this message translates to:
+  /// **'জেলা'**
+  String get produceDistrict;
+
+  /// No description provided for @produceDescription.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিবরণ'**
+  String get produceDescription;
+
+  /// No description provided for @producePhoto.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি'**
+  String get producePhoto;
+
+  /// No description provided for @produceAddPhoto.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি যোগ করুন'**
+  String get produceAddPhoto;
+
+  /// No description provided for @produceChangePhoto.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি বদলান'**
+  String get produceChangePhoto;
+
+  /// No description provided for @produceSaveLot.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিলামে দিন'**
+  String get produceSaveLot;
+
+  /// No description provided for @produceSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফসলটি নিলামে যোগ হয়েছে।'**
+  String get produceSaved;
+
+  /// No description provided for @produceSaveFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফসলটি নিলামে দেওয়া যায়নি।'**
+  String get produceSaveFailed;
+
+  /// No description provided for @producePhotoFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি যোগ করা যায়নি, ফসলটি তবু নিলামে আছে।'**
+  String get producePhotoFailed;
+
+  /// No description provided for @produceEmptyMyLots.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো ফসল তোলা হয়নি'**
+  String get produceEmptyMyLots;
+
+  /// No description provided for @produceEmptyMyLotsBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফসল তুলে নিলামে দিলে দোকানদাররা দাম দিতে পারবে।'**
+  String get produceEmptyMyLotsBody;
+
+  /// No description provided for @produceWithdraw.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফিরিয়ে নিন'**
+  String get produceWithdraw;
+
+  /// No description provided for @produceWithdrawDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফসলটি নিলাম থেকে সরানো হয়েছে।'**
+  String get produceWithdrawDone;
+
+  /// No description provided for @produceAuctionLive.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিলাম চলছে'**
+  String get produceAuctionLive;
+
+  /// No description provided for @produceAuctionClosed.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিলাম এখন বন্ধ'**
+  String get produceAuctionClosed;
+
+  /// No description provided for @produceNextSession.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরের নিলাম'**
+  String get produceNextSession;
+
+  /// No description provided for @produceBid.
+  ///
+  /// In bn, this message translates to:
+  /// **'দাম দিন'**
+  String get produceBid;
+
+  /// No description provided for @produceCurrentBid.
+  ///
+  /// In bn, this message translates to:
+  /// **'বর্তমান দাম'**
+  String get produceCurrentBid;
+
+  /// No description provided for @produceAsking.
+  ///
+  /// In bn, this message translates to:
+  /// **'চাওয়া দাম'**
+  String get produceAsking;
+
+  /// No description provided for @produceBidsCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'টি দাম'**
+  String get produceBidsCount;
+
+  /// No description provided for @produceClosesIn.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাকি'**
+  String get produceClosesIn;
+
+  /// No description provided for @produceNoLots.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন নিলামে ফসল নেই'**
+  String get produceNoLots;
+
+  /// No description provided for @produceNoLotsBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'কৃষক ফসল তুললে এখানে দেখা যাবে।'**
+  String get produceNoLotsBody;
+
+  /// No description provided for @produceBidAmount.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার দাম'**
+  String get produceBidAmount;
+
+  /// No description provided for @produceBidSubmit.
+  ///
+  /// In bn, this message translates to:
+  /// **'দাম দিন'**
+  String get produceBidSubmit;
+
+  /// No description provided for @produceBidDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার দাম এখন সবার উপরে।'**
+  String get produceBidDone;
+
+  /// No description provided for @produceBidTooLow.
+  ///
+  /// In bn, this message translates to:
+  /// **'কৃষকের চাওয়া দামের চেয়ে কম দেওয়া যাবে না।'**
+  String get produceBidTooLow;
+
+  /// No description provided for @produceBidWindowNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'দাম দিলে ৬০ সেকেন্ডের সময় শুরু হবে; কেউ বেশি দিলে আবার ৬০ সেকেন্ড।'**
+  String get produceBidWindowNote;
+
+  /// No description provided for @produceMyPurchases.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার কেনা ফসল'**
+  String get produceMyPurchases;
+
+  /// No description provided for @produceNoSales.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো নিলামে কিছু কেনা হয়নি।'**
+  String get produceNoSales;
+
+  /// No description provided for @produceTotal.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট'**
+  String get produceTotal;
+
+  /// No description provided for @produceMaundUnit.
+  ///
+  /// In bn, this message translates to:
+  /// **'মণ'**
+  String get produceMaundUnit;
+
+  /// No description provided for @produceExpires.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেষ হবে'**
+  String get produceExpires;
+
+  /// No description provided for @produceStatusActive.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিলামে আছে'**
+  String get produceStatusActive;
+
+  /// No description provided for @produceStatusSold.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিক্রি হয়েছে'**
+  String get produceStatusSold;
+
+  /// No description provided for @produceStatusExpired.
+  ///
+  /// In bn, this message translates to:
+  /// **'সময় শেষ'**
+  String get produceStatusExpired;
+
+  /// No description provided for @produceStatusWithdrawn.
+  ///
+  /// In bn, this message translates to:
+  /// **'সরানো হয়েছে'**
+  String get produceStatusWithdrawn;
+
+  /// No description provided for @produceBoughtBy.
+  ///
+  /// In bn, this message translates to:
+  /// **'কিনেছেন'**
+  String get produceBoughtBy;
+
+  /// No description provided for @produceSoldTo.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিক্রি হয়েছে'**
+  String get produceSoldTo;
+
+  /// No description provided for @produceLotLifetime.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিলামে তোলার তিন দিন পর ফসলটি নিজে থেকে সরে যাবে।'**
+  String get produceLotLifetime;
+
+  /// No description provided for @produceFarmerLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'কৃষক'**
+  String get produceFarmerLabel;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

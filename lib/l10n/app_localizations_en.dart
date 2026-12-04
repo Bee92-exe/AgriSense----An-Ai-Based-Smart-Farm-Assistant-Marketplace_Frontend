@@ -2613,4 +2613,154 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get actionUnlike => 'Remove like';
+
+  @override
+  String get produceMyCrops => 'My crops';
+
+  @override
+  String get produceAuction => 'Crop auction';
+
+  @override
+  String get produceNewLot => 'New crop';
+
+  @override
+  String get produceCrop => 'Crop';
+
+  @override
+  String get produceTitleLabel => 'Title';
+
+  @override
+  String get produceQuantityMaund => 'Quantity (maund)';
+
+  @override
+  String get produceRatePerMaund => 'Price per maund (৳)';
+
+  @override
+  String get produceDistrict => 'District';
+
+  @override
+  String get produceDescription => 'Description';
+
+  @override
+  String get producePhoto => 'Photo';
+
+  @override
+  String get produceAddPhoto => 'Add a photo';
+
+  @override
+  String get produceChangePhoto => 'Change photo';
+
+  @override
+  String get produceSaveLot => 'List in auction';
+
+  @override
+  String get produceSaved => 'The crop is in the auction.';
+
+  @override
+  String get produceSaveFailed => 'The crop could not be listed.';
+
+  @override
+  String get producePhotoFailed =>
+      'The photo could not be added; the lot is still listed.';
+
+  @override
+  String get produceEmptyMyLots => 'No crops listed yet';
+
+  @override
+  String get produceEmptyMyLotsBody =>
+      'List a harvest and shops can bid for it.';
+
+  @override
+  String get produceWithdraw => 'Withdraw';
+
+  @override
+  String get produceWithdrawDone => 'The lot was removed from the auction.';
+
+  @override
+  String get produceAuctionLive => 'Auction is live';
+
+  @override
+  String get produceAuctionClosed => 'Auction is closed';
+
+  @override
+  String get produceNextSession => 'Next session';
+
+  @override
+  String get produceBid => 'Place a bid';
+
+  @override
+  String get produceCurrentBid => 'Current bid';
+
+  @override
+  String get produceAsking => 'Asking';
+
+  @override
+  String get produceBidsCount => 'bids';
+
+  @override
+  String get produceClosesIn => 'left';
+
+  @override
+  String get produceNoLots => 'No crops in the auction';
+
+  @override
+  String get produceNoLotsBody =>
+      'Farmer lots appear here once they are listed.';
+
+  @override
+  String get produceBidAmount => 'Your bid';
+
+  @override
+  String get produceBidSubmit => 'Bid';
+
+  @override
+  String get produceBidDone => 'You are the highest bidder.';
+
+  @override
+  String get produceBidTooLow =>
+      'A bid cannot be below the farmer\'s asking price.';
+
+  @override
+  String get produceBidWindowNote =>
+      'A bid starts a 60-second window; a higher bid starts it again.';
+
+  @override
+  String get produceMyPurchases => 'Crops I bought';
+
+  @override
+  String get produceNoSales => 'Nothing bought at auction yet.';
+
+  @override
+  String get produceTotal => 'Total';
+
+  @override
+  String get produceMaundUnit => 'maund';
+
+  @override
+  String get produceExpires => 'Ends';
+
+  @override
+  String get produceStatusActive => 'In auction';
+
+  @override
+  String get produceStatusSold => 'Sold';
+
+  @override
+  String get produceStatusExpired => 'Expired';
+
+  @override
+  String get produceStatusWithdrawn => 'Withdrawn';
+
+  @override
+  String get produceBoughtBy => 'Bought by';
+
+  @override
+  String get produceSoldTo => 'Sold to';
+
+  @override
+  String get produceLotLifetime =>
+      'A lot leaves the auction three days after it is listed.';
+
+  @override
+  String get produceFarmerLabel => 'Farmer';
 }

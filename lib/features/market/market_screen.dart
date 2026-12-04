@@ -67,6 +67,13 @@ class MarketScreen extends ConsumerWidget {
       fab: const FarmerMicFab(),
       ambience: AmbienceMood.market,
       actions: [
+        // A farmer is a seller too: their own harvest lives one tap from the
+        // shelf they shop on.
+        IconButton(
+          tooltip: l.produceMyCrops,
+          onPressed: () => context.push(Routes.produce),
+          icon: const Icon(Icons.agriculture_rounded),
+        ),
         IconButton(
           tooltip: l.navOrders,
           onPressed: () => context.push(Routes.orders),

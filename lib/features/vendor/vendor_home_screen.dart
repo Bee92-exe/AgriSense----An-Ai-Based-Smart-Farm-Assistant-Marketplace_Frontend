@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/providers/session_provider.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -160,6 +162,12 @@ class VendorHomeScreen extends ConsumerWidget {
                 label: l.navOrders,
                 badge: desk.value?.pendingOrders,
                 onTap: () => tab.value = 2,
+              ),
+              StaffActionTile(
+                icon: Icons.gavel_rounded,
+                label: l.produceAuction,
+                tone: p.harvestContainer,
+                onTap: () => context.push(Routes.auction),
               ),
               StaffActionTile(
                 icon: Icons.people_alt_rounded,
