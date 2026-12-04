@@ -98,6 +98,12 @@ class NewsDetailScreen extends ConsumerWidget {
     final l = AppL10n.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final repository = ref.read(newsRepositoryProvider);
+    // The detail screen can be popped while the request is in flight. `ref`
+    // belongs to this widget, so invalidating through it after disposal throws —
+    // and that throw was landing in the catch below, reporting a failed save
+    // that had actually succeeded and leaving the list stale. The container
+    // outlives the widget.
+    final container = ProviderScope.containerOf(context, listen: false);
 
     try {
       if (item.isSaved) {
@@ -105,16 +111,19 @@ class NewsDetailScreen extends ConsumerWidget {
       } else {
         await repository.save(item.id);
       }
-      ref.invalidate(_newsItemProvider(item.id));
-      ref.invalidate(savedNewsProvider);
-      messenger.showSnackBar(
-        SnackBar(
-          content:
-              Text(item.isSaved ? l.savedNewsRemoved : l.savedNewsAdded),
-        ),
-      );
+      container.invalidate(_newsItemProvider(item.id));
+      container.invalidate(savedNewsProvider);
+      if (context.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(item.isSaved ? l.savedNewsRemoved : l.savedNewsAdded),
+          ),
+        );
+      }
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l.savedNewsFailed)));
+      if (context.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l.savedNewsFailed)));
+      }
     }
   }
 }

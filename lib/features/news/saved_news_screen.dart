@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/providers/session_provider.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/widgets/app_screen.dart';
 import '../../core/widgets/states.dart';
@@ -14,7 +15,12 @@ import 'news_tile.dart';
 /// Deliberately its own provider rather than a filter on the news list: the
 /// order is when it was saved, not when it was published, and the list's crop
 /// and category filters must not narrow what someone chose to keep.
-final savedNewsProvider = FutureProvider<List<NewsItem>>((ref) async {
+final savedNewsProvider = FutureProvider.autoDispose<List<NewsItem>>((ref) async {
+  // Bookmarks belong to one account. Keying the provider on the signed-in user
+  // makes a new sign-in refetch; without it the previous farmer's list stayed
+  // cached and the next person on a shared phone saw it without a request.
+  final userId = ref.watch(currentUserProvider.select((user) => user?.id));
+  if (userId == null) return const [];
   return ref.watch(newsRepositoryProvider).saved();
 });
 

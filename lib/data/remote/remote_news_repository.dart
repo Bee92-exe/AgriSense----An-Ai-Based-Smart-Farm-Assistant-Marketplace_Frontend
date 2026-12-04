@@ -43,7 +43,12 @@ class RemoteNewsRepository implements NewsRepository {
 
   @override
   Future<List<NewsItem>> saved({int page = 1}) async {
-    final response = await _client.get('/news/saved', query: {'page': '$page'});
+    // The API caps a page at 50. The screen shows one page, so it asks for the
+    // largest rather than the default 20 and no bookmark is silently invisible.
+    final response = await _client.get(
+      '/news/saved',
+      query: {'page': '$page', 'limit': '50'},
+    );
     final items = (response['items'] as List<dynamic>?) ?? const [];
     return items
         .map((e) => NewsItem.fromJson(e as Map<String, dynamic>))

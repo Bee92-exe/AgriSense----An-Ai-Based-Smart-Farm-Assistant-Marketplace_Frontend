@@ -37,6 +37,9 @@ class NewsTile extends ConsumerWidget {
       padding: const EdgeInsets.all(Space.sm),
       onTap: () async {
         await ref.read(newsRepositoryProvider).markRead(item.id);
+        // Tapping navigates; by the time the receipt lands this tile can be
+        // gone, and the callback invalidates a provider through the caller's ref.
+        if (!context.mounted) return;
         onOpened?.call();
         if (context.mounted) context.push('/news/${item.id}');
       },

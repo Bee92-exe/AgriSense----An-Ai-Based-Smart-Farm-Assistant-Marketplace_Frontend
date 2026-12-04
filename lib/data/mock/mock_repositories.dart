@@ -473,7 +473,13 @@ class MockNewsRepository implements NewsRepository {
   Future<List<NewsItem>> saved({int page = 1}) async {
     await _maybeFail(_config);
     if (page > 1) return const [];
-    return _items.where((n) => _savedIds.contains(n.id)).toList();
+    // Newest save first, which is what `GET /news/saved` returns. `_savedIds` is
+    // insertion-ordered, so reversing it is the save order.
+    final byId = {for (final item in _items) item.id: item};
+    return _savedIds.toList().reversed
+        .map((id) => byId[id])
+        .whereType<NewsItem>()
+        .toList();
   }
 
   @override
