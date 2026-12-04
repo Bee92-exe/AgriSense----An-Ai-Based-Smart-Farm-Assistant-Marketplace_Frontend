@@ -165,6 +165,40 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         },
                         orElse: () => const SizedBox.shrink(),
                       ),
+                      // A farmer sells as well as buys. The desk is one tap
+                      // from Home, not only behind an icon in the market.
+                      AppCard(
+                        tint: context.palette.harvestContainer,
+                        onTap: () => context.push(Routes.produce),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.agriculture_rounded,
+                              color: context.palette.harvest,
+                            ),
+                            const SizedBox(width: Space.sm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l.produceMyCrops,
+                                    style: context.texts.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Text(
+                                    l.produceEmptyMyLotsBody,
+                                    style: context.texts.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right_rounded),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: Space.md),
                       SectionHeader(
                         title: l.homeSubtitle,
                         icon: Icons.grid_view_rounded,

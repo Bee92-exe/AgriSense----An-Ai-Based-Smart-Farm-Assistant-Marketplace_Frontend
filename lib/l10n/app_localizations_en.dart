@@ -2763,4 +2763,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get produceFarmerLabel => 'Farmer';
+
+  @override
+  String get produceMySales => 'My sales';
 }

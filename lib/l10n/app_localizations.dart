@@ -5232,6 +5232,12 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'কৃষক'**
   String get produceFarmerLabel;
+
+  /// No description provided for @produceMySales.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিক্রি হয়েছে'**
+  String get produceMySales;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

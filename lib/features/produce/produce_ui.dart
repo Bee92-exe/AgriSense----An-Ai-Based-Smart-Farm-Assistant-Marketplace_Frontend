@@ -163,3 +163,53 @@ class AuctionBanner extends StatelessWidget {
     );
   }
 }
+
+/// One completed auction, shown identically in the auction screen and in the
+/// orders tab, so a purchase does not look like a different thing in each place.
+class CropSaleTile extends StatelessWidget {
+  const CropSaleTile({super.key, required this.sale});
+
+  final CropSale sale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppL10n.of(context);
+    final f = AppFormat.of(context);
+
+    return AppCard(
+      child: Row(
+        children: [
+          LotPhoto(url: sale.imageUrl, size: 56),
+          const SizedBox(width: Space.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(sale.title, style: context.texts.titleSmall),
+                Text(
+                  '${f.number(sale.quantityMaund)} ${l.produceMaundUnit} • '
+                  '${f.taka(sale.ratePerMaund)}/${l.produceMaundUnit}',
+                  style: context.texts.bodySmall,
+                ),
+                if (sale.counterpartyName != null)
+                  Text(
+                    sale.iAm == 'farmer'
+                        ? '${l.produceBoughtBy}: ${sale.counterpartyName}'
+                        : '${l.produceFarmerLabel}: ${sale.counterpartyName}'
+                        '${sale.counterpartyPhone == null ? '' : ' • ${sale.counterpartyPhone}'}',
+                    style: context.texts.labelSmall,
+                  ),
+              ],
+            ),
+          ),
+          Text(
+            f.taka(sale.total),
+            style: context.texts.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

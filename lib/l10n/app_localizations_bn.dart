@@ -2747,4 +2747,7 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get produceFarmerLabel => 'কৃষক';
+
+  @override
+  String get produceMySales => 'বিক্রি হয়েছে';
 }

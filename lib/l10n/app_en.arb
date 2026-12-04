@@ -1137,5 +1137,6 @@
   "produceBoughtBy": "Bought by",
   "produceSoldTo": "Sold to",
   "produceLotLifetime": "A lot leaves the auction three days after it is listed.",
-  "produceFarmerLabel": "Farmer"
+  "produceFarmerLabel": "Farmer",
+  "produceMySales": "My sales"
 }

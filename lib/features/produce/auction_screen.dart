@@ -118,7 +118,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                           for (final sale in sales)
                             Padding(
                               padding: const EdgeInsets.only(bottom: Space.xs),
-                              child: _SaleTile(sale: sale),
+                              child: CropSaleTile(sale: sale),
                             ),
                         ],
                       ),
@@ -401,53 +401,6 @@ class _BidSheetState extends ConsumerState<_BidSheet> {
           Text(
             l.produceBidWindowNote,
             style: context.texts.labelSmall?.copyWith(color: p.onSurfaceMuted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SaleTile extends StatelessWidget {
-  const _SaleTile({required this.sale});
-
-  final CropSale sale;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppL10n.of(context);
-    final f = AppFormat.of(context);
-
-    return AppCard(
-      child: Row(
-        children: [
-          LotPhoto(url: sale.imageUrl, size: 56),
-          const SizedBox(width: Space.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(sale.title, style: context.texts.titleSmall),
-                Text(
-                  '${f.number(sale.quantityMaund)} ${l.produceMaundUnit} • '
-                  '${f.taka(sale.ratePerMaund)}/${l.produceMaundUnit}',
-                  style: context.texts.bodySmall,
-                ),
-                if (sale.counterpartyName != null)
-                  Text(
-                    sale.iAm == 'farmer'
-                        ? '${l.produceBoughtBy}: ${sale.counterpartyName}'
-                        : '${l.produceFarmerLabel}: ${sale.counterpartyName}',
-                    style: context.texts.labelSmall,
-                  ),
-              ],
-            ),
-          ),
-          Text(
-            f.taka(sale.total),
-            style: context.texts.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
           ),
         ],
       ),
