@@ -57,6 +57,11 @@ class StaffProfileScreen extends ConsumerWidget {
                 CircleAvatar(
                   radius: 28,
                   backgroundColor: p.primaryContainer,
+                  foregroundImage: (user.avatarUrl?.isNotEmpty ?? false)
+                      ? NetworkImage(user.avatarUrl!)
+                      : null,
+                  // Initials stay underneath, so a photo that fails to load
+                  // still leaves a readable avatar rather than a blank circle.
                   child: Text(
                     user.initials,
                     style: context.texts.titleSmall

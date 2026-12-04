@@ -160,8 +160,8 @@ class _AuctionLotCard extends StatelessWidget {
     final l = AppL10n.of(context);
     final f = AppFormat.of(context);
     final p = context.palette;
-    final closing = lot.bidClosesAt != null &&
-        lot.bidClosesAt!.isAfter(DateTime.now());
+    final closing =
+        lot.bidClosesAt != null && lot.bidClosesAt!.isAfter(DateTime.now());
 
     return AppCard(
       child: Column(
@@ -306,10 +306,9 @@ class _BidSheetState extends ConsumerState<_BidSheet> {
     });
 
     try {
-      await ref.read(produceRepositoryProvider).placeBid(
-            lotId: widget.lot.id,
-            amountPerMaund: amount,
-          );
+      await ref
+          .read(produceRepositoryProvider)
+          .placeBid(lotId: widget.lot.id, amountPerMaund: amount);
       if (!mounted) return;
       messenger.showSnackBar(SnackBar(content: Text(l.produceBidDone)));
       Navigator.of(context).pop(true);
@@ -339,70 +338,76 @@ class _BidSheetState extends ConsumerState<_BidSheet> {
         right: Space.md,
         bottom: MediaQuery.of(context).viewInsets.bottom + Space.lg,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(widget.lot.title, style: context.texts.titleSmall),
-          const SizedBox(height: Space.xxs),
-          Text(
-            '${l.produceCurrentBid}: ${f.taka(widget.lot.effectiveRate)} / ${l.produceMaundUnit}',
-            style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
-          ),
-          const SizedBox(height: Space.sm),
-          TextField(
-            controller: _amount,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            enabled: !_sending,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l.produceBidAmount,
-              suffixText: '৳/${l.produceMaundUnit}',
+      // Scrollable: the keyboard takes half of a short screen, and a fixed
+      // column pushed the submit button out of reach behind it.
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.lot.title, style: context.texts.titleSmall),
+            const SizedBox(height: Space.xxs),
+            Text(
+              '${l.produceCurrentBid}: ${f.taka(widget.lot.effectiveRate)} / ${l.produceMaundUnit}',
+              style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
             ),
-          ),
-          const SizedBox(height: Space.xs),
-          Wrap(
-            spacing: Space.xs,
-            children: [
-              for (final step in const [50, 100, 200])
-                ActionChip(
-                  label: Text('+${f.number(step)}'),
-                  onPressed: _sending
-                      ? null
-                      : () => setState(() {
+            const SizedBox(height: Space.sm),
+            TextField(
+              controller: _amount,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              enabled: !_sending,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: l.produceBidAmount,
+                suffixText: '৳/${l.produceMaundUnit}',
+              ),
+            ),
+            const SizedBox(height: Space.xs),
+            Wrap(
+              spacing: Space.xs,
+              children: [
+                for (final step in const [50, 100, 200])
+                  ActionChip(
+                    label: Text('+${f.number(step)}'),
+                    onPressed: _sending
+                        ? null
+                        : () => setState(() {
                             _amount.text =
                                 '${(widget.lot.effectiveRate + step)}';
                           }),
-                ),
-            ],
-          ),
-          const SizedBox(height: Space.sm),
-          Text(
-            '${l.produceTotal}: ${f.taka((widget.lot.quantityMaund * amount).round())}',
-            style: context.texts.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+                  ),
+              ],
             ),
-          ),
-          if (_error != null) ...[
+            const SizedBox(height: Space.sm),
+            Text(
+              '${l.produceTotal}: ${f.taka((widget.lot.quantityMaund * amount).round())}',
+              style: context.texts.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: Space.xs),
+              Text(
+                _error!,
+                style: context.texts.bodySmall?.copyWith(color: p.error),
+              ),
+            ],
+            const SizedBox(height: Space.md),
+            AppButton(
+              label: l.produceBidSubmit,
+              onPressed: _sending ? null : _submit,
+              isLoading: _sending,
+            ),
             const SizedBox(height: Space.xs),
             Text(
-              _error!,
-              style: context.texts.bodySmall?.copyWith(color: p.error),
+              l.produceBidWindowNote,
+              style: context.texts.labelSmall?.copyWith(
+                color: p.onSurfaceMuted,
+              ),
             ),
           ],
-          const SizedBox(height: Space.md),
-          AppButton(
-            label: l.produceBidSubmit,
-            onPressed: _sending ? null : _submit,
-            isLoading: _sending,
-          ),
-          const SizedBox(height: Space.xs),
-          Text(
-            l.produceBidWindowNote,
-            style: context.texts.labelSmall?.copyWith(color: p.onSurfaceMuted),
-          ),
-        ],
+        ),
       ),
     );
   }
