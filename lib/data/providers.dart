@@ -104,7 +104,9 @@ final marketRepositoryProvider = Provider<MarketRepository>((ref) {
 /// The farmer's price watch is not a search result: it answers "what does the
 /// haat cost right now" regardless of whatever was last typed into the market
 /// screen, so it cannot reuse that screen's filtered provider.
-final marketFeedProvider = FutureProvider<List<Product>>(
+// autoDispose: a price or stock change made after the farmer closed the card
+// would otherwise stay invisible for the rest of the session.
+final marketFeedProvider = FutureProvider.autoDispose<List<Product>>(
   (ref) => ref.watch(marketRepositoryProvider).products(),
 );
 

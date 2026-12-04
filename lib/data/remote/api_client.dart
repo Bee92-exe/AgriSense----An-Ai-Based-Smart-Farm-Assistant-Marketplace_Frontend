@@ -85,39 +85,46 @@ class ApiClient {
     Map<String, String>? fields,
     bool auth = true,
   }) async {
-    final uri = Uri.parse('$baseUrl$path');
-    final request = http.MultipartRequest('POST', uri);
-    request.headers['Accept'] = 'application/json';
+    // A multipart body is a stream: it cannot be replayed, so the retry after a
+    // refresh has to build a new request. Without this an expired access token
+    // failed the upload outright, where every JSON call renews and retries.
+    Future<http.Response> send() async {
+      final uri = Uri.parse('$baseUrl$path');
+      final request = http.MultipartRequest('POST', uri);
+      request.headers['Accept'] = 'application/json';
 
-    if (auth) {
-      final access = await tokens.readAccess();
-      if (access != null && access.isNotEmpty) {
-        request.headers['Authorization'] = 'Bearer $access';
+      if (auth) {
+        final access = await tokens.readAccess();
+        if (access != null && access.isNotEmpty) {
+          request.headers['Authorization'] = 'Bearer $access';
+        }
       }
-    }
 
-    if (fields != null) {
-      request.fields.addAll(fields);
-    }
+      if (fields != null) {
+        request.fields.addAll(fields);
+      }
 
-    final multipartFile = http.MultipartFile.fromBytes(
-      fieldName,
-      fileBytes,
-      filename: filename,
-    );
-    request.files.add(multipartFile);
-
-    http.StreamedResponse streamed;
-    try {
-      streamed = await _client.send(request).timeout(const Duration(seconds: 30));
-    } catch (_) {
-      throw const ApiException(
-        code: 'network_error',
-        messageKey: 'stateErrorBody',
+      request.files.add(
+        http.MultipartFile.fromBytes(fieldName, fileBytes, filename: filename),
       );
+
+      http.StreamedResponse streamed;
+      try {
+        streamed = await _client.send(request).timeout(const Duration(seconds: 30));
+      } catch (_) {
+        throw const ApiException(
+          code: 'network_error',
+          messageKey: 'stateErrorBody',
+        );
+      }
+
+      return http.Response.fromStream(streamed);
     }
 
-    final response = await http.Response.fromStream(streamed);
+    var response = await send();
+    if (response.statusCode == 401 && auth) {
+      if (await _refresh()) response = await send();
+    }
 
     Map<String, dynamic> decoded = const {};
     if (response.body.isNotEmpty) {

@@ -108,9 +108,14 @@ class _KpiGrid extends StatelessWidget {
               Expanded(
                 child: _SnapshotTile(
                   icon: Icons.notifications_active_rounded,
-                  value: f.number(alerts),
+                  // A failed weather request is not a quiet day: the other two
+                  // tiles already show a dash when the report is missing, and a
+                  // green zero here read as "no warnings" instead.
+                  value: weather == null ? '—' : f.number(alerts),
                   label: l.dashAlerts,
-                  accent: alerts > 0 ? p.error : p.success,
+                  accent: weather == null
+                      ? p.onSurfaceMuted
+                      : (alerts > 0 ? p.error : p.success),
                 ),
               ),
               const SizedBox(width: Space.xs),
@@ -297,8 +302,11 @@ class _CropHealthCard extends StatelessWidget {
                     ),
                     const SizedBox(height: Space.xs),
                     _MiniFact(
+                      // A healthy leaf carries a disease object with
+                      // `isHealthy`, so counting on `disease != null` reported
+                      // healthy checks as detections.
                       value: f.number(
-                        items.where((d) => d.disease != null).length,
+                        items.where((d) => d.canShowDisease && !d.isHealthy).length,
                       ),
                       label: l.dashDetected,
                       icon: Icons.coronavirus_rounded,

@@ -222,6 +222,11 @@ String _homeFor(Role role) => switch (role) {
 };
 
 bool _isOtherRolePath(String path, Role role) {
+  // Editing your own profile belongs to every role, so it is never "another
+  // role's area" — without this, staff were redirected to their shell before
+  // the editor could build.
+  if (path == Routes.editProfile) return false;
+
   final isVendorArea = path.startsWith(Routes.vendorHome);
   if (role == Role.farmer) return isVendorArea;
   return !isVendorArea;
