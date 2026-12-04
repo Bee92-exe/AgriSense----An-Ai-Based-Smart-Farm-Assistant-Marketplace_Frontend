@@ -92,9 +92,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       await ref.read(sessionProvider.notifier).saveProfile(
             name: _name.text.trim(),
             district: _district.text.trim(),
-            farmSize: user.role == Role.farmer
-                ? double.tryParse(_farmSize.text.trim())
-                : null,
+            // Sent as text so an emptied box can mean "clear it"; parsing here
+            // would turn that into null, which the API reads as "no change".
+            farmSize: user.role == Role.farmer ? _farmSize.text.trim() : null,
             businessName:
                 user.role == Role.vendor ? _shopName.text.trim() : null,
             specialization:

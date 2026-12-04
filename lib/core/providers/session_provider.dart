@@ -94,7 +94,7 @@ class SessionNotifier extends AsyncNotifier<AppUser?> {
   Future<AppUser> saveProfile({
     String? name,
     String? district,
-    double? farmSize,
+    String? farmSize,
     String? businessName,
     String? specialization,
   }) async {

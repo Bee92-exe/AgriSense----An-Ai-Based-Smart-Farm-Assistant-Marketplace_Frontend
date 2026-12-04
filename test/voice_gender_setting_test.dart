@@ -64,7 +64,7 @@ class _RecordingAuthRepository implements AuthRepository {
   Future<AppUser> updateProfile({
     String? name,
     String? district,
-    double? farmSize,
+    String? farmSize,
     String? businessName,
     String? specialization,
   }) =>
