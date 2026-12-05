@@ -195,6 +195,10 @@ void main() {
     await tester.tap(find.text('বীজ'));
     await _settle(tester, steps: 2);
 
+    // The photo field is an upload button now, so the sheet is taller than the
+    // test viewport and Save starts below the fold.
+    await tester.ensureVisible(find.text('সংরক্ষণ করুন'));
+    await _settle(tester, steps: 2);
     await tester.tap(find.text('সংরক্ষণ করুন'));
     await _settle(tester);
 

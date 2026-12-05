@@ -27,6 +27,7 @@ class AppScreen extends StatefulWidget {
     this.header,
     this.showBack = true,
     this.ambience,
+    this.onRefresh,
   });
 
   final String title;
@@ -60,6 +61,11 @@ class AppScreen extends StatefulWidget {
   /// feature. Null paints nothing.
   final AmbienceMood? ambience;
 
+  /// Pull-to-refresh for a screen whose data can move while it is open — an
+  /// order a vendor just accepted, a dashboard another device changed. Null
+  /// leaves the scroll view exactly as it was.
+  final Future<void> Function()? onRefresh;
+
   @override
   State<AppScreen> createState() => _AppScreenState();
 }
@@ -90,17 +96,32 @@ class _AppScreenState extends State<AppScreen> {
         ?widget.banner,
         Expanded(
           child: widget.scrollable
-              ? SingleChildScrollView(
-                  controller: _scroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    widget.padHorizontal ? Space.md : 0,
-                    Space.xs,
-                    widget.padHorizontal ? Space.md : 0,
-                    Space.md + widget.bottomInset + fabInset,
-                  ),
-                  child: widget.child,
-                )
+              ? (widget.onRefresh == null
+                  ? SingleChildScrollView(
+                      controller: _scroll,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(
+                        widget.padHorizontal ? Space.md : 0,
+                        Space.xs,
+                        widget.padHorizontal ? Space.md : 0,
+                        Space.md + widget.bottomInset + fabInset,
+                      ),
+                      child: widget.child,
+                    )
+                  : RefreshIndicator(
+                      onRefresh: widget.onRefresh!,
+                      child: SingleChildScrollView(
+                        controller: _scroll,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(
+                          widget.padHorizontal ? Space.md : 0,
+                          Space.xs,
+                          widget.padHorizontal ? Space.md : 0,
+                          Space.md + widget.bottomInset + fabInset,
+                        ),
+                        child: widget.child,
+                      ),
+                    ))
               : Padding(
                   padding: EdgeInsets.fromLTRB(
                     widget.padHorizontal ? Space.md : 0,

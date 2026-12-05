@@ -205,6 +205,24 @@ class MockVendorRepository implements VendorRepository {
   }
 
   @override
+  Future<String> uploadProductImage({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    await _tick(_config);
+    if (bytes.isEmpty) {
+      throw const ApiException(
+        code: 'validation_error',
+        messageKey: 'stateErrorBody',
+      );
+    }
+    // The mock has no object storage. The id keeps two uploads distinct so the
+    // preview refreshes; production returns the storage URL.
+    return 'https://mock.agrisense.local/products/'
+        '${DateTime.now().millisecondsSinceEpoch}-$filename';
+  }
+
+  @override
   Future<void> deleteProduct(String productId) async {
     await _tick(_config);
     _products.removeWhere((p) => p.id == productId);
@@ -545,35 +563,38 @@ class MockExpertRepository implements ExpertRepository, ExpertReviewRepository {
 
   @override
   Future<KnowledgeEntry> saveKnowledge({
-    required String diseaseId,
+    required String chunkId,
     required String protocolBn,
     required String source,
     required String safetyNoteBn,
   }) async {
     await _tick(_config);
-    final disease = kDiseaseSeed.firstWhere((d) => d['id'] == diseaseId);
-    final index = _knowledge.indexWhere((k) => k.diseaseId == diseaseId);
-    final previous = index < 0 ? null : _knowledge[index];
+    final index = _knowledge.indexWhere(
+      (k) => k.chunkId == chunkId || k.diseaseId == chunkId,
+    );
+    if (index < 0) {
+      throw const ApiException(code: 'not_found', messageKey: 'stateErrorBody');
+    }
+    final previous = _knowledge[index];
+    final disease =
+        kDiseaseSeed.firstWhere((d) => d['id'] == previous.diseaseId);
 
     final entry = KnowledgeEntry(
-      id: previous?.id ?? 'kb-new-${DateTime.now().millisecondsSinceEpoch}',
-      diseaseId: diseaseId,
+      id: previous.id,
+      chunkId: previous.chunkId,
+      diseaseId: previous.diseaseId,
       diseaseName: disease['name_bn'] as String,
       crop: CropType.fromWire(disease['crop'] as String?),
       protocolBn: protocolBn,
       source: source,
       safetyNoteBn: safetyNoteBn,
-      version: (previous?.version ?? 0) + 1,
+      version: previous.version + 1,
       updatedAt: DateTime.now(),
       // Long-lived on purpose: the screen states that a reindex was queued
       // rather than pretending it finished instantly.
       reindexQueued: true,
     );
-    if (previous == null) {
-      _knowledge.insert(0, entry);
-    } else {
-      _knowledge[index] = entry;
-    }
+    _knowledge[index] = entry;
     return entry;
   }
 

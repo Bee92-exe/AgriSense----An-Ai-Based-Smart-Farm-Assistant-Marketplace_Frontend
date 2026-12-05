@@ -47,6 +47,8 @@ class StaffHero extends StatelessWidget {
     this.actions = const [],
     this.footer,
     this.onAvatarTap,
+    this.avatarUrl,
+    this.badge,
   });
 
   /// Small caps line above the title, e.g. the role name.
@@ -56,6 +58,14 @@ class StaffHero extends StatelessWidget {
   final String initials;
   final IconData icon;
   final List<Widget> actions;
+
+  /// The account's photo. The console used to draw initials only, which is why
+  /// a vendor who had just uploaded a profile photo still saw "TV" on their own
+  /// dashboard.
+  final String? avatarUrl;
+
+  /// A small label beside the eyebrow, e.g. the shop's verification state.
+  final Widget? badge;
 
   /// Extra content pinned to the bottom of the panel, e.g. a strip of stats.
   final Widget? footer;
@@ -78,6 +88,19 @@ class StaffHero extends StatelessWidget {
         ),
         child: Stack(
           children: [
+            // A watermark of the console's own icon, like the painted motifs on
+            // the farmer side: it gives the band a subject without an asset.
+            Positioned(
+              right: -14,
+              bottom: -22,
+              child: IgnorePointer(
+                child: Icon(
+                  icon,
+                  size: 132,
+                  color: ink.withValues(alpha: 0.07),
+                ),
+              ),
+            ),
             // Two soft rings instead of an illustration: they read as a printed
             // panel, cost nothing to draw and never fail to load.
             Positioned(
@@ -104,28 +127,10 @@ class StaffHero extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        InkWell(
+                        _HeroAvatar(
+                          initials: initials,
+                          avatarUrl: avatarUrl,
                           onTap: onAvatarTap,
-                          borderRadius: Radii.chipAll,
-                          child: Container(
-                            width: Sizes.avatar,
-                            height: Sizes.avatar,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: ink.withValues(alpha: 0.16),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: ink.withValues(alpha: 0.5),
-                              ),
-                            ),
-                            child: Text(
-                              initials,
-                              style: context.texts.labelLarge?.copyWith(
-                                color: ink,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
                         ),
                         const SizedBox(width: Space.sm),
                         Expanded(
@@ -149,6 +154,10 @@ class StaffHero extends StatelessWidget {
                                       ),
                                     ),
                                   ),
+                                  if (badge != null) ...[
+                                    const SizedBox(width: Space.xxs),
+                                    badge!,
+                                  ],
                                 ],
                               ),
                               Text(
@@ -327,6 +336,91 @@ class _Ring extends StatelessWidget {
   }
 }
 
+/// The account photo inside the painted band, with initials underneath so a
+/// slow or failed load still leaves a readable circle.
+class _HeroAvatar extends StatelessWidget {
+  const _HeroAvatar({
+    required this.initials,
+    this.avatarUrl,
+    this.onTap,
+  });
+
+  final String initials;
+  final String? avatarUrl;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final ink = p.onPrimary;
+
+    Widget fallback() => Center(
+          child: Text(
+            initials,
+            style: context.texts.labelLarge?.copyWith(
+              color: ink,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        );
+
+    final url = avatarUrl;
+    final photo = url == null || url.trim().isEmpty
+        ? fallback()
+        : Image.network(
+            url,
+            width: Sizes.avatar,
+            height: Sizes.avatar,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => fallback(),
+          );
+
+    final avatar = Container(
+      width: Sizes.avatar,
+      height: Sizes.avatar,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: ink.withValues(alpha: 0.16),
+        shape: BoxShape.circle,
+        border: Border.all(color: ink.withValues(alpha: 0.5)),
+      ),
+      child: photo,
+    );
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        onTap == null
+            ? avatar
+            : InkWell(
+                onTap: onTap,
+                customBorder: const CircleBorder(),
+                child: avatar,
+              ),
+        if (onTap != null)
+          Positioned(
+            right: -2,
+            bottom: -2,
+            child: Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: p.harvest,
+                border: Border.all(color: p.primaryDark, width: 2),
+              ),
+              child: Icon(
+                Icons.photo_camera_rounded,
+                size: 10,
+                color: p.onHarvest,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// A number with its label on a coloured plate. Four of these are the first
 /// thing a console shows, so they carry an icon rather than a bare figure.
 class StaffKpi extends StatelessWidget {
@@ -338,6 +432,7 @@ class StaffKpi extends StatelessWidget {
     this.tone,
     this.trend,
     this.onTap,
+    this.spark,
   });
 
   final String value;
@@ -351,6 +446,11 @@ class StaffKpi extends StatelessWidget {
   /// truthful to say.
   final String? trend;
   final VoidCallback? onTap;
+
+  /// A week of values behind the number. A KPI that only ever showed a figure
+  /// could not say whether today was better than yesterday; the sparkline is the
+  /// cheapest honest answer.
+  final List<double>? spark;
 
   @override
   Widget build(BuildContext context) {
@@ -408,10 +508,73 @@ class StaffKpi extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
           ),
+          if (spark != null && spark!.isNotEmpty) ...[
+            const SizedBox(height: Space.xxs),
+            SizedBox(
+              height: 26,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _SparklinePainter(
+                  values: spark!,
+                  color: tone == null ? p.primary : p.harvest,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+/// A one-pixel line over a faint fill, drawn from the same palette as the tile.
+class _SparklinePainter extends CustomPainter {
+  const _SparklinePainter({required this.values, required this.color});
+
+  final List<double> values;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.length < 2) return;
+    final maxValue = values.reduce(math.max);
+    final minValue = values.reduce(math.min);
+    final span = (maxValue - minValue).abs() < 0.001 ? 1.0 : maxValue - minValue;
+    final dx = size.width / (values.length - 1);
+
+    final line = Path();
+    for (var i = 0; i < values.length; i++) {
+      final x = dx * i;
+      final y = size.height - ((values[i] - minValue) / span) * (size.height - 4) - 2;
+      if (i == 0) {
+        line.moveTo(x, y);
+      } else {
+        line.lineTo(x, y);
+      }
+    }
+
+    final fill = Path.from(line)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(
+      fill,
+      Paint()..color = color.withValues(alpha: 0.14),
+    );
+    canvas.drawPath(
+      line,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SparklinePainter oldDelegate) =>
+      oldDelegate.values != values || oldDelegate.color != color;
 }
 
 /// A row of two [StaffKpi]s with the design's gap, so every dashboard aligns.

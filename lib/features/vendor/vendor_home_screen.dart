@@ -68,11 +68,22 @@ class VendorHomeScreen extends ConsumerWidget {
     return AppScreen(
       title: l.navDashboard,
       showBack: false,
+      onRefresh: () async {
+        ref.invalidate(vendorDeskProvider);
+        ref.invalidate(vendorBusinessProvider);
+        try {
+          await ref.read(vendorDeskProvider.future);
+        } catch (_) {
+          // The error state below already says what failed; the indicator only
+          // needs to stop spinning.
+        }
+      },
       header: StaffHero(
         eyebrow: l.vendorConsoleEyebrow,
         title: shop,
         subtitle: l.vendorConsoleSubtitle,
         initials: user.initials,
+        avatarUrl: user.avatarUrl,
         icon: Icons.storefront_rounded,
         onAvatarTap: () => tab.value = 4,
         actions: [
@@ -172,12 +183,6 @@ class VendorHomeScreen extends ConsumerWidget {
               StaffActionTile(
                 icon: Icons.people_alt_rounded,
                 label: l.vendorCustomerBook,
-                onTap: () => tab.value = 3,
-              ),
-              StaffActionTile(
-                icon: Icons.insights_rounded,
-                label: l.vendorBusiness,
-                tone: p.harvestContainer,
                 onTap: () => tab.value = 3,
               ),
             ],
@@ -867,27 +872,6 @@ class _CustomerSheetState extends ConsumerState<_CustomerSheet> {
             ],
           ),
         ),
-        const SizedBox(height: Space.sm),
-        Wrap(
-          spacing: Space.xs,
-          runSpacing: Space.xs,
-          children: [
-            AppButton(
-              label: l.staffCall,
-              icon: Icons.call_rounded,
-              tone: AppButtonTone.secondary,
-              expand: false,
-              onPressed: () => _comingSoon(l),
-            ),
-            AppButton(
-              label: l.staffMessage,
-              icon: Icons.sms_rounded,
-              tone: AppButtonTone.secondary,
-              expand: false,
-              onPressed: () => _comingSoon(l),
-            ),
-          ],
-        ),
         const SizedBox(height: Space.md),
         TextField(
           controller: _note,
@@ -944,12 +928,6 @@ class _CustomerSheetState extends ConsumerState<_CustomerSheet> {
         SnackBar(content: Text(staffErrorText(error, l))),
       );
     }
-  }
-
-  void _comingSoon(AppL10n l) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l.staffComingSoon)),
-    );
   }
 
 }

@@ -2,6 +2,7 @@ import '../models/enums.dart';
 import '../models/growth.dart';
 import '../models/ops.dart';
 import '../models/product.dart';
+import '../repositories/auth_repository.dart';
 import '../repositories/vendor_repository.dart';
 import 'api_client.dart';
 
@@ -78,6 +79,27 @@ class RemoteVendorRepository implements VendorRepository {
       '/vendor/products/$productId',
       body: {'stockLevel': stock},
     );
+  }
+
+  @override
+  Future<String> uploadProductImage({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final response = await _client.multipartPost(
+      '/vendor/products/image',
+      fileBytes: bytes,
+      filename: filename,
+      fieldName: 'image',
+    );
+    final url = response['image_url'] as String?;
+    if (url == null || url.isEmpty) {
+      throw const ApiException(
+        code: 'server_error',
+        messageKey: 'stateErrorBody',
+      );
+    }
+    return url;
   }
 
   @override

@@ -16,6 +16,15 @@ abstract interface class VendorRepository {
   /// Creates a listing when [draft] has no id, updates it otherwise.
   Future<Product> saveProduct(VendorProductDraft draft);
 
+  /// Uploads one listing photo and returns the URL to put on the product.
+  ///
+  /// Separate from [saveProduct] so the photo cannot be pasted in as a link and
+  /// so a failed upload leaves the listing untouched.
+  Future<String> uploadProductImage({
+    required List<int> bytes,
+    required String filename,
+  });
+
   Future<void> setStock(String productId, int stock);
 
   Future<void> deleteProduct(String productId);

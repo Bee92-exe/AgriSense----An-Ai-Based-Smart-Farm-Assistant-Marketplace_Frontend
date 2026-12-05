@@ -50,7 +50,7 @@ abstract interface class ExpertRepository {
   Future<List<KnowledgeEntry>> knowledge({String query = ''});
 
   Future<KnowledgeEntry> saveKnowledge({
-    required String diseaseId,
+    required String chunkId,
     required String protocolBn,
     required String source,
     required String safetyNoteBn,

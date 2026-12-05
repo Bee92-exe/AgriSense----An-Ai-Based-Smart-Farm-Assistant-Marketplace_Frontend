@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers/session_provider.dart';
@@ -43,15 +42,6 @@ final adminOrdersProvider = FutureProvider<List<Order>>(
   (ref) async => ref.watch(adminRepositoryProvider).allOrders(),
 );
 
-final adminContentProvider = FutureProvider<List<AdminContent>>(
-  (ref) async => ref.watch(adminRepositoryProvider).content(),
-);
-
-final adminSettingsProvider = FutureProvider<AdminSettings>(
-  (ref) async => ref.watch(adminRepositoryProvider).settings(),
-);
-
-
 class AdminHomeScreen extends ConsumerWidget {
   const AdminHomeScreen({super.key});
 
@@ -67,7 +57,6 @@ class AdminHomeScreen extends ConsumerWidget {
       (query: '', role: null, status: AccountStatus.pending),
     ));
     final logs = ref.watch(adminLogsProvider(null));
-    final sources = ref.watch(adminSourcesProvider);
     final tab = ref.watch(adminTabProvider);
 
     if (user == null) {
@@ -77,11 +66,6 @@ class AdminHomeScreen extends ConsumerWidget {
     final approvalsFailed = vendors.hasError || users.hasError;
     final pendingCount = (vendors.value?.length ?? 0) +
         (users.value?.length ?? 0);
-    final failedSources = sources.value
-            ?.where((s) => s.active && s.lastRunOk == false)
-            .length ??
-        0;
-
     return AppScreen(
       title: l.adminOverview,
       showBack: false,
@@ -100,7 +84,6 @@ class AdminHomeScreen extends ConsumerWidget {
               ref.invalidate(adminVendorsProvider);
               ref.invalidate(adminUsersProvider);
               ref.invalidate(adminLogsProvider);
-              ref.invalidate(adminSourcesProvider);
             },
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -284,30 +267,6 @@ class AdminHomeScreen extends ConsumerWidget {
                           onTap: () => tab.value = 1,
                         ),
                       ],
-                    ),
-                  ),
-                const SizedBox(height: Space.lg),
-                SectionHeader(
-                  title: l.adminNeedsAttention,
-                  icon: Icons.warning_amber_rounded,
-                ),
-                const SizedBox(height: Space.xs),
-                if (failedSources == 0)
-                  StaffNotice(
-                    icon: Icons.check_circle_rounded,
-                    title: l.adminAllSystemsOk,
-                    body: l.adminAllSystemsOkBody,
-                  )
-                else
-                  StaffNotice(
-                    icon: Icons.cloud_off_rounded,
-                    title: l.adminSourceIssues(f.number(failedSources)),
-                    body: l.adminSourceIssuesBody,
-                    tone: p.harvestContainer,
-                    action: StaffLinkRow(
-                      icon: Icons.arrow_forward_rounded,
-                      label: l.adminManageSources,
-                      onTap: () => tab.value = 4,
                     ),
                   ),
               ],
@@ -744,7 +703,32 @@ class AdminMonitorScreen extends ConsumerStatefulWidget {
 class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
   int _mode = 0;
   int _orderFilter = 0;
-  String? _busyId;
+  ValueNotifier<int>? _tabs;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tabs = ref.read(adminTabProvider);
+    if (!identical(tabs, _tabs)) {
+      _tabs?.removeListener(_onTabChanged);
+      _tabs = tabs..addListener(_onTabChanged);
+    }
+  }
+
+  /// The shell keeps every tab alive, so the monitor did not rebuild when an
+  /// admin came back to it and read a status from before the vendor's update.
+  void _onTabChanged() {
+    if (_tabs?.value == 3) {
+      ref.invalidate(adminOrdersProvider);
+      ref.invalidate(adminProductsProvider);
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabs?.removeListener(_onTabChanged);
+    super.dispose();
+  }
 
   static const List<OrderStatus?> _orderStatus = [
     null,
@@ -760,11 +744,19 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
     final p = context.palette;
     final products = ref.watch(adminProductsProvider);
     final orders = ref.watch(adminOrdersProvider);
-    final content = ref.watch(adminContentProvider);
 
     return AppScreen(
       title: l.adminMonitor,
       showBack: false,
+      onRefresh: () async {
+        ref.invalidate(adminOrdersProvider);
+        ref.invalidate(adminProductsProvider);
+        try {
+          await ref.read(adminOrdersProvider.future);
+        } catch (_) {
+          // Rendered below; this only ends the indicator.
+        }
+      },
       header: StaffTabHeader(
         title: l.adminMonitor,
         subtitle: l.adminMonitorSubtitle,
@@ -775,7 +767,6 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
             onPressed: () {
               ref.invalidate(adminProductsProvider);
               ref.invalidate(adminOrdersProvider);
-              ref.invalidate(adminContentProvider);
             },
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -785,7 +776,7 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           OpsFilters(
-            labels: [l.adminOrders, l.adminCatalog, l.adminContent],
+            labels: [l.adminOrders, l.adminCatalog],
             index: _mode,
             onChanged: (i) => setState(() => _mode = i),
           ),
@@ -861,35 +852,6 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
                       padding: const EdgeInsets.only(bottom: Space.xs),
                       child: _AdminProductCard(
                         product: product,
-                        busy: _busyId == product.id,
-                        onToggle: () => _toggleProduct(product),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ] else ...[
-            StaffNotice(
-              icon: Icons.article_rounded,
-              title: l.adminContentNote,
-              body: l.adminContentNoteBody,
-            ),
-            const SizedBox(height: Space.sm),
-            content.when(
-              loading: () => const LoadingState(rows: 4),
-              error: (error, _) => ErrorState(
-                body: staffErrorText(error, l),
-                onRetry: () => ref.invalidate(adminContentProvider),
-              ),
-              data: (items) => Column(
-                children: [
-                  for (final item in items)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: Space.xs),
-                      child: _AdminContentCard(
-                        item: item,
-                        busy: _busyId == item.id,
-                        onToggle: () => _toggleContent(item),
                       ),
                     ),
                 ],
@@ -899,52 +861,6 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
         ],
       ),
     );
-  }
-
-  Future<void> _toggleProduct(AdminProduct product) async {
-    final l = AppL10n.of(context);
-    setState(() => _busyId = product.id);
-    try {
-      await ref
-          .read(adminRepositoryProvider)
-          .setProductHidden(product.id, !product.hidden);
-      ref.invalidate(adminProductsProvider);
-      ref.invalidate(adminLogsProvider);
-      if (!mounted) return;
-      setState(() => _busyId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.adminProductUpdated)),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _busyId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(staffErrorText(error, l))),
-      );
-    }
-  }
-
-  Future<void> _toggleContent(AdminContent item) async {
-    final l = AppL10n.of(context);
-    setState(() => _busyId = item.id);
-    try {
-      await ref
-          .read(adminRepositoryProvider)
-          .setContentHidden(item.id, !item.hidden);
-      ref.invalidate(adminContentProvider);
-      ref.invalidate(adminLogsProvider);
-      if (!mounted) return;
-      setState(() => _busyId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.adminContentUpdated)),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _busyId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(staffErrorText(error, l))),
-      );
-    }
   }
 }
 
@@ -1015,15 +931,9 @@ class _AdminOrderCard extends StatelessWidget {
 }
 
 class _AdminProductCard extends StatelessWidget {
-  const _AdminProductCard({
-    required this.product,
-    required this.busy,
-    required this.onToggle,
-  });
+  const _AdminProductCard({required this.product});
 
   final AdminProduct product;
-  final bool busy;
-  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -1077,76 +987,7 @@ class _AdminProductCard extends StatelessWidget {
                 style: context.texts.bodySmall
                     ?.copyWith(color: p.onSurfaceMuted),
               ),
-              const Spacer(),
-              AppButton(
-                label: product.hidden
-                    ? l.adminShowProduct
-                    : l.adminHideProduct,
-                tone: product.hidden
-                    ? AppButtonTone.secondary
-                    : AppButtonTone.danger,
-                expand: false,
-                isLoading: busy,
-                onPressed: onToggle,
-              ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AdminContentCard extends StatelessWidget {
-  const _AdminContentCard({
-    required this.item,
-    required this.busy,
-    required this.onToggle,
-  });
-
-  final AdminContent item;
-  final bool busy;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppL10n.of(context);
-    final f = AppFormat.of(context);
-    final p = context.palette;
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              OpsPill(
-                label: item.kind == 'news' ? l.navNews : l.expertFeed,
-                tone: OpsTone.neutral,
-              ),
-              const Spacer(),
-              if (item.hidden)
-                OpsPill(label: l.adminHidden, tone: OpsTone.danger),
-            ],
-          ),
-          const SizedBox(height: Space.xxs),
-          Text(item.title, style: context.texts.titleSmall),
-          Text(
-            '${item.author} · ${f.relative(item.publishedAt)}',
-            style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
-          ),
-          const SizedBox(height: Space.xs),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: AppButton(
-              label: item.hidden ? l.adminRestore : l.adminTakeDown,
-              tone: item.hidden
-                  ? AppButtonTone.secondary
-                  : AppButtonTone.danger,
-              expand: false,
-              isLoading: busy,
-              onPressed: onToggle,
-            ),
           ),
         ],
       ),
@@ -1162,7 +1003,6 @@ class AdminSystemScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppL10n.of(context);
     final p = context.palette;
-    final settings = ref.watch(adminSettingsProvider);
     final user = ref.watch(currentUserProvider);
 
     return AppScreen(
@@ -1172,30 +1012,10 @@ class AdminSystemScreen extends ConsumerWidget {
         title: l.adminSystem,
         subtitle: l.adminSystemSubtitle,
         icon: Icons.tune_rounded,
-        actions: [
-          IconButton(
-            tooltip: l.actionRetry,
-            onPressed: () => ref.invalidate(adminSettingsProvider),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          StaffSectionTitle(
-            title: l.adminSettings,
-            icon: Icons.settings_rounded,
-          ),
-          settings.when(
-            loading: () => const LoadingState(rows: 3, showHeader: false),
-            error: (error, _) => ErrorState(
-              body: staffErrorText(error, l),
-              onRetry: () => ref.invalidate(adminSettingsProvider),
-            ),
-            data: (value) => _SettingsForm(initial: value),
-          ),
-          const SizedBox(height: Space.lg),
           StaffSectionTitle(
             title: l.adminOperations,
             icon: Icons.cable_rounded,
@@ -1203,18 +1023,6 @@ class AdminSystemScreen extends ConsumerWidget {
           AppCard(
             child: Column(
               children: [
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.rss_feed_rounded, color: p.primary),
-                  title: Text(l.navSources),
-                  subtitle: Text(l.adminSourcesSubtitle),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const AdminSourcesScreen(),
-                    ),
-                  ),
-                ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.history_rounded, color: p.primary),
@@ -1288,151 +1096,3 @@ class AdminSystemScreen extends ConsumerWidget {
   }
 }
 
-class _SettingsForm extends ConsumerStatefulWidget {
-  const _SettingsForm({required this.initial});
-
-  final AdminSettings initial;
-
-  @override
-  ConsumerState<_SettingsForm> createState() => _SettingsFormState();
-}
-
-class _SettingsFormState extends ConsumerState<_SettingsForm> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _commission = TextEditingController(
-    text: widget.initial.commissionPercent.toString(),
-  );
-  late final TextEditingController _phone =
-      TextEditingController(text: widget.initial.supportPhone);
-  late final TextEditingController _banner =
-      TextEditingController(text: widget.initial.broadcastBanner);
-  late bool _autoFarmers = widget.initial.autoApproveFarmers;
-  late bool _maintenance = widget.initial.maintenance;
-  bool _saving = false;
-
-  @override
-  void dispose() {
-    _commission.dispose();
-    _phone.dispose();
-    _banner.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppL10n.of(context);
-    final p = context.palette;
-
-    return Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppCard(
-            child: Column(
-              children: [
-                TextFormField(
-                  controller: _commission,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-                    LengthLimitingTextInputFormatter(2),
-                  ],
-                  decoration: InputDecoration(
-                    labelText: l.adminCommissionPercent,
-                    helperText: l.adminCommissionHint,
-                    suffixText: '%',
-                  ),
-                  validator: (value) {
-                    final parsed = int.tryParse((value ?? '').trim());
-                    if (parsed == null || parsed < 0 || parsed > 30) {
-                      return l.adminCommissionInvalid;
-                    }
-                    return null;
-                  },
-                ),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  value: _autoFarmers,
-                  onChanged: (value) =>
-                      setState(() => _autoFarmers = value),
-                  title: Text(l.adminAutoApproveFarmers),
-                  subtitle: Text(
-                    l.adminAutoApproveFarmersHint,
-                    style: context.texts.bodySmall
-                        ?.copyWith(color: p.onSurfaceMuted),
-                  ),
-                ),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  value: _maintenance,
-                  onChanged: (value) =>
-                      setState(() => _maintenance = value),
-                  title: Text(l.adminMaintenance),
-                  subtitle: Text(
-                    l.adminMaintenanceHint,
-                    style: context.texts.bodySmall
-                        ?.copyWith(color: p.onSurfaceMuted),
-                  ),
-                ),
-                TextFormField(
-                  controller: _phone,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    labelText: l.adminSupportPhone,
-                  ),
-                ),
-                const SizedBox(height: Space.sm),
-                TextFormField(
-                  controller: _banner,
-                  minLines: 2,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    labelText: l.adminBroadcast,
-                    hintText: l.adminBroadcastHint,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Space.sm),
-          AppButton(
-            label: l.adminSaveSettings,
-            isLoading: _saving,
-            onPressed: _save,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _save() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    final l = AppL10n.of(context);
-    setState(() => _saving = true);
-    try {
-      await ref.read(adminRepositoryProvider).saveSettings(
-            AdminSettings(
-              commissionPercent: int.parse(_commission.text.trim()),
-              autoApproveFarmers: _autoFarmers,
-              maintenance: _maintenance,
-              supportPhone: _phone.text.trim(),
-              broadcastBanner: _banner.text.trim(),
-            ),
-          );
-      ref.invalidate(adminSettingsProvider);
-      ref.invalidate(adminLogsProvider);
-      if (!mounted) return;
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.adminSettingsSaved)),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(staffErrorText(error, l))),
-      );
-    }
-  }
-}

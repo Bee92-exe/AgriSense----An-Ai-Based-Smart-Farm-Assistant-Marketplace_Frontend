@@ -377,6 +377,18 @@
   "orderCannotCancel": "এই অর্ডারটি আর বাতিল করা যাবে না।",
   "orderCancelTitle": "অর্ডার বাতিল করবেন?",
   "orderOneVendorOnly": "একটি অর্ডারে একই বিক্রেতার পণ্য থাকতে হবে।",
+  "orderStepProgress": "ধাপ {current}/{total}",
+  "@orderStepProgress": {
+    "description": "Which of the four delivery steps the order is on.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "marketAllCategories": "সব ধরনের",
   "marketInStockOnly": "শুধু মজুদ থাকা পণ্য",
   "marketOutOfStock": "মজুদ নেই",
@@ -661,6 +673,7 @@
   "expertKnowledgeEmptyBody": "অন্য শব্দ দিয়ে খুঁজুন, অথবা নতুন রোগ যোগ হবে।",
   "expertKnowledgeEditTitle": "জ্ঞানভাণ্ডার সম্পাদনা",
   "expertKnowledgeProtocol": "চিকিৎসার ধাপ",
+  "expertProtocolTooShort": "চিকিৎসার ধাপ অন্তত ২০ অক্ষরে লিখুন।",
   "expertKnowledgeSource": "সূত্র (BRRI, DAE…)",
   "expertKnowledgeSafety": "নিরাপত্তা নোট",
   "expertKnowledgeReindex": "সংরক্ষণ হয়েছে — নতুন তথ্য খোঁজার তালিকায় যোগ করা হচ্ছে।",
@@ -881,9 +894,12 @@
   "vendorConversion": "কনভার্শন",
   "vendorOrders30": "অর্ডার (৩০ দিন)",
   "vendorReviewPending": "আপনার দোকান অনুমোদনের অপেক্ষায়। পণ্য প্রস্তুত করতে পারেন, তবে লাইসেন্স যাচাই না হলে কিছু প্রকাশ হবে না।",
-  "vendorPhotoLink": "ছবির লিংক",
-  "vendorPhotoHint": "https://… (ঐচ্ছিক)",
-  "vendorPhotoSoon": "ক্যামেরা আপলোড ব্যাকএন্ড এলে আসবে; এখন লিংক দিয়ে প্রিভিউ দেখা যায়।",
+  "vendorPhotoUpload": "ছবি আপলোড করুন",
+  "vendorPhotoChange": "ছবি বদলান",
+  "vendorPhotoUploading": "ছবি আপলোড হচ্ছে…",
+  "vendorPhotoHint": "গ্যালারি থেকে ছবি নিন · সর্বোচ্চ ৫ মেগাবাইট · JPG, PNG বা WebP",
+  "vendorPhotoTooLarge": "ছবিটি ৫ মেগাবাইটের কম হতে হবে।",
+  "vendorPhotoFailed": "ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।",
   "vendorPhotoRemove": "ছবি সরান",
   "expertHome": "হোম",
   "expertConsoleEyebrow": "বিশেষজ্ঞ স্টুডিও",
@@ -900,8 +916,11 @@
   "expertKnowledgeSubtitle": "প্রতিটি উত্তরের পেছনের যাচাই করা নির্দেশনা।",
   "expertWrite": "লেখা লিখুন",
   "expertArticleTitle": "শিরোনাম",
+  "expertTitleTooShort": "শিরোনাম অন্তত ৫ অক্ষরের হতে হবে।",
   "expertArticleSummary": "এক লাইনের সারসংক্ষেপ",
+  "expertSummaryTooShort": "সারসংক্ষেপ অন্তত ১০ অক্ষরের হতে হবে।",
   "expertArticleBody": "পুরো লেখা",
+  "expertBodyTooShort": "পুরো লেখা অন্তত ২০ অক্ষরের হতে হবে।",
   "expertArticleCrop": "ফসল",
   "expertArticlePublished": "লেখাটি কৃষকের ফিডে প্রকাশিত হয়েছে",
   "expertMine": "আপনার",
@@ -1101,7 +1120,7 @@
   "adminManageSources": "সোর্স দেখুন",
   "adminRecentActivity": "সাম্প্রতিক কার্যক্রম",
   "adminMonitor": "মনিটর",
-  "adminMonitorSubtitle": "অর্ডার, ক্যাটালগ ও প্রকাশিত কনটেন্ট — না বলা পর্যন্ত শুধু দেখা।",
+  "adminMonitorSubtitle": "সব দোকানের অর্ডার আর ক্যাটালগ — শুধু দেখা।",
   "adminOrders": "অর্ডার",
   "adminCatalog": "ক্যাটালগ",
   "adminContent": "কনটেন্ট",
@@ -1120,7 +1139,7 @@
   "adminRestore": "ফিরিয়ে দিন",
   "adminContentUpdated": "কনটেন্টের অবস্থা বদলানো হয়েছে",
   "adminSystem": "সিস্টেম",
-  "adminSystemSubtitle": "প্ল্যাটফর্ম সেটিংস, সোর্স, লগ আর আপনার অ্যাকাউন্ট।",
+  "adminSystemSubtitle": "লগ, বিক্রেতা অনুমোদন আর আপনার অ্যাকাউন্ট।",
   "adminSettings": "প্ল্যাটফর্ম সেটিংস",
   "adminCommissionPercent": "কমিশন (%)",
   "adminCommissionHint": "প্রতিটি সম্পন্ন অর্ডারে, ০–৩০%।",

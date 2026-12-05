@@ -12,6 +12,7 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
 import '../../core/widgets/states.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../../data/models/enums.dart';
 import '../../l10n/app_localizations.dart';
 import 'staff_widgets.dart';
@@ -54,19 +55,13 @@ class StaffProfileScreen extends ConsumerWidget {
           AppCard(
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: p.primaryContainer,
-                  foregroundImage: (user.avatarUrl?.isNotEmpty ?? false)
-                      ? NetworkImage(user.avatarUrl!)
-                      : null,
-                  // Initials stay underneath, so a photo that fails to load
-                  // still leaves a readable avatar rather than a blank circle.
-                  child: Text(
-                    user.initials,
-                    style: context.texts.titleSmall
-                        ?.copyWith(color: p.onPrimaryContainer),
-                  ),
+                // The same widget the farmer's home uses: the photo, the
+                // initials fallback and the camera badge cannot drift apart.
+                UserAvatar(
+                  user: user,
+                  size: 56,
+                  showAddBadge: true,
+                  onTap: () => context.push(Routes.editProfile),
                 ),
                 const SizedBox(width: Space.md),
                 Expanded(
