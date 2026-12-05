@@ -11,8 +11,8 @@ import 'speaker.dart';
 ///
 /// Many Android phones sold in Bangladesh have no Bangla voice installed, so
 /// device TTS reads Bangla text with an English voice. Synthesising on the
-/// server (`POST /ai/tts`, Google Cloud bn-BD, female) gives every phone the same
-/// voice instead of depending on what the phone shipped with.
+/// server (`POST /ai/tts`, Gemini TTS) gives every phone the same voice instead
+/// of depending on what the phone shipped with.
 ///
 /// This is best-effort like every other speaker: if the server has no TTS key or
 /// the network drops, [isAvailable] turns false and [FallbackSpeaker] hands the
@@ -28,7 +28,11 @@ class ServerTtsSpeaker implements Speaker {
 
   /// One request is capped server-side; longer answers are split on sentence
   /// boundaries so a full treatment is still read end to end.
-  static const int _chunkChars = 1700;
+  ///
+  /// 500 rather than 1700 because the server voice answers with WAV: at 48 KB/s
+  /// a 1700-character chunk is a 6 MB response that must arrive before the first
+  /// syllable is heard. Shorter chunks start playing sooner and retry cheaper.
+  static const int _chunkChars = 500;
 
   final ApiClient _client;
 
@@ -118,6 +122,9 @@ class ServerTtsSpeaker implements Speaker {
       try {
         final response = await _client.post(
           '/ai/tts',
+          // Synthesis is not an instant call: the default 25 s deadline would
+          // report a slow answer as one that never arrived.
+          timeout: const Duration(seconds: 60),
           body: {
             'text': chunk,
             'language': language,

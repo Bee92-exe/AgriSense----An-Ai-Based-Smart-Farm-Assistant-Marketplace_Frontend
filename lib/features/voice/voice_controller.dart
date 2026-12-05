@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/voice/server_recognizer.dart';
 import '../../core/voice/speech_recognizer.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/product.dart';
@@ -457,8 +458,17 @@ class VoiceController extends Notifier<VoiceState> {
   }
 }
 
+/// Gemini hears the utterance; the device recogniser is only the fallback for a
+/// phone whose microphone cannot be opened at all.
+///
+/// The device recogniser is trained on standard Bangla and mishears regional
+/// dialects badly enough to open the wrong screen, which reads as the app not
+/// working rather than as a misheard word.
 final speechRecognizerProvider = Provider<SpeechRecognizer>(
-  (ref) => DeviceSpeechRecognizer(),
+  (ref) => FallbackSpeechRecognizer(
+    primary: ServerSpeechRecognizer(client: ref.watch(apiClientProvider)),
+    fallback: DeviceSpeechRecognizer(),
+  ),
 );
 
 final voiceControllerProvider =
