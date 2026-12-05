@@ -365,14 +365,25 @@ class _HeroAvatar extends StatelessWidget {
         );
 
     final url = avatarUrl;
+    // The initials sit underneath the photo instead of in an errorBuilder: while
+    // the image is still downloading, a bare errorBuilder leaves the circle as
+    // empty tint, and the readable initials only appear once the load has
+    // already failed. On failure the image collapses to nothing and the initials
+    // stay put, so they are never drawn twice.
     final photo = url == null || url.trim().isEmpty
         ? fallback()
-        : Image.network(
-            url,
-            width: Sizes.avatar,
-            height: Sizes.avatar,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => fallback(),
+        : Stack(
+            fit: StackFit.expand,
+            children: [
+              fallback(),
+              Image.network(
+                url,
+                width: Sizes.avatar,
+                height: Sizes.avatar,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ],
           );
 
     final avatar = Container(

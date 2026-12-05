@@ -751,8 +751,16 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
       onRefresh: () async {
         ref.invalidate(adminOrdersProvider);
         ref.invalidate(adminProductsProvider);
+        // Await the request behind the mode that is actually on screen: awaiting
+        // orders in Catalog mode stops the indicator while the catalog is still
+        // loading, and the reverse ordering keeps it spinning after the visible
+        // list has arrived.
         try {
-          await ref.read(adminOrdersProvider.future);
+          if (_mode == 0) {
+            await ref.read(adminOrdersProvider.future);
+          } else {
+            await ref.read(adminProductsProvider.future);
+          }
         } catch (_) {
           // Rendered below; this only ends the indicator.
         }

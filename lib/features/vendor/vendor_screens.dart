@@ -397,10 +397,19 @@ class _StockButton extends StatelessWidget {
 /// that never rendered. The picker hands the bytes to the API and the field only
 /// keeps the URL the server stored, which is also what the farmer's card loads.
 class _PhotoField extends ConsumerStatefulWidget {
-  const _PhotoField({required this.imageUrl, required this.onChanged});
+  const _PhotoField({
+    required this.imageUrl,
+    required this.onChanged,
+    this.onUploadingChanged,
+  });
 
   final String? imageUrl;
   final ValueChanged<String?> onChanged;
+
+  /// Lets the sheet disable Save while a picked photo is still uploading.
+  /// Without it the sheet saves the previous URL (or null) and closes, and the
+  /// upload lands after the sheet is gone, so the product never gets the photo.
+  final ValueChanged<bool>? onUploadingChanged;
 
   @override
   ConsumerState<_PhotoField> createState() => _PhotoFieldState();
@@ -410,6 +419,14 @@ class _PhotoFieldState extends ConsumerState<_PhotoField> {
   final _picker = ImagePicker();
   bool _uploading = false;
   String? _error;
+
+  /// Single place that flips the spinner and tells the sheet, so the two can
+  /// never disagree about whether an upload is in flight.
+  void _setUploading(bool value) {
+    if (!mounted) return;
+    setState(() => _uploading = value);
+    widget.onUploadingChanged?.call(value);
+  }
 
   Future<void> _pick() async {
     final l = AppL10n.of(context);
@@ -430,26 +447,22 @@ class _PhotoFieldState extends ConsumerState<_PhotoField> {
       }
 
       if (!mounted) return;
-      setState(() => _uploading = true);
+      _setUploading(true);
       final url = await ref.read(vendorRepositoryProvider).uploadProductImage(
             bytes: bytes,
             filename: file.name,
           );
       if (!mounted) return;
       widget.onChanged(url);
-      setState(() => _uploading = false);
+      _setUploading(false);
     } on ApiException catch (error) {
       if (!mounted) return;
-      setState(() {
-        _uploading = false;
-        _error = error.message(l.localeName);
-      });
+      setState(() => _error = error.message(l.localeName));
+      _setUploading(false);
     } catch (_) {
       if (!mounted) return;
-      setState(() {
-        _uploading = false;
-        _error = l.vendorPhotoFailed;
-      });
+      setState(() => _error = l.vendorPhotoFailed);
+      _setUploading(false);
     }
   }
 
@@ -560,6 +573,10 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
   late String _category = widget.product?.category ?? 'seed';
   bool _saving = false;
 
+  /// True while the photo field is mid-upload. Save stays disabled until it
+  /// clears, so the draft can never be built from the previous image URL.
+  bool _photoUploading = false;
+
   @override
   void initState() {
     super.initState();
@@ -596,6 +613,8 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
           _PhotoField(
             imageUrl: _imageUrl,
             onChanged: (url) => setState(() => _imageUrl = url),
+            onUploadingChanged: (uploading) =>
+                setState(() => _photoUploading = uploading),
           ),
           StaffChoice<String>(
             label: l.vendorProductCategory,
@@ -635,7 +654,7 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
           AppButton(
             label: l.actionSave,
             isLoading: _saving,
-            onPressed: _save,
+            onPressed: _photoUploading ? null : _save,
           ),
           const SizedBox(height: Space.xs),
           AppButton(
@@ -649,6 +668,9 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
   }
 
   Future<void> _save() async {
+    // The button is disabled during an upload; this is the belt-and-braces
+    // guard for an Enter key or a queued tap.
+    if (_photoUploading) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final l = AppL10n.of(context);
     setState(() => _saving = true);

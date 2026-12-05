@@ -140,7 +140,7 @@ class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
             data: (data) {
               final next =
                   data.openQuestions.isEmpty ? null : data.openQuestions.first;
-              final articles = data.articles;
+              final articles = data.articles.where((a) => a.mine).toList();
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

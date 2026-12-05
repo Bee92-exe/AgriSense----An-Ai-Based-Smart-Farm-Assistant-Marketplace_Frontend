@@ -24,9 +24,13 @@ final ordersProvider = FutureProvider.autoDispose<List<Order>>((ref) async {
 
 /// The farmer's own orders, with the four-step progress the PRD asks for.
 ///
-/// The list shows `displayStatus`, which is now the real server state: a vendor's
-/// acceptance used to be folded back into `pending`, so the progress bar could
-/// never leave its first step.
+/// The status pill and the progress line read `Order.status`, the real server
+/// state. They deliberately do not read `Order.displayStatus`: that projection
+/// used to fold a vendor's acceptance back into `pending`, which pinned the
+/// progress bar to its first step after the vendor had already accepted.
+/// Reading `status` keeps the card correct whether or not a given backend still
+/// applies that fold.
+///
 /// The farmer's own orders and the harvests they sold at auction.
 ///
 /// A sale is not an order — the farmer is the seller there — so it gets its own
@@ -54,8 +58,15 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       onRefresh: () async {
         ref.invalidate(ordersProvider);
         ref.invalidate(produceSalesProvider);
+        // Await the list the farmer is looking at. Awaiting orders while the
+        // Sales tab is open ends the indicator before that list has refreshed,
+        // and the reverse ordering spins after the visible list is already in.
         try {
-          await ref.read(ordersProvider.future);
+          if (_tab == 0) {
+            await ref.read(ordersProvider.future);
+          } else {
+            await ref.read(produceSalesProvider.future);
+          }
         } catch (_) {
           // The error state below is the message; stop the spinner.
         }
@@ -165,7 +176,7 @@ class _OrderCard extends ConsumerWidget {
             runSpacing: Space.xxs,
             children: [
               Text(order.orderNo, style: context.texts.titleSmall),
-              _StatusPill(status: order.displayStatus),
+              _StatusPill(status: order.status),
             ],
           ),
           const SizedBox(height: Space.xxs),
@@ -174,7 +185,7 @@ class _OrderCard extends ConsumerWidget {
             style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
           ),
           const SizedBox(height: Space.xs),
-          _OrderProgress(status: order.displayStatus),
+          _OrderProgress(status: order.status),
           const Divider(),
           for (final item in order.items)
             Padding(
