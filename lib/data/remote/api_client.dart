@@ -132,9 +132,18 @@ class ApiClient {
       return http.Response.fromStream(streamed);
     }
 
+    final usedToken = auth ? await tokens.readAccess() : null;
     var response = await send();
     if (response.statusCode == 401 && auth) {
-      if (await _refresh()) response = await send();
+      if (await _refreshOrNetworkError()) {
+        // Retry only if the stored token actually changed. If the session was
+        // swapped while this request was in flight, re-sending would write the
+        // photo to whoever is signed in now.
+        final nextToken = await tokens.readAccess();
+        if (nextToken != null && nextToken != usedToken) {
+          response = await send();
+        }
+      }
     }
 
     Map<String, dynamic> decoded = const {};
@@ -213,7 +222,7 @@ class ApiClient {
     }
 
     if (response.statusCode == 401 && auth && retry) {
-      final refreshed = await _refresh();
+      final refreshed = await _refreshOrNetworkError();
       if (refreshed) {
         return _send(
           method,
@@ -264,6 +273,19 @@ class ApiClient {
         .toList(growable: false);
   }
 
+  /// `_refresh`, with a stalled renewal reported as a network failure rather
+  /// than as an invalid session.
+  Future<bool> _refreshOrNetworkError() async {
+    try {
+      return await _refresh();
+    } on TimeoutException {
+      throw const ApiException(
+        code: 'network_error',
+        messageKey: 'stateErrorBody',
+      );
+    }
+  }
+
   Future<bool> _refresh() {
     final inFlight = _refreshing;
     if (inFlight != null) return inFlight;
@@ -274,6 +296,12 @@ class ApiClient {
     () async {
       try {
         completer.complete(await _performRefresh());
+      } on TimeoutException catch (error) {
+        // A renewal that never answered says nothing about the session. Reporting
+        // it as "not refreshed" made the caller return the original 401, and the
+        // startup restore treats a 401 as an invalid session and deletes both
+        // tokens — signing the farmer out over a slow network.
+        completer.completeError(error);
       } catch (_) {
         completer.complete(false);
       } finally {
@@ -289,14 +317,18 @@ class ApiClient {
     if (refresh == null || refresh.isEmpty) return false;
 
     try {
-      final response = await _client.post(
-        Uri.parse('$baseUrl/auth/refresh'),
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({'refresh': refresh}),
-      );
+      // Bounded: `_refresh` is awaited by every 401 path, so a stalled renewal
+      // would hold the caller forever instead of reporting a failure.
+      final response = await _client
+          .post(
+            Uri.parse('$baseUrl/auth/refresh'),
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({'refresh': refresh}),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 401) {
         await tokens.clear();

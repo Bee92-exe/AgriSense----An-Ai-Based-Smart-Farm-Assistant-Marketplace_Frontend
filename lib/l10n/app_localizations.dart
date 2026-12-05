@@ -4009,6 +4009,24 @@ abstract class AppL10n {
   /// **'শিরোনাম'**
   String get expertArticleTitle;
 
+  /// No description provided for @expertBodyTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিবন্ধটি কমপক্ষে ২০ অক্ষরের হতে হবে।'**
+  String get expertBodyTooShort;
+
+  /// No description provided for @expertSummaryTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'সারসংক্ষেপ কমপক্ষে ১০ অক্ষরের হতে হবে।'**
+  String get expertSummaryTooShort;
+
+  /// No description provided for @expertTitleTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'শিরোনাম কমপক্ষে ৫ অক্ষরের হতে হবে।'**
+  String get expertTitleTooShort;
+
   /// No description provided for @expertArticleSummary.
   ///
   /// In bn, this message translates to:
@@ -5286,6 +5304,60 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'সব পড়া হয়েছে'**
   String get notificationMarkAllRead;
+
+  /// No description provided for @weatherToday.
+  ///
+  /// In bn, this message translates to:
+  /// **'আজ'**
+  String get weatherToday;
+
+  /// No description provided for @orderNow.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনই অর্ডার করুন'**
+  String get orderNow;
+
+  /// Which of the four delivery steps the order is on.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধাপ {current}/{total}'**
+  String orderStepProgress(int current, int total);
+
+  /// No description provided for @expertProtocolTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'চিকিৎসার ধাপ অন্তত ২০ অক্ষরে লিখুন।'**
+  String get expertProtocolTooShort;
+
+  /// No description provided for @vendorPhotoUpload.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি আপলোড করুন'**
+  String get vendorPhotoUpload;
+
+  /// No description provided for @vendorPhotoChange.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি বদলান'**
+  String get vendorPhotoChange;
+
+  /// No description provided for @vendorPhotoUploading.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি আপলোড হচ্ছে…'**
+  String get vendorPhotoUploading;
+
+  /// No description provided for @vendorPhotoTooLarge.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবিটি ৫ মেগাবাইটের কম হতে হবে।'**
+  String get vendorPhotoTooLarge;
+
+  /// No description provided for @vendorPhotoFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।'**
+  String get vendorPhotoFailed;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

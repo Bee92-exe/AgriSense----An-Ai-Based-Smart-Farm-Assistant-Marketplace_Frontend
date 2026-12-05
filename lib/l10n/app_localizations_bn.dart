@@ -2087,6 +2087,15 @@ class AppL10nBn extends AppL10n {
   String get expertArticleTitle => 'শিরোনাম';
 
   @override
+  String get expertBodyTooShort => 'নিবন্ধটি কমপক্ষে ২০ অক্ষরের হতে হবে।';
+
+  @override
+  String get expertSummaryTooShort => 'সারসংক্ষেপ কমপক্ষে ১০ অক্ষরের হতে হবে।';
+
+  @override
+  String get expertTitleTooShort => 'শিরোনাম কমপক্ষে ৫ অক্ষরের হতে হবে।';
+
+  @override
   String get expertArticleSummary => 'এক লাইনের সারসংক্ষেপ';
 
   @override
@@ -2776,4 +2785,33 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get notificationMarkAllRead => 'সব পড়া হয়েছে';
+
+  @override
+  String get weatherToday => 'আজ';
+
+  @override
+  String get orderNow => 'এখনই অর্ডার করুন';
+
+  @override
+  String orderStepProgress(int current, int total) {
+    return 'ধাপ $current/$total';
+  }
+
+  @override
+  String get expertProtocolTooShort => 'চিকিৎসার ধাপ অন্তত ২০ অক্ষরে লিখুন।';
+
+  @override
+  String get vendorPhotoUpload => 'ছবি আপলোড করুন';
+
+  @override
+  String get vendorPhotoChange => 'ছবি বদলান';
+
+  @override
+  String get vendorPhotoUploading => 'ছবি আপলোড হচ্ছে…';
+
+  @override
+  String get vendorPhotoTooLarge => 'ছবিটি ৫ মেগাবাইটের কম হতে হবে।';
+
+  @override
+  String get vendorPhotoFailed => 'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
 }

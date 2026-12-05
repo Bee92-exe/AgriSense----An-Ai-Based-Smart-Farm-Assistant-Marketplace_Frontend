@@ -159,7 +159,10 @@ class RemoteAdminRepository implements AdminRepository {
   /// Waiting on the staff-console change that adds `GET /admin/orders` to the
   /// API; until that lands the console has no order list to show.
   @override
-  Future<List<Order>> allOrders() async => const [];
+  Future<List<Order>> allOrders() async {
+    final data = await _api.get('/admin/orders');
+    return _mapList(data['orders'], Order.fromJson);
+  }
 
   @override
   Future<List<ManagedNewsSource>> sources() async {

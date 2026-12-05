@@ -146,12 +146,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
 
           const SizedBox(height: Space.lg),
-          SectionHeader(
-            title: l.profileSettings,
-            icon: Icons.tune_rounded,
-          ),
-
-          const SizedBox(height: Space.md),
           // The dashboard lives here rather than on Home: it is reference
           // material, not a daily action.
           AppCard(

@@ -159,8 +159,12 @@ class Order {
   final String orderNo;
   final OrderStatus status;
 
-  /// What the farmer is shown. Per decision A4 the server may fold `confirmed`
-  /// into `pending` here rather than the client guessing.
+  /// The server's display projection of [status], kept for the API contract.
+  ///
+  /// It is not authoritative: the projection used to fold `confirmed` back into
+  /// `pending`, which pinned the order card's progress bar to its first step
+  /// after a vendor had accepted. The card reads [status] instead, so the two
+  /// fields can diverge without the UI showing the wrong step.
   final OrderStatus displayStatus;
 
   final String paymentMode;

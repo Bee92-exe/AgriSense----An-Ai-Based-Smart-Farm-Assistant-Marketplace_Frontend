@@ -41,8 +41,6 @@ class ExpertHomeScreen extends ConsumerStatefulWidget {
 }
 
 class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
-  int _filter = 0;
-
   @override
   Widget build(BuildContext context) {
     final l = AppL10n.of(context);
@@ -59,22 +57,26 @@ class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
     return AppScreen(
       title: l.expertHome,
       showBack: false,
+      onRefresh: () async {
+        ref.invalidate(expertDeskProvider);
+        try {
+          await ref.read(expertDeskProvider.future);
+        } catch (_) {
+          // The body already renders the failure; the indicator just stops.
+        }
+      },
       header: StaffHero(
         eyebrow: l.expertConsoleEyebrow,
         title: user.name,
         subtitle: l.expertConsoleSubtitle,
         initials: user.initials,
+        avatarUrl: user.avatarUrl,
         icon: Icons.school_rounded,
         onAvatarTap: () => tab.value = 4,
         actions: [
           NotificationBell(
             foreground: p.onPrimary,
             background: p.onPrimary.withValues(alpha: 0.16),
-          ),
-          IconButton(
-            tooltip: l.expertWrite,
-            onPressed: () => _write(context, ref),
-            icon: const Icon(Icons.edit_square),
           ),
           IconButton(
             tooltip: l.actionRetry,
@@ -131,16 +133,6 @@ class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
                 tone: p.harvestContainer,
                 onTap: () => tab.value = 1,
               ),
-              StaffActionTile(
-                icon: Icons.video_call_rounded,
-                label: l.expertConsultations,
-                onTap: () => tab.value = 3,
-              ),
-              StaffActionTile(
-                icon: Icons.auto_stories_rounded,
-                label: l.expertStudio,
-                onTap: () => tab.value = 2,
-              ),
             ],
           ),
           const SizedBox(height: Space.lg),
@@ -153,7 +145,7 @@ class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
             data: (data) {
               final next =
                   data.openQuestions.isEmpty ? null : data.openQuestions.first;
-              final articles = _filtered(data);
+              final articles = data.articles.where((a) => a.mine).toList();
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,19 +171,9 @@ class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
                     const SizedBox(height: Space.lg),
                   ],
                   StaffSectionTitle(
-                    title: l.expertFeed,
+                    title: l.expertMyArticles,
                     icon: Icons.auto_awesome_rounded,
                   ),
-                  OpsFilters(
-                    labels: [
-                      l.expertAllArticles,
-                      l.expertMyArticles,
-                      l.expertSaved,
-                    ],
-                    index: _filter,
-                    onChanged: (i) => setState(() => _filter = i),
-                  ),
-                  const SizedBox(height: Space.sm),
                   if (articles.isEmpty)
                     EmptyState(
                       icon: Icons.article_outlined,
@@ -219,12 +201,6 @@ class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
       ),
     );
   }
-
-  List<ExpertArticle> _filtered(ExpertDesk data) => switch (_filter) {
-        1 => data.articles.where((a) => a.mine).toList(growable: false),
-        2 => data.articles.where((a) => a.saved).toList(growable: false),
-        _ => data.articles,
-      };
 
   Future<void> _like(String id) async {
     await ref.read(expertRepositoryProvider).toggleLike(id);
@@ -896,8 +872,11 @@ class _WriteArticleSheetState extends ConsumerState<_WriteArticleSheet> {
   @override
   Widget build(BuildContext context) {
     final l = AppL10n.of(context);
-    String? required(String? value) =>
-        (value ?? '').trim().isEmpty ? l.vendorFieldRequired : null;
+    // The server requires 5/10/20 characters. Checking only "not empty" here
+    // sent a short article to an API that refused it, and the sheet showed a
+    // generic failure — which is why Publish looked broken.
+    String? atLeast(String? value, int minimum, String message) =>
+        (value ?? '').trim().runes.length < minimum ? message : null;
 
     return Form(
       key: _formKey,
@@ -908,19 +887,19 @@ class _WriteArticleSheetState extends ConsumerState<_WriteArticleSheet> {
           StaffField(
             controller: _title,
             label: l.expertArticleTitle,
-            validator: required,
+            validator: (value) => atLeast(value, 5, l.expertTitleTooShort),
           ),
           StaffField(
             controller: _summary,
             label: l.expertArticleSummary,
             maxLines: 2,
-            validator: required,
+            validator: (value) => atLeast(value, 10, l.expertSummaryTooShort),
           ),
           StaffField(
             controller: _body,
             label: l.expertArticleBody,
             maxLines: 8,
-            validator: required,
+            validator: (value) => atLeast(value, 20, l.expertBodyTooShort),
           ),
           StaffChoice<String>(
             label: l.expertArticleCrop,
@@ -1393,37 +1372,6 @@ class ExpertStudioScreen extends ConsumerWidget {
             body: l.expertKnowledgeBody,
             onTap: () => open(const ExpertKnowledgeScreen()),
           ),
-          const SizedBox(height: Space.lg),
-          StaffSectionTitle(
-            title: l.expertInbox,
-            icon: Icons.inbox_rounded,
-          ),
-          AppCard(
-            child: Column(
-              children: [
-                StaffInfoRow(
-                  icon: Icons.forum_rounded,
-                  label: l.expertQuestions,
-                  value: f.number(
-                    async.value?.questions
-                            .where((q) => !q.answered)
-                            .length ??
-                        0,
-                  ),
-                ),
-                StaffInfoRow(
-                  icon: Icons.workspace_premium_rounded,
-                  label: l.expertSubscribers,
-                  value: f.number(async.value?.subscribers ?? 0),
-                ),
-                StaffInfoRow(
-                  icon: Icons.payments_rounded,
-                  label: l.expertEarnings,
-                  value: f.taka(async.value?.earnings ?? 0),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -1572,6 +1520,8 @@ class _ExpertConsultationsScreenState
                     ),
               ],
               const SizedBox(height: Space.lg),
+              // The people this expert works with: the desk's other side of the
+              // consultation, not another list of bookings.
               StaffSectionTitle(
                 title: l.expertNetwork,
                 icon: Icons.handshake_rounded,
@@ -1676,8 +1626,9 @@ class _BookingCard extends StatelessWidget {
     final l = AppL10n.of(context);
     final f = AppFormat.of(context);
     final p = context.palette;
+    // An upcoming booking offers the join action; a finished one shows its
+    // outcome instead — the same split main expressed as `status != 'upcoming'`.
     final upcoming = booking.status == 'upcoming';
-
     return AppCard(
       child: Row(
         children: [

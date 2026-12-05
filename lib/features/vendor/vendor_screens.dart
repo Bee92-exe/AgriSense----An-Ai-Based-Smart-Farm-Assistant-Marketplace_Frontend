@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_metrics.dart';
@@ -13,6 +14,7 @@ import '../../data/models/enums.dart';
 import '../../data/models/ops.dart';
 import '../../data/models/product.dart';
 import '../../data/providers.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../produce/produce_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../staff/staff_design.dart';
@@ -389,81 +391,154 @@ class _StockButton extends StatelessWidget {
   }
 }
 
-/// The optional listing photo. A link today, an upload when storage exists —
-/// the preview is the point: a vendor can see what the farmer will see.
-class _PhotoField extends StatelessWidget {
-  const _PhotoField({required this.controller});
+/// The listing photo, uploaded from the phone instead of pasted as a link.
+///
+/// The old field accepted any URL, so a listing's "photo" could be a news page
+/// that never rendered. The picker hands the bytes to the API and the field only
+/// keeps the URL the server stored, which is also what the farmer's card loads.
+class _PhotoField extends ConsumerStatefulWidget {
+  const _PhotoField({
+    required this.imageUrl,
+    required this.onChanged,
+    this.onUploadingChanged,
+  });
 
-  final TextEditingController controller;
+  final String? imageUrl;
+  final ValueChanged<String?> onChanged;
+
+  /// Lets the sheet disable Save while a picked photo is still uploading.
+  /// Without it the sheet saves the previous URL (or null) and closes, and the
+  /// upload lands after the sheet is gone, so the product never gets the photo.
+  final ValueChanged<bool>? onUploadingChanged;
+
+  @override
+  ConsumerState<_PhotoField> createState() => _PhotoFieldState();
+}
+
+class _PhotoFieldState extends ConsumerState<_PhotoField> {
+  final _picker = ImagePicker();
+  bool _uploading = false;
+  String? _error;
+
+  /// Single place that flips the spinner and tells the sheet, so the two can
+  /// never disagree about whether an upload is in flight.
+  void _setUploading(bool value) {
+    if (!mounted) return;
+    setState(() => _uploading = value);
+    widget.onUploadingChanged?.call(value);
+  }
+
+  Future<void> _pick() async {
+    final l = AppL10n.of(context);
+    setState(() => _error = null);
+    try {
+      final file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1200,
+        maxHeight: 1200,
+        imageQuality: 85,
+      );
+      if (file == null) return;
+
+      final bytes = await file.readAsBytes();
+      if (bytes.length > 5 * 1024 * 1024) {
+        if (mounted) setState(() => _error = l.vendorPhotoTooLarge);
+        return;
+      }
+
+      if (!mounted) return;
+      _setUploading(true);
+      final url = await ref.read(vendorRepositoryProvider).uploadProductImage(
+            bytes: bytes,
+            filename: file.name,
+          );
+      if (!mounted) return;
+      widget.onChanged(url);
+      _setUploading(false);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.message(l.localeName));
+      _setUploading(false);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _error = l.vendorPhotoFailed);
+      _setUploading(false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppL10n.of(context);
     final p = context.palette;
+    final url = widget.imageUrl?.trim() ?? '';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.sm),
-      child: ValueListenableBuilder<TextEditingValue>(
-        valueListenable: controller,
-        builder: (context, value, _) {
-          final url = value.text.trim();
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: Radii.fieldAll,
-                child: Container(
-                  width: 72,
-                  height: 72,
-                  alignment: Alignment.center,
-                  color: p.surfaceSunken,
-                  child: url.isEmpty
-                      ? Icon(
-                          Icons.add_photo_alternate_outlined,
-                          color: p.onSurfaceMuted,
-                        )
-                      : Image.network(
-                          url,
-                          width: 72,
-                          height: 72,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Icon(
-                            Icons.image_not_supported_outlined,
-                            color: p.onSurfaceMuted,
-                          ),
-                        ),
-                ),
-              ),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextFormField(
-                      controller: controller,
-                      keyboardType: TextInputType.url,
-                      decoration: InputDecoration(
-                        labelText: l.vendorPhotoLink,
-                        hintText: l.vendorPhotoHint,
-                        helperText: l.vendorPhotoSoon,
-                        helperMaxLines: 2,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: Radii.fieldAll,
+            child: Container(
+              width: 84,
+              height: 84,
+              alignment: Alignment.center,
+              color: p.surfaceSunken,
+              child: url.isEmpty
+                  ? Icon(
+                      Icons.add_photo_alternate_outlined,
+                      color: p.onSurfaceMuted,
+                    )
+                  : Image.network(
+                      url,
+                      width: 84,
+                      height: 84,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Icon(
+                        Icons.image_not_supported_outlined,
+                        color: p.onSurfaceMuted,
                       ),
                     ),
-                    if (url.isNotEmpty)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          onPressed: controller.clear,
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          label: Text(l.vendorPhotoRemove),
-                        ),
-                      ),
-                  ],
+            ),
+          ),
+          const SizedBox(width: Space.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppButton(
+                  label: _uploading
+                      ? l.vendorPhotoUploading
+                      : url.isEmpty
+                          ? l.vendorPhotoUpload
+                          : l.vendorPhotoChange,
+                  icon: Icons.photo_camera_rounded,
+                  tone: AppButtonTone.secondary,
+                  isLoading: _uploading,
+                  onPressed: _uploading ? null : _pick,
                 ),
-              ),
-            ],
-          );
-        },
+                const SizedBox(height: Space.xxs),
+                Text(
+                  _error ?? l.vendorPhotoHint,
+                  style: context.texts.bodySmall?.copyWith(
+                    color: _error == null ? p.onSurfaceMuted : p.error,
+                  ),
+                ),
+                if (url.isNotEmpty)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: _uploading
+                          ? null
+                          : () => widget.onChanged(null),
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      label: Text(l.vendorPhotoRemove),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -494,10 +569,19 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
   );
   late final TextEditingController _description =
       TextEditingController(text: widget.product?.description ?? '');
-  late final TextEditingController _image =
-      TextEditingController(text: widget.product?.imageUrl ?? '');
+  String? _imageUrl;
   late String _category = widget.product?.category ?? 'seed';
   bool _saving = false;
+
+  /// True while the photo field is mid-upload. Save stays disabled until it
+  /// clears, so the draft can never be built from the previous image URL.
+  bool _photoUploading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _imageUrl = widget.product?.imageUrl;
+  }
 
   @override
   void dispose() {
@@ -506,7 +590,6 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
     _price.dispose();
     _stock.dispose();
     _description.dispose();
-    _image.dispose();
     super.dispose();
   }
 
@@ -527,7 +610,12 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
                 (v ?? '').trim().isEmpty ? l.vendorFieldRequired : null,
           ),
           StaffField(controller: _nameBn, label: l.vendorProductNameBn),
-          _PhotoField(controller: _image),
+          _PhotoField(
+            imageUrl: _imageUrl,
+            onChanged: (url) => setState(() => _imageUrl = url),
+            onUploadingChanged: (uploading) =>
+                setState(() => _photoUploading = uploading),
+          ),
           StaffChoice<String>(
             label: l.vendorProductCategory,
             selected: _category,
@@ -566,7 +654,7 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
           AppButton(
             label: l.actionSave,
             isLoading: _saving,
-            onPressed: _save,
+            onPressed: _photoUploading ? null : _save,
           ),
           const SizedBox(height: Space.xs),
           AppButton(
@@ -580,6 +668,9 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
   }
 
   Future<void> _save() async {
+    // The button is disabled during an upload; this is the belt-and-braces
+    // guard for an Enter key or a queued tap.
+    if (_photoUploading) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final l = AppL10n.of(context);
     setState(() => _saving = true);
@@ -592,9 +683,9 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
               category: _category,
               price: int.parse(_price.text.trim()),
               stock: int.parse(_stock.text.trim()),
-              imageUrl: _image.text.trim().isEmpty
+              imageUrl: (_imageUrl ?? '').trim().isEmpty
                   ? null
-                  : _image.text.trim(),
+                  : _imageUrl!.trim(),
               description: _description.text.trim().isEmpty
                   ? null
                   : _description.text.trim(),

@@ -2098,6 +2098,17 @@ class AppL10nEn extends AppL10n {
   String get expertArticleTitle => 'Title';
 
   @override
+  String get expertBodyTooShort =>
+      'The article must be at least 20 characters.';
+
+  @override
+  String get expertSummaryTooShort =>
+      'The summary must be at least 10 characters.';
+
+  @override
+  String get expertTitleTooShort => 'The title must be at least 5 characters.';
+
+  @override
   String get expertArticleSummary => 'One-line summary';
 
   @override
@@ -2792,4 +2803,34 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get notificationMarkAllRead => 'Mark all read';
+
+  @override
+  String get weatherToday => 'Today';
+
+  @override
+  String get orderNow => 'Order now';
+
+  @override
+  String orderStepProgress(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get expertProtocolTooShort =>
+      'Write at least 20 characters for the protocol.';
+
+  @override
+  String get vendorPhotoUpload => 'Upload a photo';
+
+  @override
+  String get vendorPhotoChange => 'Change photo';
+
+  @override
+  String get vendorPhotoUploading => 'Uploading photo…';
+
+  @override
+  String get vendorPhotoTooLarge => 'The photo must be 5 MB or smaller.';
+
+  @override
+  String get vendorPhotoFailed => 'The photo could not be uploaded. Try again.';
 }

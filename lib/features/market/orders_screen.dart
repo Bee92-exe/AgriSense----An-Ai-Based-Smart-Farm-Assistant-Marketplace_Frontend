@@ -15,15 +15,22 @@ import '../../data/providers.dart';
 import '../produce/produce_ui.dart';
 import '../../l10n/app_localizations.dart';
 
-final ordersProvider = FutureProvider<List<Order>>((ref) async {
+/// Auto-disposed: the farmer leaves this screen to watch a delivery, and coming
+/// back must show the status the vendor set while it was closed. A cached
+/// provider kept the old list, which read as "the status never updates".
+final ordersProvider = FutureProvider.autoDispose<List<Order>>((ref) async {
   return ref.watch(marketRepositoryProvider).orders();
 });
 
 /// The farmer's own orders, with the four-step progress the PRD asks for.
 ///
-/// The list shows `displayStatus`, not `status`: decision A4 lets the server fold
-/// `confirmed` into `pending` for farmers, and the client follows the server's
-/// grouping rather than re-deriving it.
+/// The status pill and the progress line read `Order.status`, the real server
+/// state. They deliberately do not read `Order.displayStatus`: that projection
+/// used to fold a vendor's acceptance back into `pending`, which pinned the
+/// progress bar to its first step after the vendor had already accepted.
+/// Reading `status` keeps the card correct whether or not a given backend still
+/// applies that fold.
+///
 /// The farmer's own orders and the harvests they sold at auction.
 ///
 /// A sale is not an order — the farmer is the seller there — so it gets its own
@@ -48,6 +55,22 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     return AppScreen(
       title: l.navOrders,
       ambience: AmbienceMood.orders,
+      onRefresh: () async {
+        ref.invalidate(ordersProvider);
+        ref.invalidate(produceSalesProvider);
+        // Await the list the farmer is looking at. Awaiting orders while the
+        // Sales tab is open ends the indicator before that list has refreshed,
+        // and the reverse ordering spins after the visible list is already in.
+        try {
+          if (_tab == 0) {
+            await ref.read(ordersProvider.future);
+          } else {
+            await ref.read(produceSalesProvider.future);
+          }
+        } catch (_) {
+          // The error state below is the message; stop the spinner.
+        }
+      },
       actions: [
         IconButton(
           tooltip: l.actionRetry,
@@ -153,7 +176,7 @@ class _OrderCard extends ConsumerWidget {
             runSpacing: Space.xxs,
             children: [
               Text(order.orderNo, style: context.texts.titleSmall),
-              _StatusPill(status: order.displayStatus),
+              _StatusPill(status: order.status),
             ],
           ),
           const SizedBox(height: Space.xxs),
@@ -161,6 +184,8 @@ class _OrderCard extends ConsumerWidget {
             '${order.vendor.shopName} · ${f.shortDate(order.createdAt)}',
             style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
           ),
+          const SizedBox(height: Space.xs),
+          _OrderProgress(status: order.status),
           const Divider(),
           for (final item in order.items)
             Padding(
@@ -256,6 +281,118 @@ class _OrderCard extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The four steps an order walks, with the reached ones filled. Rejected and
+/// cancelled orders have no path, so they show none rather than a bar stuck at
+/// step one.
+class _OrderProgress extends StatelessWidget {
+  const _OrderProgress({required this.status});
+
+  final OrderStatus status;
+
+  static const _steps = [
+    OrderStatus.pending,
+    OrderStatus.confirmed,
+    OrderStatus.shipped,
+    OrderStatus.delivered,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final index = _steps.indexOf(status);
+    if (index < 0) return const SizedBox.shrink();
+    final l = AppL10n.of(context);
+    final p = context.palette;
+
+    // Four labelled columns could not hold Bangla status text at phone width:
+    // the old fixed 56dp columns clipped it to "অপে...", and once the columns
+    // shared the row evenly the labels overhung into their neighbours. The dots
+    // now carry no text; the current step is spelled out once below the track,
+    // where a full line is available.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final inset = constraints.maxWidth / (_steps.length * 2);
+            return Stack(
+              children: [
+                Positioned(
+                  left: inset,
+                  right: inset,
+                  top: 9,
+                  child: Container(height: 2, color: p.surfaceSunken),
+                ),
+                if (index > 0)
+                  Positioned(
+                    left: inset,
+                    right: inset,
+                    top: 9,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: index / (_steps.length - 1),
+                        child: Container(height: 2, color: p.primary),
+                      ),
+                    ),
+                  ),
+                Row(
+                  children: [
+                    for (var i = 0; i < _steps.length; i++)
+                      Expanded(
+                        child: Center(
+                          child: Container(
+                            width: 20,
+                            height: 20,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: i <= index ? p.primary : p.surfaceSunken,
+                              border: Border.all(
+                                color: i <= index ? p.primary : p.outline,
+                              ),
+                            ),
+                            child: i <= index
+                                ? Icon(
+                                    Icons.check_rounded,
+                                    size: 12,
+                                    color: p.onPrimary,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: Space.xs),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _steps[index].label(l),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.texts.labelLarge?.copyWith(
+                  color: p.primary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(width: Space.xs),
+            Text(
+              l.orderStepProgress(index + 1, _steps.length),
+              style: context.texts.labelSmall?.copyWith(color: p.onSurfaceMuted),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

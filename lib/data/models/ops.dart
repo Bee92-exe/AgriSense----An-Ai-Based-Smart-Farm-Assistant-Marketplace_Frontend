@@ -363,6 +363,7 @@ class NewsDraft {
 class KnowledgeEntry {
   const KnowledgeEntry({
     required this.id,
+    required this.chunkId,
     required this.diseaseId,
     required this.diseaseName,
     required this.crop,
@@ -375,6 +376,11 @@ class KnowledgeEntry {
   });
 
   final String id;
+
+  /// The retrieval key the server updates on (`chunk_id`). [diseaseId] is the
+  /// disease vocabulary key and is **not** unique per row, so sending it as the
+  /// chunk id made every knowledge edit a 404.
+  final String chunkId;
   final String diseaseId;
   final String diseaseName;
   final CropType? crop;
@@ -387,6 +393,9 @@ class KnowledgeEntry {
 
   factory KnowledgeEntry.fromJson(Map<String, dynamic> json) => KnowledgeEntry(
         id: json['id'] as String,
+        // Older fixtures (and the mock) carry only `id`, which is the chunk id
+        // they should update; production also sends the explicit `chunk_id`.
+        chunkId: json['chunk_id'] as String? ?? json['id'] as String? ?? '',
         diseaseId: json['disease_id'] as String? ?? '',
         diseaseName: json['disease_name'] as String? ?? '',
         crop: CropType.fromWire(json['crop'] as String?),

@@ -69,11 +69,22 @@ class VendorHomeScreen extends ConsumerWidget {
     return AppScreen(
       title: l.navDashboard,
       showBack: false,
+      onRefresh: () async {
+        ref.invalidate(vendorDeskProvider);
+        ref.invalidate(vendorBusinessProvider);
+        try {
+          await ref.read(vendorDeskProvider.future);
+        } catch (_) {
+          // The error state below already says what failed; the indicator only
+          // needs to stop spinning.
+        }
+      },
       header: StaffHero(
         eyebrow: l.vendorConsoleEyebrow,
         title: shop,
         subtitle: l.vendorConsoleSubtitle,
         initials: user.initials,
+        avatarUrl: user.avatarUrl,
         icon: Icons.storefront_rounded,
         onAvatarTap: () => tab.value = 4,
         actions: [
@@ -180,9 +191,8 @@ class VendorHomeScreen extends ConsumerWidget {
                 onTap: () => tab.value = 3,
               ),
               StaffActionTile(
-                icon: Icons.insights_rounded,
-                label: l.vendorBusiness,
-                tone: p.harvestContainer,
+                icon: Icons.people_alt_rounded,
+                label: l.vendorCustomerBook,
                 onTap: () => tab.value = 3,
               ),
             ],
