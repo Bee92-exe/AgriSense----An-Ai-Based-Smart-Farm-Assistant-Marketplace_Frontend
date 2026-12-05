@@ -66,6 +66,10 @@ class AppFormat {
   String weekday(dynamic value) =>
       DateFormat.E(localeName).format(_asDate(value));
 
+  /// Full weekday name (`শুক্রবার`) for the weather page's date strip.
+  String weekdayLong(dynamic value) =>
+      DateFormat.EEEE(localeName).format(_asDate(value));
+
   /// "2 hours ago" style, for the news list. Falls back to a date beyond a week
   /// because a relative label stops being useful out there.
   String relative(dynamic value) {

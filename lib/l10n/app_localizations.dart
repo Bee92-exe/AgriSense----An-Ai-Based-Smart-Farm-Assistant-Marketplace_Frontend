@@ -1621,6 +1621,18 @@ abstract class AppL10n {
   /// **'আবহাওয়া'**
   String get weatherTitle;
 
+  /// No description provided for @weatherToday.
+  ///
+  /// In bn, this message translates to:
+  /// **'আজ'**
+  String get weatherToday;
+
+  /// No description provided for @orderNow.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনই অর্ডার করুন'**
+  String get orderNow;
+
   /// No description provided for @weatherHumidity.
   ///
   /// In bn, this message translates to:

@@ -813,6 +813,12 @@ class AppL10nEn extends AppL10n {
   String get weatherTitle => 'Weather';
 
   @override
+  String get weatherToday => 'Today';
+
+  @override
+  String get orderNow => 'Order now';
+
+  @override
   String get weatherHumidity => 'Humidity';
 
   @override

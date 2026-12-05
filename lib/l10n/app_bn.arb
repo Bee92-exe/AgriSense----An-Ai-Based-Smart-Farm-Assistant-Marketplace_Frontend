@@ -292,6 +292,8 @@
   "diagnosisShowTop3": "AI-এর সন্দেহের তালিকা",
   "diagnosisFeedbackThanks": "ধন্যবাদ! আপনার মতামত শেখাতে সাহায্য করবে।",
   "weatherTitle": "আবহাওয়া",
+  "weatherToday": "আজ",
+  "orderNow": "এখনই অর্ডার করুন",
   "weatherHumidity": "আর্দ্রতা",
   "weatherWind": "বাতাস",
   "weatherRain": "বৃষ্টি",
