@@ -212,7 +212,9 @@ class _Body extends ConsumerWidget {
 
         const SizedBox(height: Space.lg),
         AppButton(
-          label: l.diagnosisOrderMedicine,
+          // Not "Order medicine": the same button sells seed, fertiliser and
+          // equipment, so it cannot name one category.
+          label: l.orderNow,
           icon: Icons.shopping_bag_rounded,
           isEnabled: product.inStock,
           onPressed: () => _order(context, ref),

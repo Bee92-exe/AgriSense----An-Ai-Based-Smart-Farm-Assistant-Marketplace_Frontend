@@ -17,6 +17,7 @@ import '../../core/widgets/badges.dart';
 import '../../core/widgets/states.dart';
 import '../../data/models/crop.dart';
 import '../../data/providers.dart';
+import '../../data/reference/locations.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shell/farmer_shell.dart';
 
@@ -336,9 +337,14 @@ class _DistrictPicker extends ConsumerWidget {
     final l = AppL10n.of(context);
     final districts = ref.watch(adviceDistrictsProvider);
 
-    // The farmer's own district stands in until the list arrives, so the form is
-    // never blank on a slow connection.
-    final items = districts.value ?? [if (selection.district != null) selection.district!];
+    // The server owns the list, but registration's own 64-district list is the
+    // fallback: an older API build must not shrink the picker to one district.
+    final remote = districts.value ?? const <String>[];
+    final items = [...(remote.isEmpty ? kDistricts : remote)];
+    // The farmer's own district must be selectable even before the list loads,
+    // and DropdownButton asserts when its value is absent from the items.
+    final chosen = selection.district;
+    if (chosen != null && !items.contains(chosen)) items.insert(0, chosen);
 
     return DropdownButtonFormField<String>(
       initialValue: selection.district,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,6 +63,8 @@ class _Body extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const _TodayStrip(),
+        const SizedBox(height: Space.sm),
         AppCard(
           tint: p.primary,
           child: Column(
@@ -190,6 +194,65 @@ class _Body extends StatelessWidget {
           icon: Icons.cloud_outlined,
         ),
       ],
+    );
+  }
+}
+
+/// Today's date and weekday, kept live.
+///
+/// A farmer opening the app before dawn should not be told yesterday's day, so
+/// this re-reads the clock every minute and rebuilds when the date rolls over.
+class _TodayStrip extends StatefulWidget {
+  const _TodayStrip();
+
+  @override
+  State<_TodayStrip> createState() => _TodayStripState();
+}
+
+class _TodayStripState extends State<_TodayStrip> {
+  late DateTime _now = DateTime.now();
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(minutes: 1), (_) {
+      final now = DateTime.now();
+      if (now.year != _now.year ||
+          now.month != _now.month ||
+          now.day != _now.day) {
+        setState(() => _now = now);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppL10n.of(context);
+    final p = context.palette;
+    final f = AppFormat.of(context);
+
+    return AppCard(
+      tint: p.surfaceSunken,
+      child: Row(
+        children: [
+          Icon(Icons.today_rounded, size: 20, color: p.primary),
+          const SizedBox(width: Space.xs),
+          Expanded(
+            child: Text(
+              '${l.weatherToday} · ${f.weekdayLong(_now)}, '
+              '${f.longDate(_now)}',
+              style: context.texts.bodyMedium,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

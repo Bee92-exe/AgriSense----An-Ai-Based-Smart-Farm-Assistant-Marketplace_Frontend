@@ -254,6 +254,8 @@
   "diagnosisShowTop3": "What the AI also considered",
   "diagnosisFeedbackThanks": "Thank you! Your feedback helps it learn.",
   "weatherTitle": "Weather",
+  "weatherToday": "Today",
+  "orderNow": "Order now",
   "weatherHumidity": "Humidity",
   "weatherWind": "Wind",
   "weatherRain": "Rain",

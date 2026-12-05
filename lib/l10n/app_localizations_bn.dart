@@ -810,6 +810,12 @@ class AppL10nBn extends AppL10n {
   String get weatherTitle => 'আবহাওয়া';
 
   @override
+  String get weatherToday => 'আজ';
+
+  @override
+  String get orderNow => 'এখনই অর্ডার করুন';
+
+  @override
   String get weatherHumidity => 'আর্দ্রতা';
 
   @override
