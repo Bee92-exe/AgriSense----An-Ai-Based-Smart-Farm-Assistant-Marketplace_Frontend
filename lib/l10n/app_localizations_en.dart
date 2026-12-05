@@ -1889,6 +1889,12 @@ class AppL10nEn extends AppL10n {
   String get staffVideo => 'Video call';
 
   @override
+  String get callRequestsTitle => 'Call requests';
+
+  @override
+  String get callRequestSent => 'Call request sent';
+
+  @override
   String get staffCompleted => 'Completed';
 
   @override

@@ -38,4 +38,11 @@ abstract interface class VendorRepository {
   /// Marks a customer for a follow-up call. The same row carries the note, so a
   /// vendor can leave the reminder with the context that produced it.
   Future<VendorCustomer> setFollowUp(String customerId, bool followUp);
+
+  /// Asks a customer to be called, or messaged. Recorded, not dialled: the app
+  /// has no call or SMS transport.
+  Future<void> requestCustomerCall(
+    String customerId, {
+    String channel = 'call',
+  });
 }

@@ -25,6 +25,7 @@ import '../../data/models/weather.dart';
 import '../../features/advisory/advisory_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shell/farmer_shell.dart';
+import 'call_requests_card.dart';
 import 'home_providers.dart';
 
 /// The farmer's home: a living field, then a rice-paper sheet over it.
@@ -165,6 +166,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         },
                         orElse: () => const SizedBox.shrink(),
                       ),
+                      // Waiting calls come before everything else on the sheet:
+                      // an expert or a shop has asked to be contacted, and the
+                      // farmer is the only one who can close it.
+                      const CallRequestsCard(),
                       // A farmer sells as well as buys. The desk is one tap
                       // from Home, not only behind an icon in the market.
                       AppCard(

@@ -600,3 +600,62 @@ class OpsLogEntry {
         at: DateTime.tryParse(json['at'] as String? ?? '') ?? DateTime.now(),
       );
 }
+
+/// A "please call me" request between two accounts.
+///
+/// The app has no audio transport, so the call buttons record the intent instead
+/// of pretending to dial. The other side sees it in their own list and closes it
+/// once handled.
+@immutable
+class CallRequest {
+  const CallRequest({
+    required this.id,
+    required this.context,
+    required this.channel,
+    required this.status,
+    required this.createdAt,
+    required this.requesterName,
+    required this.requesterRole,
+    required this.targetName,
+    required this.targetRole,
+    this.note,
+  });
+
+  final String id;
+
+  /// `booking` (a consultation) or `customer` (vendor CRM).
+  final String context;
+
+  /// `call` or `message`.
+  final String channel;
+
+  /// `requested | done | cancelled`
+  final String status;
+  final DateTime createdAt;
+  final String requesterName;
+  final String requesterRole;
+  final String targetName;
+  final String targetRole;
+  final String? note;
+
+  bool get isCall => channel == 'call';
+
+  factory CallRequest.fromJson(Map<String, dynamic> json) {
+    final requester = (json['requester'] as Map<String, dynamic>?) ?? const {};
+    final target = (json['target'] as Map<String, dynamic>?) ?? const {};
+    return CallRequest(
+      id: json['id'] as String? ?? '',
+      context: json['context'] as String? ?? 'customer',
+      channel: json['channel'] as String? ?? 'call',
+      status: json['status'] as String? ?? 'requested',
+      createdAt:
+          DateTime.tryParse(json['created_at'] as String? ?? '') ??
+              DateTime.now(),
+      requesterName: requester['name'] as String? ?? '',
+      requesterRole: requester['role'] as String? ?? '',
+      targetName: target['name'] as String? ?? '',
+      targetRole: target['role'] as String? ?? '',
+      note: json['note'] as String?,
+    );
+  }
+}

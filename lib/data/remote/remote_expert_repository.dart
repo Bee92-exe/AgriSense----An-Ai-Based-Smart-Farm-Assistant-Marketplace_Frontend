@@ -249,6 +249,17 @@ class RemoteExpertRepository
   }
 
   @override
+  Future<void> requestBookingCall(
+    String bookingId, {
+    String channel = 'call',
+  }) async {
+    await _client.post(
+      '/expert/bookings/$bookingId/call',
+      body: {'channel': channel},
+    );
+  }
+
+  @override
   Future<ExpertArticle> toggleLike(String articleId) async =>
       _article(await _client.post('/articles/$articleId/like'));
 

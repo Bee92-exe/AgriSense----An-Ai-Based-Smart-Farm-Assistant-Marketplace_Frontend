@@ -129,4 +129,15 @@ class RemoteVendorRepository implements VendorRepository {
     );
     return VendorCustomer.fromJson(response['customer'] as Map<String, dynamic>);
   }
+
+  @override
+  Future<void> requestCustomerCall(
+    String customerId, {
+    String channel = 'call',
+  }) async {
+    await _client.post(
+      '/vendor/customers/$customerId/call',
+      body: {'channel': channel},
+    );
+  }
 }

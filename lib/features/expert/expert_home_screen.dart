@@ -1139,7 +1139,7 @@ class _QuestionCard extends ConsumerWidget {
                   icon: modeIcon,
                   tone: AppButtonTone.secondary,
                   expand: false,
-                  onPressed: () => _comingSoon(context, l),
+                  onPressed: () => _connectNow(context, ref),
                 ),
               if (!question.answered)
                 AppButton(
@@ -1161,10 +1161,30 @@ class _QuestionCard extends ConsumerWidget {
         _ => (l.expertModeMessage, Icons.sms_rounded, OpsTone.primary),
       };
 
-  void _comingSoon(BuildContext context, AppL10n l) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l.staffComingSoon)),
-    );
+  /// There is no audio transport, so "connect now" asks the asker to be
+  /// contacted. The request lands in their call list, where they can close it.
+  Future<void> _connectNow(BuildContext context, WidgetRef ref) async {
+    final l = AppL10n.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (question.farmerId.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l.staffComingSoon)));
+      return;
+    }
+    try {
+      await ref.read(callRepositoryProvider).request(
+            targetUserId: question.farmerId,
+            context: 'question',
+            contextId: question.id,
+            channel: question.mode == 'message' ? 'message' : 'call',
+          );
+      messenger.showSnackBar(
+        SnackBar(content: Text(l.callRequestSent)),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(staffErrorText(error, l))),
+      );
+    }
   }
 
   Future<void> _answer(BuildContext context, WidgetRef ref) async {
@@ -1685,20 +1705,74 @@ class _BookingCard extends StatelessWidget {
             ),
           ),
           if (upcoming)
-            AppButton(
+            _CallRequestButton(
+              bookingId: booking.id,
               label: l.expertJoinCall,
-              expand: false,
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l.staffComingSoon)),
-                );
-              },
             )
           else
             OpsPill(label: l.staffCompleted, tone: OpsTone.success),
         ],
       ),
     );
+  }
+}
+
+/// The booking's "Join call" action.
+///
+/// There is no audio transport, so the tap records a callback request for the
+/// farmer who booked. Once sent, the button says so rather than inviting a
+/// second identical tap.
+class _CallRequestButton extends ConsumerStatefulWidget {
+  const _CallRequestButton({required this.bookingId, required this.label});
+
+  final String bookingId;
+  final String label;
+
+  @override
+  ConsumerState<_CallRequestButton> createState() => _CallRequestButtonState();
+}
+
+class _CallRequestButtonState extends ConsumerState<_CallRequestButton> {
+  bool _busy = false;
+  bool _sent = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppL10n.of(context);
+    if (_sent) {
+      return OpsPill(label: l.callRequestSent, tone: OpsTone.warning);
+    }
+    return AppButton(
+      label: widget.label,
+      expand: false,
+      isLoading: _busy,
+      onPressed: _send,
+    );
+  }
+
+  Future<void> _send() async {
+    final l = AppL10n.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(expertRepositoryProvider)
+          .requestBookingCall(widget.bookingId);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _sent = true;
+      });
+      messenger.showSnackBar(
+        SnackBar(content: Text(l.callRequestSent)),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      messenger.showSnackBar(
+        SnackBar(content: Text(staffErrorText(error, l))),
+      );
+    }
   }
 }
 

@@ -818,6 +818,8 @@
   "staffCall": "কল",
   "staffMessage": "বার্তা",
   "staffVideo": "ভিডিও কল",
+  "callRequestsTitle": "কল অনুরোধ",
+  "callRequestSent": "কল অনুরোধ পাঠানো হয়েছে",
   "staffCompleted": "সম্পন্ন",
   "staffNeedsAction": "ব্যবস্থা নিন",
   "vendorConsoleEyebrow": "বিক্রেতা কনসোল",

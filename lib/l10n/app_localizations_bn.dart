@@ -1881,6 +1881,12 @@ class AppL10nBn extends AppL10n {
   String get staffVideo => 'ভিডিও কল';
 
   @override
+  String get callRequestsTitle => 'কল অনুরোধ';
+
+  @override
+  String get callRequestSent => 'কল অনুরোধ পাঠানো হয়েছে';
+
+  @override
   String get staffCompleted => 'সম্পন্ন';
 
   @override

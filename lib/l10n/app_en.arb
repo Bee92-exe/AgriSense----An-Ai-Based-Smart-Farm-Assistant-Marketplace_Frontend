@@ -752,6 +752,8 @@
   "staffCall": "Call",
   "staffMessage": "Message",
   "staffVideo": "Video call",
+  "callRequestsTitle": "Call requests",
+  "callRequestSent": "Call request sent",
   "staffCompleted": "Completed",
   "staffNeedsAction": "Needs action",
   "vendorConsoleEyebrow": "Vendor console",

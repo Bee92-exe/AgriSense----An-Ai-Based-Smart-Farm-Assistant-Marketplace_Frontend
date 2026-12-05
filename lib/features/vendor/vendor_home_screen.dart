@@ -877,14 +877,14 @@ class _CustomerSheetState extends ConsumerState<_CustomerSheet> {
               icon: Icons.call_rounded,
               tone: AppButtonTone.secondary,
               expand: false,
-              onPressed: () => _comingSoon(l),
+              onPressed: () => _requestContact(ref, 'call'),
             ),
             AppButton(
               label: l.staffMessage,
               icon: Icons.sms_rounded,
               tone: AppButtonTone.secondary,
               expand: false,
-              onPressed: () => _comingSoon(l),
+              onPressed: () => _requestContact(ref, 'message'),
             ),
           ],
         ),
@@ -946,10 +946,24 @@ class _CustomerSheetState extends ConsumerState<_CustomerSheet> {
     }
   }
 
-  void _comingSoon(AppL10n l) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l.staffComingSoon)),
-    );
+  /// No dialler and no SMS transport: the tap records a request the customer
+  /// sees in their call list, and the sheet says so instead of pretending.
+  Future<void> _requestContact(WidgetRef ref, String channel) async {
+    final l = AppL10n.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(vendorRepositoryProvider).requestCustomerCall(
+            widget.customer.id,
+            channel: channel,
+          );
+      messenger.showSnackBar(
+        SnackBar(content: Text(l.callRequestSent)),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(staffErrorText(error, l))),
+      );
+    }
   }
 
 }

@@ -3631,6 +3631,18 @@ abstract class AppL10n {
   /// **'ভিডিও কল'**
   String get staffVideo;
 
+  /// No description provided for @callRequestsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল অনুরোধ'**
+  String get callRequestsTitle;
+
+  /// No description provided for @callRequestSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল অনুরোধ পাঠানো হয়েছে'**
+  String get callRequestSent;
+
   /// No description provided for @staffCompleted.
   ///
   /// In bn, this message translates to:

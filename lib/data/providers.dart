@@ -13,6 +13,7 @@ import 'mock/mock_repositories.dart';
 import 'remote/api_client.dart';
 import 'remote/remote_admin_repository.dart';
 import 'remote/remote_article_repository.dart';
+import 'remote/remote_call_repository.dart';
 import 'remote/remote_auth_repository.dart';
 import 'remote/remote_crop_repository.dart';
 import 'remote/remote_diagnosis_repository.dart';
@@ -27,6 +28,7 @@ import 'remote/token_store.dart';
 import 'repositories/admin_repository.dart';
 import 'repositories/article_repository.dart';
 import 'repositories/auth_repository.dart';
+import 'repositories/call_repository.dart';
 import 'repositories/crop_repository.dart';
 import 'repositories/diagnosis_repository.dart';
 import 'repositories/expert_repository.dart';
@@ -172,6 +174,14 @@ final vendorRepositoryProvider = Provider<VendorRepository>((ref) {
     return MockVendorRepository(config: ref.watch(mockConfigProvider));
   }
   return RemoteVendorRepository(ref.watch(apiClientProvider));
+});
+
+/// The callback queue behind the call buttons — shared by every role.
+final callRepositoryProvider = Provider<CallRepository>((ref) {
+  if (ref.watch(useMockRepositoriesProvider)) {
+    return MockCallRepository();
+  }
+  return RemoteCallRepository(ref.watch(apiClientProvider));
 });
 
 final expertRepositoryProvider = Provider<ExpertRepository>((ref) {

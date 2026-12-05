@@ -310,12 +310,16 @@ class ExpertQuestion {
     required this.question,
     required this.mode,
     required this.createdAt,
+    this.farmerId = '',
     this.urgent = false,
     this.answered = false,
     this.reply,
   });
 
   final String id;
+
+  /// The asker's account id; empty when the server did not send one.
+  final String farmerId;
   final String farmerName;
   final String farmerDistrict;
   final String crop;
@@ -334,6 +338,7 @@ class ExpertQuestion {
         question: question,
         mode: mode,
         createdAt: createdAt,
+        farmerId: farmerId,
         urgent: urgent,
         answered: answered ?? this.answered,
         reply: reply ?? this.reply,
@@ -341,6 +346,7 @@ class ExpertQuestion {
 
   factory ExpertQuestion.fromJson(Map<String, dynamic> json) => ExpertQuestion(
         id: json['id'] as String? ?? '',
+        farmerId: json['farmer_id'] as String? ?? '',
         farmerName: json['farmer_name'] as String? ?? '',
         farmerDistrict: json['farmer_district'] as String? ?? '',
         crop: json['crop'] as String? ?? '',
