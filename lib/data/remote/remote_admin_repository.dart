@@ -166,7 +166,10 @@ class RemoteAdminRepository implements AdminRepository {
   Future<List<AdminContent>> content() async => const [];
 
   @override
-  Future<List<Order>> allOrders() async => const [];
+  Future<List<Order>> allOrders() async {
+    final data = await _api.get('/admin/orders');
+    return _mapList(data['orders'], Order.fromJson);
+  }
 
   @override
   Future<CollectionSchedule> schedule() async => _notImplemented();

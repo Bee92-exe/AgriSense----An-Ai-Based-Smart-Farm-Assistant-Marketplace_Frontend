@@ -223,14 +223,13 @@ class RemoteExpertRepository
 
   @override
   Future<KnowledgeEntry> saveKnowledge({
-    required String diseaseId,
+    required String chunkId,
     required String protocolBn,
     required String source,
     required String safetyNoteBn,
   }) async {
     final response = await _client.put('/expert/knowledge', body: {
-      // `diseaseId` carries the chunk id from the editor; the server keys on it.
-      'chunk_id': diseaseId,
+      'chunk_id': chunkId,
       'protocol_bn': protocolBn,
       'source': source,
       'safety_note_bn': safetyNoteBn,

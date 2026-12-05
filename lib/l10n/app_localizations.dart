@@ -2005,6 +2005,12 @@ abstract class AppL10n {
   /// **'একটি অর্ডারে একই বিক্রেতার পণ্য থাকতে হবে।'**
   String get orderOneVendorOnly;
 
+  /// Which of the four delivery steps the order is on.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধাপ {current}/{total}'**
+  String orderStepProgress(int current, int total);
+
   /// No description provided for @marketAllCategories.
   ///
   /// In bn, this message translates to:
@@ -3145,6 +3151,12 @@ abstract class AppL10n {
   /// **'চিকিৎসার ধাপ'**
   String get expertKnowledgeProtocol;
 
+  /// No description provided for @expertProtocolTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'চিকিৎসার ধাপ অন্তত ২০ অক্ষরে লিখুন।'**
+  String get expertProtocolTooShort;
+
   /// No description provided for @expertKnowledgeSource.
   ///
   /// In bn, this message translates to:
@@ -3883,23 +3895,41 @@ abstract class AppL10n {
   /// **'আপনার দোকান অনুমোদনের অপেক্ষায়। পণ্য প্রস্তুত করতে পারেন, তবে লাইসেন্স যাচাই না হলে কিছু প্রকাশ হবে না।'**
   String get vendorReviewPending;
 
-  /// No description provided for @vendorPhotoLink.
+  /// No description provided for @vendorPhotoUpload.
   ///
   /// In bn, this message translates to:
-  /// **'ছবির লিংক'**
-  String get vendorPhotoLink;
+  /// **'ছবি আপলোড করুন'**
+  String get vendorPhotoUpload;
+
+  /// No description provided for @vendorPhotoChange.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি বদলান'**
+  String get vendorPhotoChange;
+
+  /// No description provided for @vendorPhotoUploading.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি আপলোড হচ্ছে…'**
+  String get vendorPhotoUploading;
 
   /// No description provided for @vendorPhotoHint.
   ///
   /// In bn, this message translates to:
-  /// **'https://… (ঐচ্ছিক)'**
+  /// **'গ্যালারি থেকে ছবি নিন · সর্বোচ্চ ৫ মেগাবাইট · JPG, PNG বা WebP'**
   String get vendorPhotoHint;
 
-  /// No description provided for @vendorPhotoSoon.
+  /// No description provided for @vendorPhotoTooLarge.
   ///
   /// In bn, this message translates to:
-  /// **'ক্যামেরা আপলোড ব্যাকএন্ড এলে আসবে; এখন লিংক দিয়ে প্রিভিউ দেখা যায়।'**
-  String get vendorPhotoSoon;
+  /// **'ছবিটি ৫ মেগাবাইটের কম হতে হবে।'**
+  String get vendorPhotoTooLarge;
+
+  /// No description provided for @vendorPhotoFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।'**
+  String get vendorPhotoFailed;
 
   /// No description provided for @vendorPhotoRemove.
   ///
@@ -3997,17 +4027,35 @@ abstract class AppL10n {
   /// **'শিরোনাম'**
   String get expertArticleTitle;
 
+  /// No description provided for @expertTitleTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'শিরোনাম অন্তত ৫ অক্ষরের হতে হবে।'**
+  String get expertTitleTooShort;
+
   /// No description provided for @expertArticleSummary.
   ///
   /// In bn, this message translates to:
   /// **'এক লাইনের সারসংক্ষেপ'**
   String get expertArticleSummary;
 
+  /// No description provided for @expertSummaryTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'সারসংক্ষেপ অন্তত ১০ অক্ষরের হতে হবে।'**
+  String get expertSummaryTooShort;
+
   /// No description provided for @expertArticleBody.
   ///
   /// In bn, this message translates to:
   /// **'পুরো লেখা'**
   String get expertArticleBody;
+
+  /// No description provided for @expertBodyTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুরো লেখা অন্তত ২০ অক্ষরের হতে হবে।'**
+  String get expertBodyTooShort;
 
   /// No description provided for @expertArticleCrop.
   ///
@@ -4618,7 +4666,7 @@ abstract class AppL10n {
   /// No description provided for @adminMonitorSubtitle.
   ///
   /// In bn, this message translates to:
-  /// **'অর্ডার, ক্যাটালগ ও প্রকাশিত কনটেন্ট — না বলা পর্যন্ত শুধু দেখা।'**
+  /// **'সব দোকানের অর্ডার আর ক্যাটালগ — শুধু দেখা।'**
   String get adminMonitorSubtitle;
 
   /// No description provided for @adminOrders.
@@ -4732,7 +4780,7 @@ abstract class AppL10n {
   /// No description provided for @adminSystemSubtitle.
   ///
   /// In bn, this message translates to:
-  /// **'প্ল্যাটফর্ম সেটিংস, সোর্স, লগ আর আপনার অ্যাকাউন্ট।'**
+  /// **'লগ, বিক্রেতা অনুমোদন আর আপনার অ্যাকাউন্ট।'**
   String get adminSystemSubtitle;
 
   /// No description provided for @adminSettings.

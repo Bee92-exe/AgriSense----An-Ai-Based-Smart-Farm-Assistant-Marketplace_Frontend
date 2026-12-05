@@ -1187,8 +1187,11 @@ class _KnowledgeSheetState extends ConsumerState<_KnowledgeSheet> {
             controller: _protocol,
             label: l.expertKnowledgeProtocol,
             maxLines: 6,
-            validator: (v) =>
-                (v ?? '').trim().isEmpty ? l.vendorFieldRequired : null,
+            // The server needs 20 characters to re-embed the chunk; failing
+            // here says why, instead of a generic request error.
+            validator: (v) => (v ?? '').trim().runes.length < 20
+                ? l.expertProtocolTooShort
+                : null,
           ),
           StaffField(
             controller: _source,
@@ -1226,7 +1229,7 @@ class _KnowledgeSheetState extends ConsumerState<_KnowledgeSheet> {
     setState(() => _saving = true);
     try {
       await ref.read(expertRepositoryProvider).saveKnowledge(
-            diseaseId: widget.entry.diseaseId,
+            chunkId: widget.entry.chunkId,
             protocolBn: _protocol.text.trim(),
             source: _source.text.trim(),
             safetyNoteBn: _safety.text.trim(),

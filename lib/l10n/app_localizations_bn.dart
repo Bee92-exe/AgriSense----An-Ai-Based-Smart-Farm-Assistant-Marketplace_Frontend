@@ -1011,6 +1011,11 @@ class AppL10nBn extends AppL10n {
   String get orderOneVendorOnly => 'একটি অর্ডারে একই বিক্রেতার পণ্য থাকতে হবে।';
 
   @override
+  String orderStepProgress(int current, int total) {
+    return 'ধাপ $current/$total';
+  }
+
+  @override
   String get marketAllCategories => 'সব ধরনের';
 
   @override
@@ -1615,6 +1620,9 @@ class AppL10nBn extends AppL10n {
   String get expertKnowledgeProtocol => 'চিকিৎসার ধাপ';
 
   @override
+  String get expertProtocolTooShort => 'চিকিৎসার ধাপ অন্তত ২০ অক্ষরে লিখুন।';
+
+  @override
   String get expertKnowledgeSource => 'সূত্র (BRRI, DAE…)';
 
   @override
@@ -2018,14 +2026,23 @@ class AppL10nBn extends AppL10n {
       'আপনার দোকান অনুমোদনের অপেক্ষায়। পণ্য প্রস্তুত করতে পারেন, তবে লাইসেন্স যাচাই না হলে কিছু প্রকাশ হবে না।';
 
   @override
-  String get vendorPhotoLink => 'ছবির লিংক';
+  String get vendorPhotoUpload => 'ছবি আপলোড করুন';
 
   @override
-  String get vendorPhotoHint => 'https://… (ঐচ্ছিক)';
+  String get vendorPhotoChange => 'ছবি বদলান';
 
   @override
-  String get vendorPhotoSoon =>
-      'ক্যামেরা আপলোড ব্যাকএন্ড এলে আসবে; এখন লিংক দিয়ে প্রিভিউ দেখা যায়।';
+  String get vendorPhotoUploading => 'ছবি আপলোড হচ্ছে…';
+
+  @override
+  String get vendorPhotoHint =>
+      'গ্যালারি থেকে ছবি নিন · সর্বোচ্চ ৫ মেগাবাইট · JPG, PNG বা WebP';
+
+  @override
+  String get vendorPhotoTooLarge => 'ছবিটি ৫ মেগাবাইটের কম হতে হবে।';
+
+  @override
+  String get vendorPhotoFailed => 'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
   String get vendorPhotoRemove => 'ছবি সরান';
@@ -2081,10 +2098,19 @@ class AppL10nBn extends AppL10n {
   String get expertArticleTitle => 'শিরোনাম';
 
   @override
+  String get expertTitleTooShort => 'শিরোনাম অন্তত ৫ অক্ষরের হতে হবে।';
+
+  @override
   String get expertArticleSummary => 'এক লাইনের সারসংক্ষেপ';
 
   @override
+  String get expertSummaryTooShort => 'সারসংক্ষেপ অন্তত ১০ অক্ষরের হতে হবে।';
+
+  @override
   String get expertArticleBody => 'পুরো লেখা';
+
+  @override
+  String get expertBodyTooShort => 'পুরো লেখা অন্তত ২০ অক্ষরের হতে হবে।';
 
   @override
   String get expertArticleCrop => 'ফসল';
@@ -2428,7 +2454,7 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get adminMonitorSubtitle =>
-      'অর্ডার, ক্যাটালগ ও প্রকাশিত কনটেন্ট — না বলা পর্যন্ত শুধু দেখা।';
+      'সব দোকানের অর্ডার আর ক্যাটালগ — শুধু দেখা।';
 
   @override
   String get adminOrders => 'অর্ডার';
@@ -2488,8 +2514,7 @@ class AppL10nBn extends AppL10n {
   String get adminSystem => 'সিস্টেম';
 
   @override
-  String get adminSystemSubtitle =>
-      'প্ল্যাটফর্ম সেটিংস, সোর্স, লগ আর আপনার অ্যাকাউন্ট।';
+  String get adminSystemSubtitle => 'লগ, বিক্রেতা অনুমোদন আর আপনার অ্যাকাউন্ট।';
 
   @override
   String get adminSettings => 'প্ল্যাটফর্ম সেটিংস';

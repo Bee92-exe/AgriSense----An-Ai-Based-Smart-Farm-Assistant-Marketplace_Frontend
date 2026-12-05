@@ -242,11 +242,21 @@ Future<String?> askStaffReason(
 /// generic retry line rather than inventing a cause.
 String staffErrorText(Object error, AppL10n l) {
   final key = error is ApiException ? error.messageKey : null;
-  return switch (key) {
+  final mapped = switch (key) {
     'vendorBlockedBody' => l.vendorBlockedBody,
     'vendorInvalidTransition' => l.vendorInvalidTransition,
-    _ => l.stateErrorBody,
+    _ => null,
   };
+  if (mapped != null) return mapped;
+
+  // The backend already localises its refusal, and it knows why it said no — a
+  // form that failed its minimum length said so, but this function used to drop
+  // that text and show "something went wrong", which read as a broken button.
+  if (error is ApiException) {
+    final server = error.message(l.localeName);
+    if (server.isNotEmpty) return server;
+  }
+  return l.stateErrorBody;
 }
 
 /// A labelled text field with the app's field rhythm. `maxLines` above one

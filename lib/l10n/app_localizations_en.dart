@@ -1017,6 +1017,11 @@ class AppL10nEn extends AppL10n {
       'An order can only contain products from one vendor.';
 
   @override
+  String orderStepProgress(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
   String get marketAllCategories => 'All categories';
 
   @override
@@ -1622,6 +1627,10 @@ class AppL10nEn extends AppL10n {
   String get expertKnowledgeProtocol => 'Treatment protocol';
 
   @override
+  String get expertProtocolTooShort =>
+      'Write at least 20 characters for the protocol.';
+
+  @override
   String get expertKnowledgeSource => 'Source (BRRI, DAE…)';
 
   @override
@@ -2029,14 +2038,23 @@ class AppL10nEn extends AppL10n {
       'Your shop is in the approval queue. You can prepare listings, but nothing goes live until an admin verifies the licence.';
 
   @override
-  String get vendorPhotoLink => 'Photo link';
+  String get vendorPhotoUpload => 'Upload a photo';
 
   @override
-  String get vendorPhotoHint => 'https://… (optional)';
+  String get vendorPhotoChange => 'Change photo';
 
   @override
-  String get vendorPhotoSoon =>
-      'Upload from the camera arrives with the backend; a link previews now.';
+  String get vendorPhotoUploading => 'Uploading photo…';
+
+  @override
+  String get vendorPhotoHint =>
+      'Pick from the gallery · 5 MB max · JPG, PNG or WebP';
+
+  @override
+  String get vendorPhotoTooLarge => 'The photo must be 5 MB or smaller.';
+
+  @override
+  String get vendorPhotoFailed => 'The photo could not be uploaded. Try again.';
 
   @override
   String get vendorPhotoRemove => 'Remove photo';
@@ -2092,10 +2110,21 @@ class AppL10nEn extends AppL10n {
   String get expertArticleTitle => 'Title';
 
   @override
+  String get expertTitleTooShort => 'The title must be at least 5 characters.';
+
+  @override
   String get expertArticleSummary => 'One-line summary';
 
   @override
+  String get expertSummaryTooShort =>
+      'The summary must be at least 10 characters.';
+
+  @override
   String get expertArticleBody => 'Full article';
+
+  @override
+  String get expertBodyTooShort =>
+      'The article must be at least 20 characters.';
 
   @override
   String get expertArticleCrop => 'Crop';
@@ -2440,7 +2469,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get adminMonitorSubtitle =>
-      'Orders, catalogue and published content — read-only unless noted.';
+      'Orders and catalogue across every shop — read-only.';
 
   @override
   String get adminOrders => 'Orders';
@@ -2500,8 +2529,7 @@ class AppL10nEn extends AppL10n {
   String get adminSystem => 'System';
 
   @override
-  String get adminSystemSubtitle =>
-      'Platform switches, sources, logs and your account.';
+  String get adminSystemSubtitle => 'Logs, vendor approvals and your account.';
 
   @override
   String get adminSettings => 'Platform settings';
