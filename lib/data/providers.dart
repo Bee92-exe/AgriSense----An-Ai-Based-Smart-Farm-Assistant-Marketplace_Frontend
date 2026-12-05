@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/providers/settings_provider.dart';
 import 'local/diagnosis_queue.dart';
+import 'models/app_notification.dart';
 import 'models/product.dart';
 import 'local/pending_diagnosis_store.dart';
 import 'mock/mock_article_repository.dart';
 import 'mock/mock_ops_repositories.dart';
 import 'mock/mock_produce_repository.dart';
 import 'mock/mock_repositories.dart';
+import 'mock/mock_notification_repository.dart';
 import 'remote/api_client.dart';
 import 'remote/remote_admin_repository.dart';
 import 'remote/remote_article_repository.dart';
@@ -19,6 +21,7 @@ import 'remote/remote_crop_repository.dart';
 import 'remote/remote_diagnosis_repository.dart';
 import 'remote/remote_expert_repository.dart';
 import 'remote/remote_market_repository.dart';
+import 'remote/remote_notification_repository.dart';
 import 'remote/remote_news_repository.dart';
 import 'remote/remote_produce_repository.dart';
 import 'remote/remote_vendor_repository.dart';
@@ -34,6 +37,7 @@ import 'repositories/diagnosis_repository.dart';
 import 'repositories/expert_repository.dart';
 import 'repositories/expert_review_repository.dart';
 import 'repositories/market_repository.dart';
+import 'repositories/notification_repository.dart';
 import 'repositories/news_repository.dart';
 import 'repositories/produce_repository.dart';
 import 'models/produce.dart';
@@ -216,3 +220,17 @@ final adminRepositoryProvider = Provider<AdminRepository>((ref) {
   }
   return RemoteAdminRepository(ref.watch(apiClientProvider));
 });
+
+/// The bell every role carries in its header.
+final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
+  if (ref.watch(useMockRepositoriesProvider)) {
+    return MockNotificationRepository();
+  }
+  return RemoteNotificationRepository(ref.watch(apiClientProvider));
+});
+
+/// Unread rows and the list itself, fetched together so the badge and the sheet
+/// cannot disagree about what is new.
+final notificationsProvider = FutureProvider<NotificationFeed>(
+  (ref) => ref.watch(notificationRepositoryProvider).list(),
+);

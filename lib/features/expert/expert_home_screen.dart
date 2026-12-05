@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
+import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/states.dart';
 import '../../data/models/growth.dart';
 import '../../data/models/ops.dart';
@@ -66,6 +67,10 @@ class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
         icon: Icons.school_rounded,
         onAvatarTap: () => tab.value = 4,
         actions: [
+          NotificationBell(
+            foreground: p.onPrimary,
+            background: p.onPrimary.withValues(alpha: 0.16),
+          ),
           IconButton(
             tooltip: l.expertWrite,
             onPressed: () => _write(context, ref),

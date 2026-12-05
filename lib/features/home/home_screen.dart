@@ -15,6 +15,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/big_action_tile.dart';
 import '../../core/widgets/living_field.dart';
+import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/states.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../data/models/diagnosis.dart';
@@ -354,6 +355,10 @@ class _Hero extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                // The farmer's bell sits in the hero, next to the two display
+                // toggles: their own header is where they look for news about
+                // their orders, questions and calls.
+                NotificationBell(foreground: sky.ink),
                 _SkyToggle(
                   icon: Icons.auto_awesome_rounded,
                   active: animated,

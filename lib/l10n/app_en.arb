@@ -1140,5 +1140,11 @@
   "produceSoldTo": "Sold to",
   "produceLotLifetime": "A lot leaves the auction three days after it is listed.",
   "produceFarmerLabel": "Farmer",
-  "produceMySales": "My sales"
+  "produceMySales": "My sales",
+  "diagnosisSlowTitle": "The server is taking longer than usual",
+  "diagnosisSlowBody": "The photo is safe. The result will appear here as soon as the server answers.",
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "Nothing new",
+  "notificationsEmptyBody": "Updates about orders, answers and calls appear here.",
+  "notificationMarkAllRead": "Mark all read"
 }

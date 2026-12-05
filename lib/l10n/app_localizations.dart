@@ -5250,6 +5250,42 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'বিক্রি হয়েছে'**
   String get produceMySales;
+
+  /// No description provided for @diagnosisSlowTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সার্ভার একটু ধীরে সাড়া দিচ্ছে'**
+  String get diagnosisSlowTitle;
+
+  /// No description provided for @diagnosisSlowBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবিটি নষ্ট হয়নি। সার্ভার উত্তর দিলেই ফলাফল এখানে দেখা যাবে।'**
+  String get diagnosisSlowBody;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিজ্ঞপ্তি'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন কিছু নেই'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'অর্ডার, উত্তর আর যোগাযোগের খবর এখানে দেখা যাবে।'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @notificationMarkAllRead.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব পড়া হয়েছে'**
+  String get notificationMarkAllRead;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

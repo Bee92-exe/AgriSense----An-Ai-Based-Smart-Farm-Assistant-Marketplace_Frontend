@@ -1206,5 +1206,11 @@
   "produceSoldTo": "বিক্রি হয়েছে",
   "produceLotLifetime": "নিলামে তোলার তিন দিন পর ফসলটি নিজে থেকে সরে যাবে।",
   "produceFarmerLabel": "কৃষক",
-  "produceMySales": "বিক্রি হয়েছে"
+  "produceMySales": "বিক্রি হয়েছে",
+  "diagnosisSlowTitle": "সার্ভার একটু ধীরে সাড়া দিচ্ছে",
+  "diagnosisSlowBody": "ছবিটি নষ্ট হয়নি। সার্ভার উত্তর দিলেই ফলাফল এখানে দেখা যাবে।",
+  "notificationsTitle": "বিজ্ঞপ্তি",
+  "notificationsEmpty": "নতুন কিছু নেই",
+  "notificationsEmptyBody": "অর্ডার, উত্তর আর যোগাযোগের খবর এখানে দেখা যাবে।",
+  "notificationMarkAllRead": "সব পড়া হয়েছে"
 }

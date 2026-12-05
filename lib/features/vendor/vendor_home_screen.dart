@@ -11,6 +11,7 @@ import '../../core/utils/labels.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
+import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/states.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/growth.dart';
@@ -76,6 +77,10 @@ class VendorHomeScreen extends ConsumerWidget {
         icon: Icons.storefront_rounded,
         onAvatarTap: () => tab.value = 4,
         actions: [
+          NotificationBell(
+            foreground: p.onPrimary,
+            background: p.onPrimary.withValues(alpha: 0.16),
+          ),
           IconButton(
             tooltip: l.actionRetry,
             onPressed: () {

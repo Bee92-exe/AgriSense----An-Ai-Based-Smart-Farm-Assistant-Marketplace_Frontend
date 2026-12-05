@@ -2772,4 +2772,24 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get produceMySales => 'My sales';
+
+  @override
+  String get diagnosisSlowTitle => 'The server is taking longer than usual';
+
+  @override
+  String get diagnosisSlowBody =>
+      'The photo is safe. The result will appear here as soon as the server answers.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'Nothing new';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Updates about orders, answers and calls appear here.';
+
+  @override
+  String get notificationMarkAllRead => 'Mark all read';
 }

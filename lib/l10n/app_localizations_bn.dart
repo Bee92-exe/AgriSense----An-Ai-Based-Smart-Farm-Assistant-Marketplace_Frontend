@@ -2756,4 +2756,24 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get produceMySales => 'বিক্রি হয়েছে';
+
+  @override
+  String get diagnosisSlowTitle => 'সার্ভার একটু ধীরে সাড়া দিচ্ছে';
+
+  @override
+  String get diagnosisSlowBody =>
+      'ছবিটি নষ্ট হয়নি। সার্ভার উত্তর দিলেই ফলাফল এখানে দেখা যাবে।';
+
+  @override
+  String get notificationsTitle => 'বিজ্ঞপ্তি';
+
+  @override
+  String get notificationsEmpty => 'নতুন কিছু নেই';
+
+  @override
+  String get notificationsEmptyBody =>
+      'অর্ডার, উত্তর আর যোগাযোগের খবর এখানে দেখা যাবে।';
+
+  @override
+  String get notificationMarkAllRead => 'সব পড়া হয়েছে';
 }
