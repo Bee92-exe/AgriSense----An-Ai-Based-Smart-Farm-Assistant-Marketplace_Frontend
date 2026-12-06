@@ -2833,4 +2833,26 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get vendorPhotoFailed => 'The photo could not be uploaded. Try again.';
+
+  @override
+  String get produceLiveTab => 'Live auction';
+
+  @override
+  String get produceHistoryTab => 'Auction history';
+
+  @override
+  String get produceSoldPrice => 'Sold price';
+
+  @override
+  String get produceBidClosed => 'Bidding is closed';
+
+  @override
+  String get produceHistoryEmpty => 'Nothing here yet';
+
+  @override
+  String get produceHistoryEmptyBody =>
+      'Lots that sold or ran out of time move here a day later.';
+
+  @override
+  String get produceSoldOn => 'Sold';
 }

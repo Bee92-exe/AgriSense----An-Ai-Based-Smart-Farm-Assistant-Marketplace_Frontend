@@ -2814,4 +2814,26 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get vendorPhotoFailed => 'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get produceLiveTab => 'চলমান নিলাম';
+
+  @override
+  String get produceHistoryTab => 'নিলাম ইতিহাস';
+
+  @override
+  String get produceSoldPrice => 'বিক্রির দাম';
+
+  @override
+  String get produceBidClosed => 'দাম দেওয়ার সময় নেই';
+
+  @override
+  String get produceHistoryEmpty => 'ইতিহাসে এখনো কিছু নেই';
+
+  @override
+  String get produceHistoryEmptyBody =>
+      'বিক্রি হওয়া বা সময় শেষ হওয়া ফসল একদিন পর এখানে আসবে।';
+
+  @override
+  String get produceSoldOn => 'বিক্রি';
 }

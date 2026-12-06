@@ -1158,5 +1158,12 @@
   "vendorPhotoChange": "Change photo",
   "vendorPhotoUploading": "Uploading photo…",
   "vendorPhotoTooLarge": "The photo must be 5 MB or smaller.",
-  "vendorPhotoFailed": "The photo could not be uploaded. Try again."
+  "vendorPhotoFailed": "The photo could not be uploaded. Try again.",
+  "produceLiveTab": "Live auction",
+  "produceHistoryTab": "Auction history",
+  "produceSoldPrice": "Sold price",
+  "produceBidClosed": "Bidding is closed",
+  "produceHistoryEmpty": "Nothing here yet",
+  "produceHistoryEmptyBody": "Lots that sold or ran out of time move here a day later.",
+  "produceSoldOn": "Sold"
 }

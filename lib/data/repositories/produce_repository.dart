@@ -7,8 +7,12 @@ import '../models/produce.dart';
 /// session. The server owns every rule (session hours, the 60-second window,
 /// expiry), so this interface has no clock of its own.
 abstract interface class ProduceRepository {
-  /// The session in progress and every lot still in it.
+  /// The session in progress, the lots still open, and the day's sales.
   Future<ProduceFeed> auction();
+
+  /// Lots that have left the live grid: sold more than a day ago, expired, or
+  /// withdrawn.
+  Future<List<CropLot>> auctionHistory();
 
   /// The signed-in farmer's own lots, any status.
   Future<ProduceFeed> myLots();
