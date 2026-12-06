@@ -213,29 +213,67 @@ class ServerTtsSpeaker implements Speaker {
   }
 
   /// Splits on Bangla/English sentence ends, never inside a sentence.
+  ///
+  /// A period between digits is a decimal point, not a sentence end, so `২.৫`
+  /// stays whole. Periods were missing from the separator set entirely, which
+  /// made a period-separated answer one enormous "sentence".
   static List<String> _chunks(String text) {
     final sentences = text
-        .split(RegExp(r'[।!?\n]+'))
+        .split(RegExp(r'[।!?\n]+|(?<!\d)\.(?!\d)'))
         .map((part) => part.trim())
         .where((part) => part.isNotEmpty);
 
     final chunks = <String>[];
     var buffer = '';
     for (final sentence in sentences) {
-      final piece = sentence.length > _chunkChars
-          ? sentence.substring(0, _chunkChars)
-          : sentence;
-      if (buffer.isEmpty) {
-        buffer = piece;
-      } else if (buffer.length + piece.length + 2 <= _chunkChars) {
-        buffer = '$buffer। $piece';
-      } else {
-        chunks.add(buffer);
-        buffer = piece;
+      for (final piece in _splitLong(sentence)) {
+        if (buffer.isEmpty) {
+          buffer = piece;
+        } else if (buffer.length + piece.length + 2 <= _chunkChars) {
+          buffer = '$buffer। $piece';
+        } else {
+          chunks.add(buffer);
+          buffer = piece;
+        }
       }
     }
     if (buffer.isNotEmpty) chunks.add(buffer);
     return chunks.isEmpty ? <String>[text.trim()] : chunks;
+  }
+
+  /// A sentence longer than a chunk is broken on spaces, not cut.
+  ///
+  /// The old code took `substring(0, _chunkChars)` and dropped the rest, so an
+  /// answer that used periods as sentence ends lost everything after the first
+  /// five hundred characters. Only a single word longer than the limit is cut.
+  static List<String> _splitLong(String sentence) {
+    if (sentence.length <= _chunkChars) return <String>[sentence];
+
+    final pieces = <String>[];
+    var buffer = '';
+    for (final word in sentence.split(' ')) {
+      if (word.length > _chunkChars) {
+        if (buffer.isNotEmpty) {
+          pieces.add(buffer);
+          buffer = '';
+        }
+        for (var i = 0; i < word.length; i += _chunkChars) {
+          final end = i + _chunkChars < word.length ? i + _chunkChars : word.length;
+          pieces.add(word.substring(i, end));
+        }
+        continue;
+      }
+      if (buffer.isEmpty) {
+        buffer = word;
+      } else if (buffer.length + 1 + word.length <= _chunkChars) {
+        buffer = '$buffer $word';
+      } else {
+        pieces.add(buffer);
+        buffer = word;
+      }
+    }
+    if (buffer.isNotEmpty) pieces.add(buffer);
+    return pieces.isEmpty ? <String>[sentence] : pieces;
   }
 }
 

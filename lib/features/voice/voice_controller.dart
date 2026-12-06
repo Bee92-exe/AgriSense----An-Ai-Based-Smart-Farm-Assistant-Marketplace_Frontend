@@ -174,8 +174,15 @@ class VoiceController extends Notifier<VoiceState> {
       await recognizer.start(
         listenFor: listeningWindow,
         onHeard: (heard) {
-          if (state is! VoiceListening) return;
-          state = VoiceListening(level: 0, heard: heard.text);
+          final current = state;
+          // A transcript that arrives after the safety timer still counts. The
+          // timer exists to stop the sheet spinning when the plugin never
+          // reports back — not to throw away a phrase that was already on its
+          // way. This used to drop exactly the slow-but-valid commands.
+          if (current is! VoiceListening && current is! VoiceClarifying) return;
+          if (current is VoiceListening) {
+            state = VoiceListening(level: 0, heard: heard.text);
+          }
           if (heard.isFinal && heard.text.trim().isNotEmpty) {
             unawaited(_interpret(heard.text));
           }
