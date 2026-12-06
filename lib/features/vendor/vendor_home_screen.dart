@@ -190,11 +190,6 @@ class VendorHomeScreen extends ConsumerWidget {
                 label: l.vendorCustomerBook,
                 onTap: () => tab.value = 3,
               ),
-              StaffActionTile(
-                icon: Icons.people_alt_rounded,
-                label: l.vendorCustomerBook,
-                onTap: () => tab.value = 3,
-              ),
             ],
           ),
           const SizedBox(height: Space.lg),

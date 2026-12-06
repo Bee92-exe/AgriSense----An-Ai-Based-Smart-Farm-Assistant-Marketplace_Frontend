@@ -122,7 +122,13 @@ class _NotificationsSheetState extends ConsumerState<_NotificationsSheet> {
     // The feed is autoDispose and the bell watches it too, so without this the
     // sheet could open on a list fetched when the header first built — empty,
     // and never showing anything that arrived since.
-    ref.invalidate(notificationsProvider);
+    //
+    // Deferred by a frame: invalidating during `initState` rebuilds the header
+    // that is still mounted above this sheet, which Flutter asserts on as a
+    // provider change during build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(notificationsProvider);
+    });
   }
 
   @override

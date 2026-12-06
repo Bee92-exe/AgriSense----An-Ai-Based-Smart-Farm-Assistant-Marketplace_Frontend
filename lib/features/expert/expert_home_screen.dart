@@ -1516,7 +1516,13 @@ class _ExpertConsultationsScreenState
                   for (final booking in data.bookings)
                     Padding(
                       padding: const EdgeInsets.only(bottom: Space.xs),
-                      child: _BookingCard(booking: booking),
+                      // Keyed by the booking: the desk reloads and reorders,
+                      // and an unkeyed row would let one booking inherit the
+                      // previous one's state.
+                      child: _BookingCard(
+                        key: ValueKey(booking.id),
+                        booking: booking,
+                      ),
                     ),
               ],
               const SizedBox(height: Space.lg),
@@ -1617,7 +1623,7 @@ class _PlanCard extends ConsumerWidget {
 }
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard({required this.booking});
+  const _BookingCard({super.key, required this.booking});
 
   final ConsultationBooking booking;
 
@@ -1786,8 +1792,17 @@ class _PeerCard extends ConsumerWidget {
             tone:
                 peer.connected ? AppButtonTone.quiet : AppButtonTone.secondary,
             onPressed: () async {
-              await ref.read(expertRepositoryProvider).toggleConnect(peer.id);
-              ref.invalidate(expertDeskProvider);
+              // The request can fail, and a button that simply does nothing
+              // leaves the expert unable to tell that from a tap that missed.
+              try {
+                await ref.read(expertRepositoryProvider).toggleConnect(peer.id);
+                ref.invalidate(expertDeskProvider);
+              } catch (error) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(staffErrorText(error, l))),
+                );
+              }
             },
           ),
         ],
