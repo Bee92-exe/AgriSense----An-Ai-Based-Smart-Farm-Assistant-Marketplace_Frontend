@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/viz/trend_chart.dart';
+import '../../core/viz/viz_kit.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/states.dart';
 import '../../data/providers.dart';
@@ -16,6 +18,21 @@ import '../../l10n/app_localizations.dart';
 /// wearing a "sample data" label. A dashboard should not carry a chart nobody
 /// can trust, so it reads the live listing feed instead — every bar is a real
 /// price from a real shop, and the line underneath says which feed it is.
+/// Width a price needs at the reader's text scale. The bar labels use 16sp,
+/// which is 21sp at 1.3x; a fixed card-width breakpoint misses that.
+double _measurePrice(BuildContext context, String text) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: context.texts.labelSmall?.copyWith(fontWeight: FontWeight.w800),
+    ),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+    textDirection: Directionality.of(context),
+  )..layout();
+  return painter.width;
+}
+
 class MarketWatchCard extends ConsumerWidget {
   const MarketWatchCard({super.key});
 
@@ -51,116 +68,90 @@ class MarketWatchCard extends ConsumerWidget {
               }
 
               final rows = listed.take(_maxRows).toList();
-              // Scaled to the most expensive of the shown rows, not to the whole
-              // catalogue: one outlier would flatten every other bar into a stub.
-              final ceiling = rows.fold<int>(
-                0,
-                (top, item) => item.price > top ? item.price : top,
-              );
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final product in rows)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: Space.xs),
-                      child: _PriceBar(
-                        name: product.label(locale),
-                        shop: product.vendor.shopName,
-                        price: product.price,
-                        fraction: ceiling == 0 ? 0 : product.price / ceiling,
+              return LayoutBuilder(
+                builder: (context, box) {
+                  // Four price labels over four bars leave ~69dp each on a
+                  // 320dp phone. Measure the widest scaled price against the
+                  // width of one bar: at 1.3x, 12,000 taka needs ~108dp, so a
+                  // fixed 360dp breakpoint would clip it. When it will not fit,
+                  // the bars keep their captions and a full-width legend carries
+                  // every exact price.
+                  final f = AppFormat.of(context);
+                  var widest = 0.0;
+                  for (final product in rows) {
+                    final width = _measurePrice(context, f.taka(product.price));
+                    if (width > widest) widest = width;
+                  }
+                  final perBar = (box.maxWidth - 3 * Space.xs) / rows.length;
+                  final narrow = perBar < widest + 4;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      VizBarChart(
+                        points: [
+                          for (final product in rows)
+                            VizPoint(
+                              product.label(locale),
+                              product.price.toDouble(),
+                              caption: product.vendor.shopName,
+                            ),
+                        ],
+                        // The dearest listing is the one worth knowing, so it
+                        // gets the filled bar and the others stay tinted.
+                        selectedIndex: rows.length - 1,
+                        accent: p.harvest,
+                        height: 130,
+                        labelMaxLines: 2,
+                        showAllValues: !narrow,
+                        valueLabel: narrow
+                            ? null
+                            : (point) => AppFormat.of(
+                                context,
+                              ).taka(point.value.round()),
+                        emptyLabel: l.dashNoListings,
                       ),
-                    ),
-                  Text(
-                    l.dashMarketWatchHint,
-                    style: context.texts.labelSmall
-                        ?.copyWith(color: p.onSurfaceMuted),
-                  ),
-                ],
+                      if (narrow) ...[
+                        const SizedBox(height: Space.xs),
+                        for (final product in rows)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: Space.xxs),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    product.label(locale),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.texts.bodySmall,
+                                  ),
+                                ),
+                                const SizedBox(width: Space.xs),
+                                Text(
+                                  AppFormat.of(context).taka(product.price),
+                                  style: context.texts.bodySmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                      const SizedBox(height: Space.xs),
+                      Text(
+                        l.dashMarketWatchHint,
+                        style: context.texts.labelSmall?.copyWith(
+                          color: p.onSurfaceMuted,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               );
             },
           ),
         ],
       ),
-    );
-  }
-}
-
-/// One listing: what it is, who sells it, and how it compares on price.
-class _PriceBar extends StatelessWidget {
-  const _PriceBar({
-    required this.name,
-    required this.shop,
-    required this.price,
-    required this.fraction,
-  });
-
-  final String name;
-  final String shop;
-  final int price;
-
-  /// This listing's price against the dearest of the rows shown, 0–1.
-  final double fraction;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-
-    return Row(
-      children: [
-        Expanded(
-          flex: 5,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.texts.bodySmall,
-              ),
-              Text(
-                shop,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.texts.labelSmall
-                    ?.copyWith(color: p.onSurfaceMuted),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: Space.xs),
-        Expanded(
-          flex: 3,
-          child: Container(
-            height: 10,
-            alignment: Alignment.centerLeft,
-            decoration: BoxDecoration(
-              color: p.surfaceSunken,
-              borderRadius: Radii.chipAll,
-              border: Border.all(color: p.outline, width: p.borderWidth),
-            ),
-            child: FractionallySizedBox(
-              widthFactor: fraction.clamp(0.02, 1.0),
-              child: Container(
-                height: 10,
-                decoration: BoxDecoration(
-                  color: p.harvest,
-                  borderRadius: Radii.chipAll,
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: Space.xs),
-        Text(
-          AppFormat.of(context).taka(price),
-          style: context.texts.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
     );
   }
 }

@@ -2824,4 +2824,84 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get vendorPhotoFailed => 'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get vendorOrderTabOrders => 'দোকানের অর্ডার';
+
+  @override
+  String get vendorOrderTabAuction => 'নিলামে কেনা';
+
+  @override
+  String get vendorNoAuctionBody => 'নিলামে কিছু কিনলে এখানে দেখা যাবে।';
+
+  @override
+  String get dashSalesTitle => 'নিলামে বিক্রি';
+
+  @override
+  String get dashSalesEarned => 'মোট আয়';
+
+  @override
+  String get dashSalesMaund => 'মোট বিক্রি';
+
+  @override
+  String get dashSalesCount => 'টি লট';
+
+  @override
+  String get dashSalesLive => 'নিলামে আছে';
+
+  @override
+  String get dashSalesByDay => 'দিনভিত্তিক আয়';
+
+  @override
+  String get dashSalesEmpty => 'এখনো নিলামে কিছু বিক্রি হয়নি';
+
+  @override
+  String get dashSalesEmptyBody =>
+      'ফসল নিলামে দিলে বিক্রির হিসাব এখানে দেখা যাবে।';
+
+  @override
+  String get adminAuctionTitle => 'ফসলের নিলাম';
+
+  @override
+  String get adminAuctionLive => 'চলমান লট';
+
+  @override
+  String get adminAuctionSoldToday => 'আজ বিক্রি';
+
+  @override
+  String get adminAuctionValue => 'মোট মূল্য';
+
+  @override
+  String get adminAuctionWaiting => 'দামের অপেক্ষায়';
+
+  @override
+  String get adminAuctionNoSales => 'এখনো কোনো লট বিক্রি হয়নি।';
+
+  @override
+  String get adminAuctionRecent => 'সাম্প্রতিক নিলাম';
+
+  @override
+  String get produceLiveTab => 'চলমান নিলাম';
+
+  @override
+  String get produceHistoryTab => 'নিলাম ইতিহাস';
+
+  @override
+  String get produceSoldPrice => 'বিক্রির দাম';
+
+  @override
+  String get produceBidClosed => 'দাম দেওয়ার সময় নেই';
+
+  @override
+  String get produceHistoryEmpty => 'ইতিহাসে এখনো কিছু নেই';
+
+  @override
+  String get produceHistoryEmptyBody =>
+      'সময় শেষ হওয়া বা প্রত্যাহার করা ফসল সাথে সাথেই এখানে আসে; বিক্রি হওয়া ফসল একদিন গ্রিডে থাকে।';
+
+  @override
+  String get produceSoldOn => 'বিক্রি';
+
+  @override
+  String get actionRefresh => 'রিফ্রেশ করুন';
 }

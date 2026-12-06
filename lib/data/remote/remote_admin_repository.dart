@@ -164,6 +164,18 @@ class RemoteAdminRepository implements AdminRepository {
     return _mapList(data['orders'], Order.fromJson);
   }
 
+  /// The counters live under `auction` and the two lists beside it, so the
+  /// model is assembled here rather than mapped from one nested object.
+  @override
+  Future<AdminAuction> auction() async {
+    final data = await _api.get('/admin/auction');
+    return AdminAuction.fromJson({
+      ...(data['auction'] as Map<String, dynamic>? ?? const {}),
+      'recent_sales': data['recent_sales'] ?? const [],
+      'awaiting_bids': data['awaiting_bids'] ?? const [],
+    });
+  }
+
   @override
   Future<List<ManagedNewsSource>> sources() async {
     final data = await _api.get('/admin/sources');

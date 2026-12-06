@@ -46,9 +46,8 @@ class FarmerProduceScreen extends ConsumerWidget {
       ],
       child: feed.when(
         loading: () => const LoadingState(rows: 3),
-        error: (_, _) => ErrorState(
-          onRetry: () => ref.invalidate(myLotsProvider),
-        ),
+        error: (_, _) =>
+            ErrorState(onRetry: () => ref.invalidate(myLotsProvider)),
         data: (feed) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(myLotsProvider),
           child: ListView(
@@ -96,9 +95,13 @@ class _MyLotCardState extends ConsumerState<_MyLotCard> {
   Future<void> _withdraw() async {
     final l = AppL10n.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() => _working = true);
     try {
       await ref.read(produceRepositoryProvider).withdrawLot(widget.lot.id);
+      // The farmer may have left the screen while the request was in flight.
+      // The root container outlives it, so the home summary still refreshes.
+      container.invalidate(produceSummaryProvider);
       if (!mounted) return;
       ref.invalidate(myLotsProvider);
       messenger.showSnackBar(SnackBar(content: Text(l.produceWithdrawDone)));
@@ -247,6 +250,7 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
   Future<void> _save() async {
     final l = AppL10n.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     if (!(_form.currentState?.validate() ?? false)) return;
 
     setState(() {
@@ -264,6 +268,7 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
         district: _district.text.trim(),
         description: _description.text.trim(),
       );
+      container.invalidate(produceSummaryProvider);
 
       if (_photo != null) {
         try {
@@ -274,9 +279,7 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
           );
         } catch (_) {
           // The lot exists either way; a missing photo must not lose the listing.
-          messenger.showSnackBar(
-            SnackBar(content: Text(l.producePhotoFailed)),
-          );
+          messenger.showSnackBar(SnackBar(content: Text(l.producePhotoFailed)));
         }
       }
 
@@ -388,8 +391,9 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
                   TextFormField(
                     controller: _maunds,
                     enabled: !_saving,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
                       labelText: l.produceQuantityMaund,
                       suffixText: l.produceMaundUnit,
@@ -426,8 +430,9 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
                       labelText: l.produceDistrict,
                       counterText: '',
                     ),
-                    validator: (value) =>
-                        (value ?? '').trim().length < 2 ? l.produceDistrict : null,
+                    validator: (value) => (value ?? '').trim().length < 2
+                        ? l.produceDistrict
+                        : null,
                   ),
                   const SizedBox(height: Space.sm),
                   TextFormField(
@@ -463,8 +468,8 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
   }
 
   String _cropLabel(AppL10n l, CropType crop) => switch (crop) {
-        CropType.rice => l.diagnosisCropRice,
-        CropType.potato => l.diagnosisCropPotato,
-        CropType.tomato => l.diagnosisCropTomato,
-      };
+    CropType.rice => l.diagnosisCropRice,
+    CropType.potato => l.diagnosisCropPotato,
+    CropType.tomato => l.diagnosisCropTomato,
+  };
 }

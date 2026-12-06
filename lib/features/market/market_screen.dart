@@ -36,14 +36,22 @@ class MarketFilter extends Notifier<ProductQuery> {
 final marketFilterProvider =
     NotifierProvider<MarketFilter, ProductQuery>(MarketFilter.new);
 
-final productListProvider = FutureProvider<List<Product>>((ref) async {
+/// The shelf, re-read whenever the screen is opened.
+///
+/// autoDispose on purpose. The farmer shell routes each tab to its own page, so
+/// leaving the market unmounts this screen — but a kept-alive provider would
+/// still answer from the fetch it made before the farmer walked away, and a
+/// shop that restocked in the meantime would look exactly as it did. A vendor
+/// who raises stock has to see that on the farmer's screen without the farmer
+/// knowing to pull down.
+final productListProvider = FutureProvider.autoDispose<List<Product>>((ref) async {
   final query = ref.watch(marketFilterProvider);
   return ref.watch(marketRepositoryProvider).products(query: query);
 });
 
-final productCategoriesProvider = FutureProvider<List<String>>((ref) async {
-  return ref.watch(marketRepositoryProvider).categories();
-});
+final productCategoriesProvider = FutureProvider.autoDispose<List<String>>(
+  (ref) async => ref.watch(marketRepositoryProvider).categories(),
+);
 
 /// Haat_Bazar.
 ///
@@ -66,7 +74,15 @@ class MarketScreen extends ConsumerWidget {
       bottomNav: const FarmerNav(current: FarmerTab.market),
       fab: const FarmerMicFab(),
       ambience: AmbienceMood.market,
+      // Pull-to-refresh as well as the button: a farmer who has just been told
+      // "we restocked it" pulls the page down before looking for a control.
+      onRefresh: () => _refresh(ref),
       actions: [
+        IconButton(
+          tooltip: l.actionRefresh,
+          onPressed: () => _refresh(ref),
+          icon: const Icon(Icons.refresh_rounded),
+        ),
         // A farmer is a seller too: their own harvest lives one tap from the
         // shelf they shop on.
         IconButton(
@@ -137,7 +153,8 @@ class MarketScreen extends ConsumerWidget {
           const SizedBox(height: Space.md),
           async.when(
             loading: () => const LoadingState(rows: 4),
-            error: (_, _) => ErrorState(
+            error: (error, _) => ErrorState(
+              body: l.stateErrorBody,
               onRetry: () => ref.invalidate(productListProvider),
             ),
             data: (products) {
@@ -167,6 +184,21 @@ class MarketScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// Re-reads the shelf and the category chips.
+  ///
+  /// Awaits the list so the pull-to-refresh indicator stops when the answer
+  /// arrives rather than when the request was fired, and swallows the failure
+  /// because the error state below already renders it.
+  Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(productListProvider);
+    ref.invalidate(productCategoriesProvider);
+    try {
+      await ref.read(productListProvider.future);
+    } catch (_) {
+      // Rendered by the error state; this only ends the indicator.
+    }
   }
 
   /// Wire category to Bangla label. An unknown category falls back to its raw

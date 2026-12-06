@@ -84,11 +84,7 @@ class _VendorProductsScreenState extends ConsumerState<VendorProductsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               OpsFilters(
-                labels: [
-                  l.filterAll,
-                  l.vendorLowStock,
-                  l.vendorOutOfStock,
-                ],
+                labels: [l.filterAll, l.vendorLowStock, l.vendorOutOfStock],
                 index: _filter.index,
                 onChanged: (i) =>
                     setState(() => _filter = _StockFilter.values[i]),
@@ -128,9 +124,9 @@ class _VendorProductsScreenState extends ConsumerState<VendorProductsScreen> {
     );
     if (saved == true && mounted) {
       ref.invalidate(vendorDeskProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.vendorProductSaved)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.vendorProductSaved)));
     }
   }
 
@@ -160,15 +156,15 @@ class _VendorProductsScreenState extends ConsumerState<VendorProductsScreen> {
       await ref.read(vendorRepositoryProvider).deleteProduct(product.id);
       ref.invalidate(vendorDeskProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.vendorProductDeleted)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.vendorProductDeleted)));
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(staffErrorText(error, l))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(staffErrorText(error, l))));
       }
     }
   }
@@ -231,8 +227,9 @@ class _ProductCard extends ConsumerWidget {
                         Text(
                           '${l.productCategory(product.category)} · '
                           '${f.taka(product.price)}',
-                          style: context.texts.bodySmall
-                              ?.copyWith(color: p.onSurfaceMuted),
+                          style: context.texts.bodySmall?.copyWith(
+                            color: p.onSurfaceMuted,
+                          ),
                         ),
                       ],
                     ),
@@ -280,7 +277,10 @@ class _ProductCard extends ConsumerWidget {
                 children: [
                   TextButton.icon(
                     onPressed: onEdit,
-                    icon: const Icon(Icons.edit_rounded, size: Sizes.iconInline),
+                    icon: const Icon(
+                      Icons.edit_rounded,
+                      size: Sizes.iconInline,
+                    ),
                     label: Text(l.actionEdit),
                   ),
                   IconButton(
@@ -297,20 +297,16 @@ class _ProductCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _setStock(
-    BuildContext context,
-    WidgetRef ref,
-    int next,
-  ) async {
+  Future<void> _setStock(BuildContext context, WidgetRef ref, int next) async {
     final l = AppL10n.of(context);
     try {
       await ref.read(vendorRepositoryProvider).setStock(product.id, next);
       ref.invalidate(vendorDeskProvider);
     } catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(staffErrorText(error, l))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(staffErrorText(error, l))));
       }
     }
   }
@@ -448,10 +444,9 @@ class _PhotoFieldState extends ConsumerState<_PhotoField> {
 
       if (!mounted) return;
       _setUploading(true);
-      final url = await ref.read(vendorRepositoryProvider).uploadProductImage(
-            bytes: bytes,
-            filename: file.name,
-          );
+      final url = await ref
+          .read(vendorRepositoryProvider)
+          .uploadProductImage(bytes: bytes, filename: file.name);
       if (!mounted) return;
       widget.onChanged(url);
       _setUploading(false);
@@ -510,8 +505,8 @@ class _PhotoFieldState extends ConsumerState<_PhotoField> {
                   label: _uploading
                       ? l.vendorPhotoUploading
                       : url.isEmpty
-                          ? l.vendorPhotoUpload
-                          : l.vendorPhotoChange,
+                      ? l.vendorPhotoUpload
+                      : l.vendorPhotoChange,
                   icon: Icons.photo_camera_rounded,
                   tone: AppButtonTone.secondary,
                   isLoading: _uploading,
@@ -557,18 +552,21 @@ class _ProductSheet extends ConsumerStatefulWidget {
 
 class _ProductSheetState extends ConsumerState<_ProductSheet> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name =
-      TextEditingController(text: widget.product?.name ?? '');
-  late final TextEditingController _nameBn =
-      TextEditingController(text: widget.product?.nameBn ?? '');
+  late final TextEditingController _name = TextEditingController(
+    text: widget.product?.name ?? '',
+  );
+  late final TextEditingController _nameBn = TextEditingController(
+    text: widget.product?.nameBn ?? '',
+  );
   late final TextEditingController _price = TextEditingController(
     text: widget.product == null ? '' : widget.product!.price.toString(),
   );
   late final TextEditingController _stock = TextEditingController(
     text: widget.product == null ? '0' : widget.product!.stock.toString(),
   );
-  late final TextEditingController _description =
-      TextEditingController(text: widget.product?.description ?? '');
+  late final TextEditingController _description = TextEditingController(
+    text: widget.product?.description ?? '',
+  );
   String? _imageUrl;
   late String _category = widget.product?.category ?? 'seed';
   bool _saving = false;
@@ -675,7 +673,9 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
     final l = AppL10n.of(context);
     setState(() => _saving = true);
     try {
-      await ref.read(vendorRepositoryProvider).saveProduct(
+      await ref
+          .read(vendorRepositoryProvider)
+          .saveProduct(
             VendorProductDraft(
               id: widget.product?.id,
               name: _name.text.trim(),
@@ -695,15 +695,22 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(staffErrorText(error, l))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(staffErrorText(error, l))));
     }
   }
 }
 
 /// The vendor's order queue. Only valid transitions are offered, so the UI can
 /// never attempt one the server would refuse (API_SPEC §7).
+///
+/// Shop orders and auction wins are two different trades: one is a farmer
+/// buying from the shop and waiting on a delivery, the other is the shop buying
+/// a harvest at auction and waiting on nothing. They shared a page, which made
+/// the queue read as if the shop had twice as much to do. The farmer's own
+/// orders screen already split the same two lists with a chip pair, so this
+/// follows it rather than inventing a second pattern.
 class VendorOrdersScreen extends ConsumerStatefulWidget {
   const VendorOrdersScreen({super.key});
 
@@ -713,6 +720,9 @@ class VendorOrdersScreen extends ConsumerStatefulWidget {
 
 class _VendorOrdersScreenState extends ConsumerState<VendorOrdersScreen> {
   int _filter = 0;
+
+  /// 0 — orders the shop fulfils, 1 — lots the shop bought at auction.
+  int _tab = 0;
 
   static const List<OrderStatus?> _filters = [
     null,
@@ -737,82 +747,109 @@ class _VendorOrdersScreenState extends ConsumerState<VendorOrdersScreen> {
         actions: [
           IconButton(
             tooltip: l.actionRetry,
-            onPressed: () => ref.invalidate(vendorDeskProvider),
+            onPressed: () {
+              ref.invalidate(vendorDeskProvider);
+              ref.invalidate(produceSalesProvider);
+            },
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
       ),
-      child: desk.when(
-        loading: () => const LoadingState(rows: 4),
-        error: (error, _) => ErrorState(
-          body: staffErrorText(error, l),
-          onRetry: () => ref.invalidate(vendorDeskProvider),
-        ),
-        data: (data) {
-          final wanted = _filters[_filter];
-          final orders = wanted == null
-              ? data.orders
-              : data.orders
-                  .where((o) => o.order.status == wanted)
-                  .toList(growable: false);
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: Space.xs,
             children: [
-              OpsFilters(
-                labels: [
-                  l.filterAll,
-                  l.orderStatusPending,
-                  l.orderStatusConfirmed,
-                  l.orderStatusShipped,
-                  l.orderStatusDelivered,
-                ],
-                index: _filter,
-                onChanged: (i) => setState(() => _filter = i),
+              ChoiceChip(
+                label: Text(l.vendorOrderTabOrders),
+                selected: _tab == 0,
+                onSelected: (_) => setState(() => _tab = 0),
               ),
-              const SizedBox(height: Space.md),
-              if (orders.isEmpty)
-                EmptyState(
-                  icon: Icons.receipt_long_rounded,
-                  title: l.vendorNoOrders,
-                  body: l.vendorNoOrdersBody,
-                )
-              else
-                for (final order in orders)
+              ChoiceChip(
+                label: Text(l.vendorOrderTabAuction),
+                selected: _tab == 1,
+                onSelected: (_) => setState(() => _tab = 1),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.md),
+          if (_tab == 0) _orders(l, desk) else _auctionWins(l),
+        ],
+      ),
+    );
+  }
+
+  Widget _orders(AppL10n l, AsyncValue<VendorDesk> desk) => desk.when(
+    loading: () => const LoadingState(rows: 4),
+    error: (error, _) => ErrorState(
+      body: staffErrorText(error, l),
+      onRetry: () => ref.invalidate(vendorDeskProvider),
+    ),
+    data: (data) {
+      final wanted = _filters[_filter];
+      final orders = wanted == null
+          ? data.orders
+          : data.orders
+                .where((o) => o.order.status == wanted)
+                .toList(growable: false);
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OpsFilters(
+            labels: [
+              l.filterAll,
+              l.orderStatusPending,
+              l.orderStatusConfirmed,
+              l.orderStatusShipped,
+              l.orderStatusDelivered,
+            ],
+            index: _filter,
+            onChanged: (i) => setState(() => _filter = i),
+          ),
+          const SizedBox(height: Space.md),
+          if (orders.isEmpty)
+            EmptyState(
+              icon: Icons.receipt_long_rounded,
+              title: l.vendorNoOrders,
+              body: l.vendorNoOrdersBody,
+            )
+          else
+            for (final order in orders)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.xs),
+                child: _VendorOrderCard(order: order),
+              ),
+        ],
+      );
+    },
+  );
+
+  Widget _auctionWins(AppL10n l) {
+    final sales = ref.watch(produceSalesProvider);
+    return sales.when(
+      loading: () => const LoadingState(rows: 3),
+      error: (error, _) => ErrorState(
+        body: staffErrorText(error, l),
+        onRetry: () => ref.invalidate(produceSalesProvider),
+      ),
+      data: (rows) => rows.isEmpty
+          ? EmptyState(
+              icon: Icons.gavel_rounded,
+              title: l.vendorOrderTabAuction,
+              body: l.vendorNoAuctionBody,
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final sale in rows)
                   Padding(
                     padding: const EdgeInsets.only(bottom: Space.xs),
-                    child: _VendorOrderCard(order: order),
+                    child: CropSaleTile(sale: sale),
                   ),
-              // Auction wins sit under the shop's own orders: they are
-              // purchases like any other, and the shop should not have to open
-              // the auction to find out what it bought.
-              ref.watch(produceSalesProvider).maybeWhen(
-                    data: (sales) => sales.isEmpty
-                        ? const SizedBox.shrink()
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const SizedBox(height: Space.md),
-                              StaffSectionTitle(
-                                title: l.produceMyPurchases,
-                                icon: Icons.gavel_rounded,
-                              ),
-                              const SizedBox(height: Space.xs),
-                              for (final sale in sales)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: Space.xs,
-                                  ),
-                                  child: CropSaleTile(sale: sale),
-                                ),
-                            ],
-                          ),
-                    orElse: () => const SizedBox.shrink(),
-                  ),
-            ],
-          );
-        },
-      ),
+              ],
+            ),
     );
   }
 }
@@ -866,8 +903,9 @@ class _VendorOrderCard extends ConsumerWidget {
                 children: [
                   Text(
                     '${f.number(item.quantity)} × ',
-                    style: context.texts.bodySmall
-                        ?.copyWith(color: p.onSurfaceMuted),
+                    style: context.texts.bodySmall?.copyWith(
+                      color: p.onSurfaceMuted,
+                    ),
                   ),
                   Expanded(
                     child: Text(
@@ -932,11 +970,11 @@ class _TransitionButton extends ConsumerStatefulWidget {
 }
 
 OpsTone _orderTone(OrderStatus status) => switch (status) {
-      OrderStatus.delivered => OpsTone.success,
-      OrderStatus.rejected || OrderStatus.cancelled => OpsTone.danger,
-      OrderStatus.pending => OpsTone.warning,
-      _ => OpsTone.primary,
-    };
+  OrderStatus.delivered => OpsTone.success,
+  OrderStatus.rejected || OrderStatus.cancelled => OpsTone.danger,
+  OrderStatus.pending => OpsTone.warning,
+  _ => OpsTone.primary,
+};
 
 class _TransitionButtonState extends ConsumerState<_TransitionButton> {
   bool _busy = false;
@@ -960,15 +998,19 @@ class _TransitionButtonState extends ConsumerState<_TransitionButton> {
   }
 
   String _label(AppL10n l) => switch (widget.status) {
-        OrderStatus.confirmed => l.vendorAcceptOrder,
-        OrderStatus.rejected => l.vendorRejectOrder,
-        OrderStatus.shipped => l.vendorShipOrder,
-        OrderStatus.delivered => l.vendorDeliverOrder,
-        _ => widget.status.label(l),
-      };
+    OrderStatus.confirmed => l.vendorAcceptOrder,
+    OrderStatus.rejected => l.vendorRejectOrder,
+    OrderStatus.shipped => l.vendorShipOrder,
+    OrderStatus.delivered => l.vendorDeliverOrder,
+    _ => widget.status.label(l),
+  };
 
   Future<void> _apply() async {
     final l = AppL10n.of(context);
+    // Switching to Auction while the request is in flight disposes this button
+    // and its widget-scoped ref. The root container survives the tab change, so
+    // the desk is refreshed even when the caller is no longer mounted.
+    final container = ProviderScope.containerOf(context, listen: false);
     String? reason;
     if (widget.status == OrderStatus.rejected) {
       reason = await askStaffReason(
@@ -984,22 +1026,26 @@ class _TransitionButtonState extends ConsumerState<_TransitionButton> {
     try {
       await ref
           .read(vendorRepositoryProvider)
-          .updateOrderStatus(widget.order.order.id, widget.status, reason: reason);
-      ref.invalidate(vendorDeskProvider);
+          .updateOrderStatus(
+            widget.order.order.id,
+            widget.status,
+            reason: reason,
+          );
+      container.invalidate(vendorDeskProvider);
       if (mounted) {
         // Back to idle before the refreshed list lands, so a step that is still
         // offered (delivering after shipping) does not keep its spinner.
         setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.vendorOrderUpdated)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.vendorOrderUpdated)));
       }
     } catch (error) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(staffErrorText(error, l))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(staffErrorText(error, l))));
       }
     }
   }

@@ -1120,6 +1120,90 @@ class MockAdminRepository implements AdminRepository {
     return List.unmodifiable(_allOrders);
   }
 
+  /// Three settlements and two lots nobody has bid on.
+  ///
+  /// Auction sales are not shop orders — different table, different money — so
+  /// they get their own fixture instead of being squeezed out of [Order], which
+  /// has no district and no farmer on it.
+  @override
+  Future<AdminAuction> auction() async {
+    await _tick(_config);
+    final now = DateTime.now();
+    final sales = _auctionSales(now);
+    final lots = _awaitingBids(now);
+
+    return AdminAuction(
+      liveLots: lots.length,
+      soldToday: sales.where((sale) => _isToday(sale.at, now)).length,
+      totalSales: sales.length,
+      totalValue: sales.fold<int>(0, (sum, sale) => sum + sale.total),
+      totalMaund:
+          sales.fold<double>(0, (sum, sale) => sum + sale.quantityMaund),
+      recentSales: sales,
+      awaitingBids: lots,
+    );
+  }
+
+  static bool _isToday(DateTime at, DateTime now) =>
+      at.year == now.year && at.month == now.month && at.day == now.day;
+
+  List<AdminAuctionSale> _auctionSales(DateTime now) => [
+        AdminAuctionSale(
+          id: 'sale-1',
+          title: 'সোনালিকা ধান',
+          district: 'দিনাজপুর',
+          farmerName: 'রহিম উদ্দিন',
+          buyerName: 'সবুজ কৃষি ভাণ্ডার',
+          total: 13800,
+          ratePerMaund: 1150,
+          quantityMaund: 12,
+          at: now.subtract(const Duration(hours: 2)),
+        ),
+        AdminAuctionSale(
+          id: 'sale-2',
+          title: 'ডায়মন্ড আলু',
+          district: 'বগুড়া',
+          farmerName: 'করিম মিয়া',
+          buyerName: 'কৃষক বাজার',
+          total: 7600,
+          ratePerMaund: 950,
+          quantityMaund: 8,
+          at: now.subtract(const Duration(days: 1, hours: 3)),
+        ),
+        AdminAuctionSale(
+          id: 'sale-3',
+          title: 'কাঁচা মরিচ',
+          district: 'যশোর',
+          farmerName: 'আব্দুল হক',
+          buyerName: 'সবুজ কৃষি ভাণ্ডার',
+          total: 4800,
+          ratePerMaund: 1600,
+          quantityMaund: 3,
+          at: now.subtract(const Duration(days: 2)),
+        ),
+      ];
+
+  /// Two lots nobody has bid on, expiring soon — the ones an admin would look
+  /// at first.
+  List<AdminAuctionLot> _awaitingBids(DateTime now) => [
+        AdminAuctionLot(
+          id: 'lot-1',
+          title: 'গম — বিজয়',
+          district: 'রাজশাহী',
+          farmerName: 'সালেহা বেগম',
+          askingPricePerMaund: 1450,
+          expiresAt: now.add(const Duration(hours: 9)),
+        ),
+        AdminAuctionLot(
+          id: 'lot-2',
+          title: 'মসুর ডাল',
+          district: 'ফরিদপুর',
+          farmerName: 'জসিম উদ্দিন',
+          askingPricePerMaund: 3200,
+          expiresAt: now.add(const Duration(hours: 31)),
+        ),
+      ];
+
   @override
   Future<List<AdminContent>> content() async {
     await _tick(_config);
