@@ -1515,14 +1515,13 @@ class _ExpertConsultationsScreenState
                 else
                   for (final booking in data.bookings)
                     Padding(
+                      // The key belongs here, on the row itself. Flutter matches
+                      // an unkeyed Padding by position, so keying only the card
+                      // inside it still handed one booking's state — a sent
+                      // confirmation, say — to whichever booking moved up.
+                      key: ValueKey(booking.id),
                       padding: const EdgeInsets.only(bottom: Space.xs),
-                      // Keyed by the booking: the desk reloads and reorders,
-                      // and an unkeyed row would let one booking inherit the
-                      // previous one's state.
-                      child: _BookingCard(
-                        key: ValueKey(booking.id),
-                        booking: booking,
-                      ),
+                      child: _BookingCard(booking: booking),
                     ),
               ],
               const SizedBox(height: Space.lg),
@@ -1623,7 +1622,7 @@ class _PlanCard extends ConsumerWidget {
 }
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard({super.key, required this.booking});
+  const _BookingCard({required this.booking});
 
   final ConsultationBooking booking;
 

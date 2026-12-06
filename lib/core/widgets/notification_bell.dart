@@ -40,7 +40,11 @@ class NotificationBell extends ConsumerWidget {
     final l = AppL10n.of(context);
     final p = context.palette;
     final ink = foreground ?? p.onSurface;
-    final unread = ref.watch(notificationsProvider).value?.unread ?? 0;
+    // `isLoading` is true while the feed is being fetched for a *new* account
+    // too, and Riverpod keeps the previous account's value in `value` until the
+    // new one arrives. Reading that value showed A's unread count to B.
+    final feed = ref.watch(notificationsProvider);
+    final unread = feed.isLoading ? 0 : (feed.value?.unread ?? 0);
 
     return Semantics(
       button: true,
