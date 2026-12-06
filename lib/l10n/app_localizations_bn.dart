@@ -2832,7 +2832,7 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get produceHistoryEmptyBody =>
-      'বিক্রি হওয়া বা সময় শেষ হওয়া ফসল একদিন পর এখানে আসবে।';
+      'সময় শেষ হওয়া বা প্রত্যাহার করা ফসল সাথে সাথেই এখানে আসে; বিক্রি হওয়া ফসল একদিন গ্রিডে থাকে।';
 
   @override
   String get produceSoldOn => 'বিক্রি';

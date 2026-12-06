@@ -2851,7 +2851,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get produceHistoryEmptyBody =>
-      'Lots that sold or ran out of time move here a day later.';
+      'Lots that ran out of time or were withdrawn move here at once; a sale stays in the grid for a day first.';
 
   @override
   String get produceSoldOn => 'Sold';

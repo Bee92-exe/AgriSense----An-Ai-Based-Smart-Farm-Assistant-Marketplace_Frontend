@@ -94,6 +94,18 @@ void main() {
     expect(en.weekday(endsAt), en.weekday(local));
     expect(en.relative(endsAt), en.relative(local));
 
+    // A fixture that crosses local midnight: 20:30Z is 02:30 the next day in
+    // Dhaka, so `longDate` and `weekday` differ between the two clocks. With the
+    // same date on both sides those comparisons hold whether or not the
+    // formatter converts, which is what the first fixture could not prove.
+    final acrossMidnight = DateTime.parse('2026-12-05T20:30:00.000Z');
+    final nextDay = acrossMidnight.toLocal();
+    expect(en.longDate(acrossMidnight), en.longDate(nextDay));
+    expect(en.weekday(acrossMidnight), en.weekday(nextDay));
+    if (offset == const Duration(hours: 6)) {
+      expect(nextDay.day, isNot(acrossMidnight.day));
+    }
+
     // On a machine that actually has an offset (CI runs in UTC, so this half is
     // skipped there) the printed hour must be the local one, not the UTC one.
     if (local.timeZoneOffset != Duration.zero) {

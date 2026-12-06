@@ -2,6 +2,7 @@ import 'package:agrisense/core/providers/session_provider.dart';
 import 'package:agrisense/core/providers/settings_provider.dart';
 import 'package:agrisense/core/theme/app_theme.dart';
 import 'package:agrisense/core/widgets/app_button.dart';
+import 'package:agrisense/core/widgets/app_card.dart';
 import 'package:agrisense/data/models/enums.dart';
 import 'package:agrisense/data/models/produce.dart';
 import 'package:agrisense/data/models/user.dart';
@@ -141,11 +142,34 @@ void main() {
     expect(find.text('সোনালিকা ধান'), findsOneWidget);
     expect(find.text('ডায়মন্ড আলু'), findsOneWidget);
 
-    // Exactly one bid button — the open lot's. The sold lot's was replaced.
-    expect(find.text('দাম দিন'), findsOneWidget);
+    // Scoped to each card. A global count of one would still pass with the
+    // button on the sold card and none on the open one.
+    final openCard = find.ancestor(
+      of: find.text('সোনালিকা ধান'),
+      matching: find.byType(AppCard),
+    );
+    final soldCard = find.ancestor(
+      of: find.text('ডায়মন্ড আলু'),
+      matching: find.byType(AppCard),
+    );
+
+    expect(
+      find.descendant(of: openCard, matching: find.text('দাম দিন')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: soldCard, matching: find.text('দাম দিন')),
+      findsNothing,
+    );
     // And the sold card states its price rather than a live one.
-    expect(find.text('বিক্রির দাম'), findsOneWidget);
-    expect(find.text('১,৪৫০ ৳'), findsOneWidget);
+    expect(
+      find.descendant(of: soldCard, matching: find.text('বিক্রির দাম')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: soldCard, matching: find.text('১,৪৫০ ৳')),
+      findsOneWidget,
+    );
 
     await _teardown(tester);
   });
@@ -210,7 +234,13 @@ void main() {
 
     // The label alone would still pass with a live button, which is the bug the
     // closed state exists to prevent: a tap that opens a sheet the server refuses.
-    final button = tester.widget<AppButton>(find.byType(AppButton));
+    final card = find.ancestor(
+      of: find.text('সোনালিকা ধান'),
+      matching: find.byType(AppCard),
+    );
+    final button = tester.widget<AppButton>(
+      find.descendant(of: card, matching: find.byType(AppButton)),
+    );
     expect(button.onPressed, isNull);
 
     await _teardown(tester);

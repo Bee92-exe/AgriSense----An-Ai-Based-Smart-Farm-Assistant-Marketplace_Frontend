@@ -63,6 +63,10 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
       // No `await` here on purpose: the new value arrives through the provider,
       // and the previous one stays on screen until it does.
       ref.invalidate(auctionFeedProvider);
+      // The purchase list too. A lot won while this screen is open turns up in
+      // the grid as sold, but "crops I bought" is a separate read — without this
+      // it stayed empty until the vendor pulled to refresh.
+      ref.invalidate(produceSalesProvider);
     });
   }
 

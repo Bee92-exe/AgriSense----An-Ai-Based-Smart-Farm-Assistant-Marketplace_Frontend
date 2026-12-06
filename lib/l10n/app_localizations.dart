@@ -5392,7 +5392,7 @@ abstract class AppL10n {
   /// No description provided for @produceHistoryEmptyBody.
   ///
   /// In bn, this message translates to:
-  /// **'বিক্রি হওয়া বা সময় শেষ হওয়া ফসল একদিন পর এখানে আসবে।'**
+  /// **'সময় শেষ হওয়া বা প্রত্যাহার করা ফসল সাথে সাথেই এখানে আসে; বিক্রি হওয়া ফসল একদিন গ্রিডে থাকে।'**
   String get produceHistoryEmptyBody;
 
   /// No description provided for @produceSoldOn.
