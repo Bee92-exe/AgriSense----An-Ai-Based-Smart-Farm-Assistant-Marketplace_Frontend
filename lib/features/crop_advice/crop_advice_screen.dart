@@ -487,6 +487,20 @@ class _WeatherNote extends StatelessWidget {
   }
 }
 
+/// The name one recommendation shows, in cards and in saved history alike:
+/// the corpus name for the app's language, then the modelled crop's
+/// localised label for legacy or mock entries with no name in that
+/// language, then the other corpus name, then the wire key. Old saved
+/// answers carry only the wire key.
+String _cropName(CropRecommendation result, AppL10n l) {
+  final corpus = result.displayName(l.localeName);
+  if (corpus.isNotEmpty) return corpus;
+  if (result.crop != null) return result.crop!.label(l);
+  if (result.nameBn.isNotEmpty) return result.nameBn;
+  if (result.nameEn.isNotEmpty) return result.nameEn;
+  return result.cropKey;
+}
+
 class _RecommendationCard extends StatelessWidget {
   const _RecommendationCard({required this.result, this.isTopResult = false});
 
@@ -496,11 +510,8 @@ class _RecommendationCard extends StatelessWidget {
   /// calendar link, matching the header button in [_Results].
   final bool isTopResult;
 
-  /// The corpus name when the server sent one, otherwise the modelled crop's
-  /// label. Old saved answers carry only the wire key.
-  String _name(AppL10n l) => result.nameBn.isNotEmpty
-      ? result.nameBn
-      : (result.crop?.label(l) ?? result.cropKey);
+  /// One name rule, shared with saved history below.
+  String _name(AppL10n l) => _cropName(result, l);
 
   @override
   Widget build(BuildContext context) {
@@ -664,11 +675,9 @@ class _SavedAdvice extends ConsumerWidget {
                         leading: const Icon(Icons.eco_rounded),
                         title: [
                           for (final r in advice.results.take(3))
-                            // Same rule as the card: the stored name wins, and
-                            // only a legacy row falls back to the enum label.
-                            r.nameBn.isNotEmpty
-                                ? r.nameBn
-                                : (r.crop?.label(l) ?? r.cropKey),
+                            // Same rule as the card, so the same answer
+                            // never names a crop two ways in two places.
+                            _cropName(r, l),
                         ].join(' · '),
                         subtitle:
                             '${advice.district} · ${advice.soilType} · ${advice.season}',

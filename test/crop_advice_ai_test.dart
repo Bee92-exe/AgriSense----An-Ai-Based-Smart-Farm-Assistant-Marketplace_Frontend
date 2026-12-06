@@ -154,7 +154,8 @@ CropAdvice _advice() => CropAdvice(
 
 late SharedPreferences _prefs;
 
-Widget _host(CropRepository repo) => ProviderScope(
+Widget _host(CropRepository repo, {Locale locale = const Locale('bn')}) =>
+    ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(_prefs),
         currentUserProvider.overrideWithValue(_farmer),
@@ -165,7 +166,7 @@ Widget _host(CropRepository repo) => ProviderScope(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
-        locale: const Locale('bn'),
+        locale: locale,
         localizationsDelegates: const [
           AppL10n.delegate,
           GlobalMaterialLocalizations.delegate,
@@ -184,16 +185,22 @@ Future<void> _settle(WidgetTester tester, {int steps = 10}) async {
 }
 
 /// Fills the form and presses the button, the way a farmer reaches the answer.
-Future<void> _ask(WidgetTester tester) async {
-  await tester.pumpWidget(_host(_ScriptedCrops(advice: _advice())));
+/// The soil chip keeps the server's Bangla soil name in either language;
+/// the button and the results heading follow the screen's locale.
+Future<void> _ask(WidgetTester tester,
+    {Locale locale = const Locale('bn')}) async {
+  await tester.pumpWidget(
+    _host(_ScriptedCrops(advice: _advice()), locale: locale),
+  );
   await _settle(tester);
+  final l = AppL10n.of(tester.element(find.byType(CropAdviceScreen)));
   await tester.tap(find.text('দোআঁশ'));
   await _settle(tester, steps: 2);
-  await tester.ensureVisible(find.text('পরামর্শ দিন'));
+  await tester.ensureVisible(find.text(l.adviceAction));
   await _settle(tester, steps: 2);
-  await tester.tap(find.text('পরামর্শ দিন'));
+  await tester.tap(find.text(l.adviceAction));
   await _settle(tester);
-  await tester.ensureVisible(find.text('আপনার জন্য তিনটি ফসল'));
+  await tester.ensureVisible(find.text(l.adviceResultsTitle));
   await _settle(tester, steps: 2);
 }
 
@@ -321,6 +328,27 @@ void main() {
     expect(find.textContaining('উইকিমিডিয়া কমন্স'), findsOneWidget);
     // That legacy card falls back to the modelled crop's own label.
     expect(find.text('ধান'), findsOneWidget);
+  });
+
+  testWidgets('an English screen shows the English crop name',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _ask(tester, locale: const Locale('en'));
+
+    // The name is the one field the corpus stores in both languages, so
+    // an English screen shows it; the description and reason stay Bangla,
+    // because the corpus stores them in Bangla only.
+    expect(find.text('Potato'), findsOneWidget);
+    expect(find.text('Mustard'), findsOneWidget);
+    expect(find.text('আলু'), findsNothing);
+    expect(find.text('সরিষা'), findsNothing);
+    // The legacy card has no corpus name in either language, so it falls
+    // back to the localised crop label.
+    expect(find.text('Rice'), findsOneWidget);
+    expect(find.textContaining('শীতকালের সবচেয়ে লাভজনক'), findsOneWidget);
   });
 
   testWidgets('the calendar is offered once, and only for a crop it has',

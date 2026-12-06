@@ -59,6 +59,15 @@ class CropRecommendation {
   final String? imageUrl;
   final String imageCredit;
 
+  /// The corpus name for the app's language, following the same rule the
+  /// diagnosis screen uses for disease names: Bangla unless the app is
+  /// in English and an English name exists. The description and the reason
+  /// stay Bangla — the corpus stores them in Bangla only — but the name
+  /// is the one field stored in both languages, so an English screen
+  /// should show it.
+  String displayName(String locale) =>
+      locale == 'en' && nameEn.isNotEmpty ? nameEn : nameBn;
+
   /// Why this crop, in Bangla and in the farmer's terms. The reason is the
   /// whole feature: a ranked name without a reason is a guess.
   final String reasonBn;

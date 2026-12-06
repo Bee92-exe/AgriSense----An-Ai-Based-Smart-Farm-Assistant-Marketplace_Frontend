@@ -143,6 +143,28 @@ void main() {
     expect(result.crop, CropType.potato);
   });
 
+  test('the display name follows the app language', () {
+    const result = CropRecommendation(
+      rank: 1,
+      cropKey: 'potato',
+      nameBn: 'আলু',
+      nameEn: 'Potato',
+      reasonBn: 'কারণ',
+      score: 0.8,
+    );
+    expect(result.displayName('en'), 'Potato');
+    expect(result.displayName('bn'), 'আলু');
+
+    const legacy = CropRecommendation(
+      rank: 1,
+      cropKey: 'potato',
+      nameBn: '',
+      reasonBn: '',
+      score: 0.8,
+    );
+    expect(legacy.displayName('en'), isEmpty);
+  });
+
   test('one malformed saved entry does not reject the rest of the list', () {
     Map<String, dynamic> entry(String key, String name) => {
           'rank': 1,
