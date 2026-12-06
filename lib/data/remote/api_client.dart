@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart' show MediaType;
 
 import '../repositories/auth_repository.dart';
 import 'token_store.dart';
@@ -50,12 +51,16 @@ class ApiClient {
   }) =>
       _send('GET', path, query: query, auth: auth);
 
+  /// [timeout] is the deadline for this one call. It exists for the speech
+  /// endpoint: synthesising a sentence on the server takes longer than the 25 s
+  /// every other call gets, and a timeout there is heard as "silence".
   Future<Map<String, dynamic>> post(
     String path, {
     Object? body,
     bool auth = true,
+    Duration timeout = const Duration(seconds: 25),
   }) =>
-      _send('POST', path, body: body, auth: auth);
+      _send('POST', path, body: body, auth: auth, timeout: timeout);
 
   Future<Map<String, dynamic>> patch(
     String path, {
@@ -83,6 +88,7 @@ class ApiClient {
     required String filename,
     required String fieldName,
     Map<String, String>? fields,
+    String? contentType,
     bool auth = true,
   }) async {
     // A multipart body is a stream: it cannot be replayed, so the retry after a
@@ -105,7 +111,14 @@ class ApiClient {
       }
 
       request.files.add(
-        http.MultipartFile.fromBytes(fieldName, fileBytes, filename: filename),
+        http.MultipartFile.fromBytes(
+          fieldName,
+          fileBytes,
+          filename: filename,
+          // Named, not left as octet-stream: the transcription endpoint reads
+          // the part's type and rejects anything that is not audio.
+          contentType: contentType == null ? null : MediaType.parse(contentType),
+        ),
       );
 
       http.StreamedResponse streamed;
@@ -176,6 +189,7 @@ class ApiClient {
     Map<String, String>? query,
     bool auth = true,
     bool retry = true,
+    Duration timeout = const Duration(seconds: 25),
   }) async {
     final uri = Uri.parse('$baseUrl$path');
     final target = query == null || query.isEmpty
@@ -199,7 +213,7 @@ class ApiClient {
             target,
             headers: headers,
             body: body == null ? null : jsonEncode(body),
-          ).timeout(const Duration(seconds: 25)),
+          ).timeout(timeout),
         'PATCH' => await _client.patch(
             target,
             headers: headers,
@@ -231,6 +245,7 @@ class ApiClient {
           query: query,
           auth: auth,
           retry: false,
+          timeout: timeout,
         );
       }
     }

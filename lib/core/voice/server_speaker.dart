@@ -11,8 +11,8 @@ import 'speaker.dart';
 ///
 /// Many Android phones sold in Bangladesh have no Bangla voice installed, so
 /// device TTS reads Bangla text with an English voice. Synthesising on the
-/// server (`POST /ai/tts`, Google Cloud bn-BD, female) gives every phone the same
-/// voice instead of depending on what the phone shipped with.
+/// server (`POST /ai/tts`, Gemini TTS) gives every phone the same voice instead
+/// of depending on what the phone shipped with.
 ///
 /// This is best-effort like every other speaker: if the server has no TTS key or
 /// the network drops, [isAvailable] turns false and [FallbackSpeaker] hands the
@@ -28,7 +28,11 @@ class ServerTtsSpeaker implements Speaker {
 
   /// One request is capped server-side; longer answers are split on sentence
   /// boundaries so a full treatment is still read end to end.
-  static const int _chunkChars = 1700;
+  ///
+  /// 500 rather than 1700 because the server voice answers with WAV: at 48 KB/s
+  /// a 1700-character chunk is a 6 MB response that must arrive before the first
+  /// syllable is heard. Shorter chunks start playing sooner and retry cheaper.
+  static const int _chunkChars = 500;
 
   final ApiClient _client;
 
@@ -118,6 +122,9 @@ class ServerTtsSpeaker implements Speaker {
       try {
         final response = await _client.post(
           '/ai/tts',
+          // Synthesis is not an instant call: the default 25 s deadline would
+          // report a slow answer as one that never arrived.
+          timeout: const Duration(seconds: 60),
           body: {
             'text': chunk,
             'language': language,
@@ -206,29 +213,102 @@ class ServerTtsSpeaker implements Speaker {
   }
 
   /// Splits on Bangla/English sentence ends, never inside a sentence.
+  ///
+  /// A period *between two digits* is a decimal point, so `২.৫` stays whole;
+  /// a period anywhere else ends the sentence, including one that follows a
+  /// number. Periods were missing from the separator set entirely, which made a
+  /// period-separated answer one enormous "sentence".
   static List<String> _chunks(String text) {
-    final sentences = text
-        .split(RegExp(r'[।!?\n]+'))
+    final sentences = _sentences(text)
         .map((part) => part.trim())
         .where((part) => part.isNotEmpty);
 
     final chunks = <String>[];
     var buffer = '';
     for (final sentence in sentences) {
-      final piece = sentence.length > _chunkChars
-          ? sentence.substring(0, _chunkChars)
-          : sentence;
-      if (buffer.isEmpty) {
-        buffer = piece;
-      } else if (buffer.length + piece.length + 2 <= _chunkChars) {
-        buffer = '$buffer। $piece';
-      } else {
-        chunks.add(buffer);
-        buffer = piece;
+      for (final piece in _splitLong(sentence)) {
+        if (buffer.isEmpty) {
+          buffer = piece;
+        } else if (buffer.length + piece.length + 2 <= _chunkChars) {
+          // A space, not a Bangla full stop: `_sentences` keeps each sentence's
+          // own terminator, so adding one here produced "…soil.। Water…".
+          buffer = '$buffer $piece';
+        } else {
+          chunks.add(buffer);
+          buffer = piece;
+        }
       }
     }
     if (buffer.isNotEmpty) chunks.add(buffer);
     return chunks.isEmpty ? <String>[text.trim()] : chunks;
+  }
+
+  /// Splits on sentence ends, keeping a decimal point inside its number.
+  ///
+  /// `\d` matches only ASCII digits, and these answers are in Bengali, so the
+  /// digit test spells both out. A period is a separator unless a digit sits on
+  /// each side of it — one on each side, not merely before it, or a sentence
+  /// that ends in a number would never end.
+  static List<String> _sentences(String text) {
+    final out = <String>[];
+    final chars = text.split('');
+    var current = '';
+    for (var i = 0; i < chars.length; i += 1) {
+      final char = chars[i];
+      current += char;
+      if (char == '.') {
+        final before = i > 0 ? chars[i - 1] : '';
+        final after = i + 1 < chars.length ? chars[i + 1] : '';
+        if (_isDigit(before) && _isDigit(after)) continue;
+      }
+      if (char == '।' || char == '.' || char == '!' || char == '?' || char == '\n') {
+        out.add(current);
+        current = '';
+      }
+    }
+    if (current.trim().isNotEmpty) out.add(current);
+    return out;
+  }
+
+  static bool _isDigit(String char) {
+    if (char.isEmpty) return false;
+    final code = char.codeUnitAt(0);
+    return (code >= 0x30 && code <= 0x39) || (code >= 0x09E6 && code <= 0x09EF);
+  }
+
+  /// A sentence longer than a chunk is broken on spaces, not cut.
+  ///
+  /// The old code took `substring(0, _chunkChars)` and dropped the rest, so an
+  /// answer that used periods as sentence ends lost everything after the first
+  /// five hundred characters. Only a single word longer than the limit is cut.
+  static List<String> _splitLong(String sentence) {
+    if (sentence.length <= _chunkChars) return <String>[sentence];
+
+    final pieces = <String>[];
+    var buffer = '';
+    for (final word in sentence.split(' ')) {
+      if (word.length > _chunkChars) {
+        if (buffer.isNotEmpty) {
+          pieces.add(buffer);
+          buffer = '';
+        }
+        for (var i = 0; i < word.length; i += _chunkChars) {
+          final end = i + _chunkChars < word.length ? i + _chunkChars : word.length;
+          pieces.add(word.substring(i, end));
+        }
+        continue;
+      }
+      if (buffer.isEmpty) {
+        buffer = word;
+      } else if (buffer.length + 1 + word.length <= _chunkChars) {
+        buffer = '$buffer $word';
+      } else {
+        pieces.add(buffer);
+        buffer = word;
+      }
+    }
+    if (buffer.isNotEmpty) pieces.add(buffer);
+    return pieces.isEmpty ? <String>[sentence] : pieces;
   }
 }
 
