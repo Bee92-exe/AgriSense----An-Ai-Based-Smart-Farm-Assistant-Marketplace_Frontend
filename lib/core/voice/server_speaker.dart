@@ -215,11 +215,13 @@ class ServerTtsSpeaker implements Speaker {
   /// Splits on Bangla/English sentence ends, never inside a sentence.
   ///
   /// A period between digits is a decimal point, not a sentence end, so `২.৫`
-  /// stays whole. Periods were missing from the separator set entirely, which
-  /// made a period-separated answer one enormous "sentence".
+  /// stays whole. The class spells out Bengali digits as well as ASCII ones,
+  /// because `\d` matches only the latter. Periods were missing from the
+  /// separator set entirely, which made a period-separated answer one enormous
+  /// "sentence".
   static List<String> _chunks(String text) {
     final sentences = text
-        .split(RegExp(r'[।!?\n]+|(?<!\d)\.(?!\d)'))
+        .split(RegExp(r'[।!?\n]+|(?<![\d০-৯])\.(?![\d০-৯])'))
         .map((part) => part.trim())
         .where((part) => part.isNotEmpty);
 
