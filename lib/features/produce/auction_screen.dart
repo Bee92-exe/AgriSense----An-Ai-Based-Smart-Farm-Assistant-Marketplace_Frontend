@@ -248,7 +248,10 @@ class _AuctionLotCard extends StatelessWidget {
           const SizedBox(height: Space.sm),
           AppButton(
             label: l.produceBid,
-            onPressed: open ? onBid : null,
+            // The window is not the whole condition: a sold lot keeps its card
+            // in the grid for a day, and offering a bid on it opens the sheet
+            // for a request the server refuses.
+            onPressed: open && lot.status == 'ACTIVE' ? onBid : null,
             icon: Icons.gavel_rounded,
           ),
         ],
