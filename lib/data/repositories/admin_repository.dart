@@ -67,6 +67,10 @@ abstract interface class AdminRepository {
   /// Orders across the platform, read-only for the admin.
   Future<List<Order>> allOrders();
 
+  /// The crop auction: live lots, today's settlements, and the lots nobody has
+  /// bid on. Read-only — the admin watches the block, they do not bid on it.
+  Future<AdminAuction> auction();
+
   /// Published news and expert articles for moderation.
   Future<List<AdminContent>> content();
 

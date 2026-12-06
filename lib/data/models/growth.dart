@@ -667,3 +667,123 @@ class AdminSettings {
         broadcastBanner: broadcastBanner ?? this.broadcastBanner,
       );
 }
+
+/// The auction as the control room sees it.
+///
+/// The farmer-to-vendor auction has no admin screen of its own: it is a
+/// marketplace the platform runs, so the numbers belong on the monitor beside
+/// orders and the catalogue. Everything here is read-only — an admin watches
+/// the block, they do not bid on it.
+@immutable
+class AdminAuction {
+  const AdminAuction({
+    required this.liveLots,
+    required this.soldToday,
+    required this.totalSales,
+    required this.totalValue,
+    required this.totalMaund,
+    required this.recentSales,
+    required this.awaitingBids,
+  });
+
+  final int liveLots;
+  final int soldToday;
+  final int totalSales;
+  final int totalValue;
+  final double totalMaund;
+
+  /// The last twenty settlements, newest first.
+  final List<AdminAuctionSale> recentSales;
+
+  /// Live lots nobody has bid on yet, closest to expiry first — the ones an
+  /// admin may want to look at before they expire on their own.
+  final List<AdminAuctionLot> awaitingBids;
+
+  bool get isEmpty => liveLots == 0 && totalSales == 0 && awaitingBids.isEmpty;
+
+  factory AdminAuction.fromJson(Map<String, dynamic> json) => AdminAuction(
+        liveLots: (json['live_lots'] as num?)?.toInt() ?? 0,
+        soldToday: (json['sold_today'] as num?)?.toInt() ?? 0,
+        totalSales: (json['total_sales'] as num?)?.toInt() ?? 0,
+        totalValue: (json['total_value'] as num?)?.toInt() ?? 0,
+        totalMaund: (json['total_maund'] as num?)?.toDouble() ?? 0,
+        recentSales: [
+          for (final item in (json['recent_sales'] as List<dynamic>?) ?? const [])
+            AdminAuctionSale.fromJson(item as Map<String, dynamic>),
+        ],
+        awaitingBids: [
+          for (final item in (json['awaiting_bids'] as List<dynamic>?) ?? const [])
+            AdminAuctionLot.fromJson(item as Map<String, dynamic>),
+        ],
+      );
+}
+
+/// One settled lot, as the platform's sales ledger records it.
+@immutable
+class AdminAuctionSale {
+  const AdminAuctionSale({
+    required this.id,
+    required this.title,
+    required this.district,
+    required this.farmerName,
+    required this.buyerName,
+    required this.total,
+    required this.ratePerMaund,
+    required this.quantityMaund,
+    required this.at,
+  });
+
+  final String id;
+  final String title;
+  final String district;
+  final String farmerName;
+  final String buyerName;
+  final int total;
+  final int ratePerMaund;
+  final double quantityMaund;
+  final DateTime at;
+
+  factory AdminAuctionSale.fromJson(Map<String, dynamic> json) =>
+      AdminAuctionSale(
+        id: json['id'] as String,
+        title: json['title'] as String? ?? '',
+        district: json['district'] as String? ?? '',
+        farmerName: json['farmer_name'] as String? ?? '',
+        buyerName: json['buyer_name'] as String? ?? '',
+        total: (json['total'] as num?)?.toInt() ?? 0,
+        ratePerMaund: (json['rate_per_maund'] as num?)?.toInt() ?? 0,
+        quantityMaund: (json['quantity_maund'] as num?)?.toDouble() ?? 0,
+        at: DateTime.tryParse(json['at'] as String? ?? '') ?? DateTime.now(),
+      );
+}
+
+/// A live lot that has not drawn a single bid.
+@immutable
+class AdminAuctionLot {
+  const AdminAuctionLot({
+    required this.id,
+    required this.title,
+    required this.district,
+    required this.farmerName,
+    required this.askingPricePerMaund,
+    required this.expiresAt,
+  });
+
+  final String id;
+  final String title;
+  final String district;
+  final String farmerName;
+  final int askingPricePerMaund;
+  final DateTime expiresAt;
+
+  factory AdminAuctionLot.fromJson(Map<String, dynamic> json) => AdminAuctionLot(
+        id: json['id'] as String,
+        title: json['title'] as String? ?? '',
+        district: json['district'] as String? ?? '',
+        farmerName: json['farmer_name'] as String? ?? '',
+        askingPricePerMaund:
+            (json['asking_price_per_maund'] as num?)?.toInt() ?? 0,
+        expiresAt: DateTime.tryParse(json['expires_at'] as String? ?? '') ??
+            DateTime.now(),
+      );
+}
