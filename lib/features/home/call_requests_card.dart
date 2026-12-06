@@ -52,7 +52,10 @@ class CallRequestsCard extends ConsumerWidget {
             ),
             const SizedBox(height: Space.xs),
             for (final request in requests.take(3))
-              _CallRequestRow(request: request),
+              // Keyed by the request, not by position: when one is completed the
+              // list shrinks and Flutter would otherwise reuse the finished row's
+              // state — including its spinner — for the request that moved up.
+              _CallRequestRow(key: ValueKey(request.id), request: request),
           ],
         ),
       ),
@@ -61,7 +64,7 @@ class CallRequestsCard extends ConsumerWidget {
 }
 
 class _CallRequestRow extends ConsumerStatefulWidget {
-  const _CallRequestRow({required this.request});
+  const _CallRequestRow({super.key, required this.request});
 
   final CallRequest request;
 
@@ -133,6 +136,10 @@ class _CallRequestRowState extends ConsumerState<_CallRequestRow> {
       messenger.showSnackBar(
         SnackBar(content: Text(staffErrorText(error, l))),
       );
+    } finally {
+      // The row usually disappears with the refreshed list, but not always —
+      // a failed refresh left it spinning forever.
+      if (mounted && _busy) setState(() => _busy = false);
     }
   }
 }

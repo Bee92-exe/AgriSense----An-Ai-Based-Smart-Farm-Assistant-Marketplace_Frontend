@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/providers/settings_provider.dart';
 import 'local/diagnosis_queue.dart';
-import 'models/app_notification.dart';
 import 'models/product.dart';
 import 'local/pending_diagnosis_store.dart';
 import 'mock/mock_article_repository.dart';
@@ -231,6 +230,3 @@ final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
 
 /// Unread rows and the list itself, fetched together so the badge and the sheet
 /// cannot disagree about what is new.
-final notificationsProvider = FutureProvider<NotificationFeed>(
-  (ref) => ref.watch(notificationRepositoryProvider).list(),
-);

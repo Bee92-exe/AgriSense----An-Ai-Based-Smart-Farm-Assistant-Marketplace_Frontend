@@ -68,7 +68,11 @@ class DiagnosisQueue {
         await _store.remove(item.clientUuid);
         uploaded.add(diagnosis);
       } on ApiException catch (error) {
-        if (error.code == 'network_error') break;
+        // `timeout` belongs here with `network_error`: the upload ran past its
+        // deadline because the server was still working on it, which says
+        // nothing about the photo. Counting it as a bad item retired a valid
+        // capture after five slow attempts.
+        if (error.code == 'network_error' || error.code == 'timeout') break;
         await _store.incrementAttempts(item.clientUuid);
       } catch (_) {
         // An unexpected failure on one photo must not block the others.

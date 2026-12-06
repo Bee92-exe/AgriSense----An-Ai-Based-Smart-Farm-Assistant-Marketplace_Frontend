@@ -1515,6 +1515,11 @@ class _ExpertConsultationsScreenState
                 else
                   for (final booking in data.bookings)
                     Padding(
+                      // The key belongs here, on the row itself. Flutter matches
+                      // an unkeyed Padding by position, so keying only the card
+                      // inside it still handed one booking's state — a sent
+                      // confirmation, say — to whichever booking moved up.
+                      key: ValueKey(booking.id),
                       padding: const EdgeInsets.only(bottom: Space.xs),
                       child: _BookingCard(booking: booking),
                     ),
@@ -1786,8 +1791,17 @@ class _PeerCard extends ConsumerWidget {
             tone:
                 peer.connected ? AppButtonTone.quiet : AppButtonTone.secondary,
             onPressed: () async {
-              await ref.read(expertRepositoryProvider).toggleConnect(peer.id);
-              ref.invalidate(expertDeskProvider);
+              // The request can fail, and a button that simply does nothing
+              // leaves the expert unable to tell that from a tap that missed.
+              try {
+                await ref.read(expertRepositoryProvider).toggleConnect(peer.id);
+                ref.invalidate(expertDeskProvider);
+              } catch (error) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(staffErrorText(error, l))),
+                );
+              }
             },
           ),
         ],
