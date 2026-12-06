@@ -704,6 +704,13 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
 
 /// The vendor's order queue. Only valid transitions are offered, so the UI can
 /// never attempt one the server would refuse (API_SPEC §7).
+///
+/// Shop orders and auction wins are two different trades: one is a farmer
+/// buying from the shop and waiting on a delivery, the other is the shop buying
+/// a harvest at auction and waiting on nothing. They shared a page, which made
+/// the queue read as if the shop had twice as much to do. The farmer's own
+/// orders screen already split the same two lists with a chip pair, so this
+/// follows it rather than inventing a second pattern.
 class VendorOrdersScreen extends ConsumerStatefulWidget {
   const VendorOrdersScreen({super.key});
 
@@ -713,6 +720,9 @@ class VendorOrdersScreen extends ConsumerStatefulWidget {
 
 class _VendorOrdersScreenState extends ConsumerState<VendorOrdersScreen> {
   int _filter = 0;
+
+  /// 0 — orders the shop fulfils, 1 — lots the shop bought at auction.
+  int _tab = 0;
 
   static const List<OrderStatus?> _filters = [
     null,
@@ -737,12 +747,40 @@ class _VendorOrdersScreenState extends ConsumerState<VendorOrdersScreen> {
         actions: [
           IconButton(
             tooltip: l.actionRetry,
-            onPressed: () => ref.invalidate(vendorDeskProvider),
+            onPressed: () {
+              ref.invalidate(vendorDeskProvider);
+              ref.invalidate(produceSalesProvider);
+            },
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
       ),
-      child: desk.when(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: Space.xs,
+            children: [
+              ChoiceChip(
+                label: Text(l.vendorOrderTabOrders),
+                selected: _tab == 0,
+                onSelected: (_) => setState(() => _tab = 0),
+              ),
+              ChoiceChip(
+                label: Text(l.vendorOrderTabAuction),
+                selected: _tab == 1,
+                onSelected: (_) => setState(() => _tab = 1),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.md),
+          if (_tab == 0) _orders(l, desk) else _auctionWins(l),
+        ],
+      ),
+    );
+  }
+
+  Widget _orders(AppL10n l, AsyncValue<VendorDesk> desk) => desk.when(
         loading: () => const LoadingState(rows: 4),
         error: (error, _) => ErrorState(
           body: staffErrorText(error, l),
@@ -783,36 +821,35 @@ class _VendorOrdersScreenState extends ConsumerState<VendorOrdersScreen> {
                     padding: const EdgeInsets.only(bottom: Space.xs),
                     child: _VendorOrderCard(order: order),
                   ),
-              // Auction wins sit under the shop's own orders: they are
-              // purchases like any other, and the shop should not have to open
-              // the auction to find out what it bought.
-              ref.watch(produceSalesProvider).maybeWhen(
-                    data: (sales) => sales.isEmpty
-                        ? const SizedBox.shrink()
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const SizedBox(height: Space.md),
-                              StaffSectionTitle(
-                                title: l.produceMyPurchases,
-                                icon: Icons.gavel_rounded,
-                              ),
-                              const SizedBox(height: Space.xs),
-                              for (final sale in sales)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: Space.xs,
-                                  ),
-                                  child: CropSaleTile(sale: sale),
-                                ),
-                            ],
-                          ),
-                    orElse: () => const SizedBox.shrink(),
-                  ),
             ],
           );
         },
+      );
+
+  Widget _auctionWins(AppL10n l) {
+    final sales = ref.watch(produceSalesProvider);
+    return sales.when(
+      loading: () => const LoadingState(rows: 3),
+      error: (error, _) => ErrorState(
+        body: staffErrorText(error, l),
+        onRetry: () => ref.invalidate(produceSalesProvider),
       ),
+      data: (rows) => rows.isEmpty
+          ? EmptyState(
+              icon: Icons.gavel_rounded,
+              title: l.vendorOrderTabAuction,
+              body: l.vendorNoAuctionBody,
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final sale in rows)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.xs),
+                    child: CropSaleTile(sale: sale),
+                  ),
+              ],
+            ),
     );
   }
 }
