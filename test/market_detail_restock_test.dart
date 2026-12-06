@@ -8,6 +8,7 @@ import 'package:agrisense/data/models/product.dart';
 import 'package:agrisense/data/models/user.dart';
 import 'package:agrisense/data/providers.dart';
 import 'package:agrisense/data/repositories/market_repository.dart';
+import 'package:agrisense/features/market/order_confirm_sheet.dart';
 import 'package:agrisense/features/market/product_detail_screen.dart';
 import 'package:agrisense/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -111,6 +112,10 @@ void main() {
   testWidgets('a restocked listing becomes orderable when reopened', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final catalogue = await tester.runAsync(
       () => MockMarketRepository().products(),
     );
@@ -130,6 +135,13 @@ void main() {
       isFalse,
       reason: 'the seeded listing starts out of stock',
     );
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, l.orderNow))
+          .onPressed,
+      isNull,
+      reason: 'a disabled button must not open the order sheet',
+    );
 
     // The farmer leaves the listing, the vendor restocks, then it is reopened.
     // The container outlives the screen, so a cached provider would persist.
@@ -145,6 +157,14 @@ void main() {
       orderButton().isEnabled,
       isTrue,
       reason: 'the reopened listing must read the restocked product',
+    );
+    await tester.ensureVisible(find.widgetWithText(AppButton, l.orderNow));
+    await tester.tap(find.widgetWithText(AppButton, l.orderNow));
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(OrderConfirmSheet),
+      findsOneWidget,
+      reason: 'Order Now must open the confirmation sheet',
     );
   });
 }
