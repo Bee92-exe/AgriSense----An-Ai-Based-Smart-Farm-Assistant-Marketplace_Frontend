@@ -91,6 +91,33 @@ void _expectMoneyFits(WidgetTester tester) {
   expect(checked, greaterThan(0), reason: 'the card must show money');
 }
 
+/// A price label can be as wide as its text while spilling over the next bar.
+/// Compare it with the bar it belongs to, not just with its own intrinsic size.
+void _expectBarPricesFit(WidgetTester tester, int count) {
+  for (var i = 0; i < count; i++) {
+    final bar = find.byKey(ValueKey('viz-bar-$i'));
+    final width = tester.getSize(bar).width;
+    final column = find
+        .ancestor(of: bar, matching: find.byType(Expanded))
+        .first;
+    for (final element
+        in find
+            .descendant(of: column, matching: find.byType(Text))
+            .evaluate()) {
+      final text = (element.widget as Text).data ?? '';
+      if (!text.contains('৳')) continue;
+      final render = element.renderObject as RenderParagraph;
+      expect(
+        render.size.width,
+        lessThanOrEqualTo(width + 1),
+        reason:
+            '"$text" (${render.size.width.toStringAsFixed(1)}dp) '
+            'spills over a ${width.toStringAsFixed(1)}dp bar',
+      );
+    }
+  }
+}
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('bn', null);
@@ -176,6 +203,7 @@ void main() {
       );
     }
     _expectMoneyFits(tester);
+    _expectBarPricesFit(tester, 4);
   });
 
   testWidgets('prices still fit on a 360dp phone at 1.3x', (tester) async {
@@ -208,5 +236,72 @@ void main() {
       expect(find.text(AppFormat('bn').taka(price)), findsWidgets);
     }
     _expectMoneyFits(tester);
+    _expectBarPricesFit(tester, 4);
+  });
+
+  testWidgets('the earnings total fits at the old 320dp breakpoint', (
+    tester,
+  ) async {
+    const total = 13800;
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [
+          produceSummaryProvider.overrideWith(
+            (ref) async => ProduceSummary(
+              total: total,
+              quantityMaund: 12,
+              salesCount: 1,
+              liveLots: 2,
+              byDay: [
+                ProduceDayTotal(
+                  day: '2026-06-12',
+                  total: total,
+                  quantityMaund: 12,
+                  count: 1,
+                ),
+              ],
+            ),
+          ),
+        ],
+        child: const AuctionSalesCard(),
+      ),
+      size: const Size(360, 780),
+    );
+    expect(find.text(AppFormat('bn').taka(total)), findsWidgets);
+    _expectMoneyFits(tester);
+  });
+
+  testWidgets('prices fit at the old 360dp breakpoint', (tester) async {
+    final catalogue = await tester.runAsync(
+      () => MockMarketRepository().products(),
+    );
+    final base = catalogue!.first;
+    const prices = [100000, 120000, 150000, 200000];
+    final shown = [
+      for (var i = 0; i < prices.length; i++)
+        Product(
+          id: 'p-$i',
+          name: 'Listing $i',
+          category: base.category,
+          price: prices[i],
+          stock: 10,
+          inStock: true,
+          vendor: base.vendor,
+        ),
+    ];
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [marketFeedProvider.overrideWith((ref) async => shown)],
+        child: const MarketWatchCard(),
+      ),
+      size: const Size(400, 860),
+    );
+    for (final price in prices) {
+      expect(find.text(AppFormat('bn').taka(price)), findsWidgets);
+    }
+    _expectMoneyFits(tester);
+    _expectBarPricesFit(tester, 4);
   });
 }
