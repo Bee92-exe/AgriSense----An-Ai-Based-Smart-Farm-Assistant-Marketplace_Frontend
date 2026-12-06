@@ -208,6 +208,8 @@ class VizBarChart extends StatelessWidget {
     this.selectedIndex,
     this.valueLabel,
     this.emptyLabel = '—',
+    this.showAllValues = false,
+    this.labelMaxLines = 1,
   });
 
   final List<VizPoint> points;
@@ -216,6 +218,17 @@ class VizBarChart extends StatelessWidget {
   final int? selectedIndex;
   final String Function(VizPoint point)? valueLabel;
   final String emptyLabel;
+
+  /// Print the value over every bar instead of only over [selectedIndex].
+  ///
+  /// A trend chart can state its number once, because the shape is the point.
+  /// A price board cannot: every bar is a separate fact the reader came for, so
+  /// hiding three of the four behind a highlight would answer nothing.
+  final bool showAllValues;
+
+  /// Two lines for long Bangla crop names, which clip to nothing at four
+  /// bars across a 320dp screen.
+  final int labelMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +259,8 @@ class VizBarChart extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        if (valueLabel != null && i == selected)
+                        if (valueLabel != null &&
+                            (showAllValues || i == selected))
                           Text(
                             valueLabel!(points[i]),
                             maxLines: 1,
@@ -303,14 +317,30 @@ class VizBarChart extends StatelessWidget {
             for (var i = 0; i < points.length; i++) ...[
               if (i > 0) const SizedBox(width: Space.xxs),
               Expanded(
-                child: Text(
-                  points[i].label,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.clip,
-                  style: context.texts.labelSmall?.copyWith(
-                    color: i == selected ? p.onSurface : p.onSurfaceMuted,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      points[i].label,
+                      textAlign: TextAlign.center,
+                      maxLines: labelMaxLines,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.labelSmall?.copyWith(
+                        color: i == selected ? p.onSurface : p.onSurfaceMuted,
+                      ),
+                    ),
+                    if (points[i].caption != null)
+                      Text(
+                        points[i].caption!,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.texts.labelSmall?.copyWith(
+                          color: p.onSurfaceMuted,
+                          fontSize: 10,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],

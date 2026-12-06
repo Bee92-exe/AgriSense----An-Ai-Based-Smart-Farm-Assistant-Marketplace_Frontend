@@ -8,9 +8,12 @@ import '../../core/viz/donut_chart.dart';
 import '../../core/viz/trend_chart.dart';
 import '../../core/viz/viz_kit.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/states.dart';
 import '../../data/models/diagnosis.dart';
 import '../../data/models/enums.dart';
+import '../../data/models/produce.dart';
 import '../../data/models/weather.dart';
+import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import 'home_providers.dart';
 import 'market_watch_card.dart';
@@ -37,11 +40,139 @@ class FarmerSnapshot extends ConsumerWidget {
         const SizedBox(height: Space.sm),
         _WeatherWeekCard(weather: weather.value),
         const SizedBox(height: Space.sm),
+        const AuctionSalesCard(),
+        const SizedBox(height: Space.sm),
         _CropHealthCard(diagnoses: diagnoses.value),
         const SizedBox(height: Space.sm),
         const MarketWatchCard(),
       ],
     );
+  }
+}
+
+/// What the auction has actually paid this farmer.
+///
+/// The strip above counts weather and leaf checks; none of it answers the
+/// question a farmer asks after harvest — "what did I sell, and what did it
+/// bring". This card answers it from the server's totals rather than from the
+/// page of sales the list screen holds, so the number does not quietly stop
+/// growing after the hundredth sale.
+class AuctionSalesCard extends ConsumerWidget {
+  const AuctionSalesCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppL10n.of(context);
+    final f = AppFormat.of(context);
+    final p = context.palette;
+    final summary = ref.watch(produceSummaryProvider);
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(title: l.dashSalesTitle, icon: Icons.gavel_rounded),
+          const SizedBox(height: Space.xs),
+          summary.when(
+            loading: () => const LoadingState(rows: 1, showHeader: false),
+            error: (_, _) => Text(
+              l.dashNoListings,
+              style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
+            ),
+            data: (data) {
+              if (data.isEmpty) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.dashSalesEmpty, style: context.texts.bodyMedium),
+                    const SizedBox(height: Space.xxs),
+                    Text(
+                      l.dashSalesEmptyBody,
+                      style: context.texts.bodySmall
+                          ?.copyWith(color: p.onSurfaceMuted),
+                    ),
+                  ],
+                );
+              }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _MiniFact(
+                          value: f.taka(data.total),
+                          label: l.dashSalesEarned,
+                          icon: Icons.payments_rounded,
+                        ),
+                      ),
+                      Expanded(
+                        child: _MiniFact(
+                          value:
+                              '${f.number(data.quantityMaund, decimals: data.quantityMaund % 1 == 0 ? 0 : 1)} ${l.produceMaundUnit}',
+                          label: l.dashSalesMaund,
+                          icon: Icons.scale_rounded,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.xs),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _MiniFact(
+                          value: f.number(data.salesCount),
+                          label: l.dashSalesCount,
+                          icon: Icons.receipt_long_rounded,
+                        ),
+                      ),
+                      Expanded(
+                        child: _MiniFact(
+                          value: f.number(data.liveLots),
+                          label: l.dashSalesLive,
+                          icon: Icons.hourglass_bottom_rounded,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.sm),
+                  Text(
+                    l.dashSalesByDay,
+                    style: context.texts.labelSmall
+                        ?.copyWith(color: p.onSurfaceMuted),
+                  ),
+                  const SizedBox(height: Space.xxs),
+                  VizBarChart(
+                    points: [
+                      for (final day in _lastDays(data.byDay))
+                        VizPoint(_dayLabel(day.day), day.total.toDouble()),
+                    ],
+                    accent: p.harvest,
+                    height: 110,
+                    emptyLabel: l.dashSalesEmpty,
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The last seven days of trade, oldest first, so the newest bar is the one
+  /// the chart highlights and the axis reads left to right.
+  static List<ProduceDayTotal> _lastDays(List<ProduceDayTotal> days) {
+    final sorted = [...days]..sort((a, b) => a.day.compareTo(b.day));
+    return sorted.length <= 7 ? sorted : sorted.sublist(sorted.length - 7);
+  }
+
+  /// `12/06` — the day without the year, because a week of bars is this year.
+  static String _dayLabel(String isoDay) {
+    final parts = isoDay.split('-');
+    if (parts.length != 3) return isoDay;
+    return '${parts[2]}/${parts[1]}';
   }
 }
 
