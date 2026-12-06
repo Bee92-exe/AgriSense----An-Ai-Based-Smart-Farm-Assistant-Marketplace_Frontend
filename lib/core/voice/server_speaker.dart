@@ -230,7 +230,9 @@ class ServerTtsSpeaker implements Speaker {
         if (buffer.isEmpty) {
           buffer = piece;
         } else if (buffer.length + piece.length + 2 <= _chunkChars) {
-          buffer = '$buffer। $piece';
+          // A space, not a Bangla full stop: `_sentences` keeps each sentence's
+          // own terminator, so adding one here produced "…soil.। Water…".
+          buffer = '$buffer $piece';
         } else {
           chunks.add(buffer);
           buffer = piece;
