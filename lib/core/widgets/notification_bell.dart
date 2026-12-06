@@ -4,10 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/app_notification.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../providers/session_provider.dart';
 import '../theme/app_metrics.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import 'states.dart';
+
+/// The bell's feed.
+///
+/// Keyed on the account, because the rows name orders, answers and call
+/// requests: retained across a sign-out, the next person on a shared handset
+/// opened the bell to the previous farmer's notifications.
+final notificationsProvider = FutureProvider.autoDispose<NotificationFeed>((ref) {
+  final userId = ref.watch(currentUserProvider.select((user) => user?.id));
+  if (userId == null) {
+    return const NotificationFeed(items: [], unread: 0);
+  }
+  return ref.watch(notificationRepositoryProvider).list();
+});
 
 /// The bell in a role's header.
 ///
@@ -94,11 +108,25 @@ Future<void> showNotificationsSheet(BuildContext context) {
   );
 }
 
-class _NotificationsSheet extends ConsumerWidget {
+class _NotificationsSheet extends ConsumerStatefulWidget {
   const _NotificationsSheet();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_NotificationsSheet> createState() => _NotificationsSheetState();
+}
+
+class _NotificationsSheetState extends ConsumerState<_NotificationsSheet> {
+  @override
+  void initState() {
+    super.initState();
+    // The feed is autoDispose and the bell watches it too, so without this the
+    // sheet could open on a list fetched when the header first built — empty,
+    // and never showing anything that arrived since.
+    ref.invalidate(notificationsProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppL10n.of(context);
     final p = context.palette;
     final feed = ref.watch(notificationsProvider);

@@ -98,6 +98,12 @@ class SessionNotifier extends AsyncNotifier<AppUser?> {
     String? businessName,
     String? specialization,
   }) async {
+    // Who was signed in when the request started. A save that lands after a
+    // sign-out must not put the account back: the router reads this state, and
+    // restoring a user whose tokens were just cleared opens their shell with no
+    // credentials.
+    final startedAs = state.value?.id;
+
     final user = await ref
         .read(authRepositoryProvider)
         .updateProfile(
@@ -107,6 +113,8 @@ class SessionNotifier extends AsyncNotifier<AppUser?> {
           businessName: businessName,
           specialization: specialization,
         );
+
+    if (startedAs == null || state.value?.id != startedAs) return user;
     state = AsyncValue.data(user);
     return user;
   }
@@ -117,9 +125,13 @@ class SessionNotifier extends AsyncNotifier<AppUser?> {
     required List<int> bytes,
     required String filename,
   }) async {
+    final startedAs = state.value?.id;
+
     final user = await ref
         .read(authRepositoryProvider)
         .uploadAvatar(bytes: bytes, filename: filename);
+
+    if (startedAs == null || state.value?.id != startedAs) return user;
     state = AsyncValue.data(user);
     return user;
   }
