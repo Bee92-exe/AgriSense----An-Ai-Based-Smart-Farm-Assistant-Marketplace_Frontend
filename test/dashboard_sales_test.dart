@@ -4,7 +4,10 @@ import 'package:agrisense/core/theme/app_theme.dart';
 import 'package:agrisense/core/viz/trend_chart.dart';
 import 'package:agrisense/data/mock/mock_repositories.dart';
 import 'package:agrisense/data/models/enums.dart';
+import 'package:agrisense/data/models/produce.dart';
+import 'package:agrisense/data/providers.dart';
 import 'package:agrisense/data/models/user.dart';
+import 'package:agrisense/core/utils/formatters.dart';
 import 'package:agrisense/features/home/farmer_snapshot.dart';
 import 'package:agrisense/features/home/market_watch_card.dart';
 import 'package:agrisense/l10n/app_localizations.dart';
@@ -36,28 +39,26 @@ const _farmer = AppUser(
 late SharedPreferences _prefs;
 
 Widget _host(Widget card) => ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(_prefs),
-        currentUserProvider.overrideWithValue(_farmer),
-      ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        // English on purpose: the assertions compare rendered prices, and `bn`
-        // would print them in Bengali numerals.
-        locale: const Locale('en'),
-        localizationsDelegates: const [
-          AppL10n.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppL10n.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(child: card),
-        ),
-      ),
-    );
+  overrides: [
+    sharedPreferencesProvider.overrideWithValue(_prefs),
+    currentUserProvider.overrideWithValue(_farmer),
+  ],
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light(),
+    // English on purpose: the assertions compare rendered prices, and `bn`
+    // would print them in Bengali numerals.
+    locale: const Locale('en'),
+    localizationsDelegates: const [
+      AppL10n.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: AppL10n.supportedLocales,
+    home: Scaffold(body: SingleChildScrollView(child: card)),
+  ),
+);
 
 Future<void> _pump(WidgetTester tester, Widget card) async {
   tester.view.physicalSize = const Size(412, 915);
@@ -87,22 +88,55 @@ void main() {
     _prefs = await SharedPreferences.getInstance();
   });
 
-  testWidgets('the sales card reports the totals the server sent',
-      (tester) async {
-    await _pump(tester, const AuctionSalesCard());
+  testWidgets('the sales card reports the totals the server sent', (
+    tester,
+  ) async {
+    // 24,680 is deliberately different from the 13,800 on the sales page. A
+    // card that summed the visible page would print the latter and still pass
+    // the old assertion.
+    const serverTotal = 24680;
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [
+          produceSummaryProvider.overrideWith(
+            (ref) async => ProduceSummary(
+              total: serverTotal,
+              quantityMaund: 9.5,
+              salesCount: 2,
+              liveLots: 3,
+              byDay: [
+                ProduceDayTotal(
+                  day: '2026-06-11',
+                  total: 12340,
+                  quantityMaund: 4.5,
+                  count: 1,
+                ),
+                ProduceDayTotal(
+                  day: '2026-06-12',
+                  total: 12340,
+                  quantityMaund: 5,
+                  count: 1,
+                ),
+              ],
+            ),
+          ),
+        ],
+        child: const AuctionSalesCard(),
+      ),
+    );
 
     final l = AppL10n.of(tester.element(find.byType(AuctionSalesCard)));
 
     expect(find.text(l.dashSalesTitle), findsOneWidget);
     expect(find.text(l.dashSalesEarned), findsOneWidget);
-    // The mock sold one lot of twelve maund for 13,800 taka, and the card must
-    // print the money rather than a placeholder dash.
-    expect(find.text('13,800 ৳'), findsWidgets);
+    expect(find.text(AppFormat('en').taka(serverTotal)), findsWidgets);
     expect(find.byType(VizBarChart), findsOneWidget);
   });
 
-  testWidgets('the market card draws a bar and a price for every listing',
-      (tester) async {
+  testWidgets('the market card draws a bar and a price for every listing', (
+    tester,
+  ) async {
     // Derived from the same fixture the card reads, so the test cannot drift
     // from the seed: the four cheapest in-stock listings, dearest last.
     //
@@ -113,14 +147,28 @@ void main() {
     );
     final listed = products!.where((item) => item.inStock).toList()
       ..sort((a, b) => a.price.compareTo(b.price));
-    expect(listed.length, greaterThanOrEqualTo(4),
-        reason: 'the seed needs four in-stock listings for this test to mean '
-            'anything');
+    expect(
+      listed.length,
+      greaterThanOrEqualTo(4),
+      reason:
+          'the seed needs four in-stock listings for this test to mean '
+          'anything',
+    );
     final shown = listed.take(4).toList();
 
     await _pump(tester, const MarketWatchCard());
 
+    await tester.pumpAndSettle();
     expect(find.byType(VizBarChart), findsOneWidget);
+    // A zero-height bar still renders its caption and price, so the text
+    // assertions alone cannot catch a chart that stopped drawing its bars.
+    for (var i = 0; i < shown.length; i++) {
+      expect(
+        tester.getSize(find.byKey(ValueKey('viz-bar-$i'))).height,
+        greaterThan(0),
+        reason: '${shown[i].label('en')} needs a rendered bar',
+      );
+    }
 
     for (final product in shown) {
       expect(

@@ -1253,5 +1253,12 @@
   "adminAuctionValue": "মোট মূল্য",
   "adminAuctionWaiting": "দামের অপেক্ষায়",
   "adminAuctionNoSales": "এখনো কোনো লট বিক্রি হয়নি।",
-  "adminAuctionRecent": "সাম্প্রতিক নিলাম"
+  "adminAuctionRecent": "সাম্প্রতিক নিলাম",
+  "produceLiveTab": "চলমান নিলাম",
+  "produceHistoryTab": "নিলাম ইতিহাস",
+  "produceSoldPrice": "বিক্রির দাম",
+  "produceBidClosed": "দাম দেওয়ার সময় নেই",
+  "produceHistoryEmpty": "ইতিহাসে এখনো কিছু নেই",
+  "produceHistoryEmptyBody": "সময় শেষ হওয়া বা প্রত্যাহার করা ফসল সাথে সাথেই এখানে আসে; বিক্রি হওয়া ফসল একদিন গ্রিডে থাকে।",
+  "produceSoldOn": "বিক্রি"
 }

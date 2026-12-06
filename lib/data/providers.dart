@@ -133,6 +133,12 @@ final auctionFeedProvider = FutureProvider.autoDispose<ProduceFeed>(
   (ref) => ref.watch(produceRepositoryProvider).auction(),
 );
 
+/// Lots that have left the live grid. Fetched only when the archive is opened,
+/// so the auction page does not pay for it on every poll.
+final auctionHistoryProvider = FutureProvider.autoDispose<List<CropLot>>(
+  (ref) => ref.watch(produceRepositoryProvider).auctionHistory(),
+);
+
 final myLotsProvider = FutureProvider.autoDispose<ProduceFeed>(
   (ref) => ref.watch(produceRepositoryProvider).myLots(),
 );

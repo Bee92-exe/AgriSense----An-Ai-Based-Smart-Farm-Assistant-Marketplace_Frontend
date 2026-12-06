@@ -46,9 +46,8 @@ class FarmerProduceScreen extends ConsumerWidget {
       ],
       child: feed.when(
         loading: () => const LoadingState(rows: 3),
-        error: (_, _) => ErrorState(
-          onRetry: () => ref.invalidate(myLotsProvider),
-        ),
+        error: (_, _) =>
+            ErrorState(onRetry: () => ref.invalidate(myLotsProvider)),
         data: (feed) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(myLotsProvider),
           child: ListView(
@@ -101,6 +100,9 @@ class _MyLotCardState extends ConsumerState<_MyLotCard> {
       await ref.read(produceRepositoryProvider).withdrawLot(widget.lot.id);
       if (!mounted) return;
       ref.invalidate(myLotsProvider);
+      // The summary counts live lots, so a withdrawal changes it too. Leaving it
+      // alone kept "on the block" on the home screen until a restart.
+      ref.invalidate(produceSummaryProvider);
       messenger.showSnackBar(SnackBar(content: Text(l.produceWithdrawDone)));
     } on ApiException catch (error) {
       if (!mounted) return;
@@ -274,14 +276,13 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
           );
         } catch (_) {
           // The lot exists either way; a missing photo must not lose the listing.
-          messenger.showSnackBar(
-            SnackBar(content: Text(l.producePhotoFailed)),
-          );
+          messenger.showSnackBar(SnackBar(content: Text(l.producePhotoFailed)));
         }
       }
 
       if (!mounted) return;
       ref.invalidate(myLotsProvider);
+      ref.invalidate(produceSummaryProvider);
       messenger.showSnackBar(SnackBar(content: Text(l.produceSaved)));
       context.pop(true);
     } on ApiException catch (error) {
@@ -388,8 +389,9 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
                   TextFormField(
                     controller: _maunds,
                     enabled: !_saving,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
                       labelText: l.produceQuantityMaund,
                       suffixText: l.produceMaundUnit,
@@ -426,8 +428,9 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
                       labelText: l.produceDistrict,
                       counterText: '',
                     ),
-                    validator: (value) =>
-                        (value ?? '').trim().length < 2 ? l.produceDistrict : null,
+                    validator: (value) => (value ?? '').trim().length < 2
+                        ? l.produceDistrict
+                        : null,
                   ),
                   const SizedBox(height: Space.sm),
                   TextFormField(
@@ -463,8 +466,8 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
   }
 
   String _cropLabel(AppL10n l, CropType crop) => switch (crop) {
-        CropType.rice => l.diagnosisCropRice,
-        CropType.potato => l.diagnosisCropPotato,
-        CropType.tomato => l.diagnosisCropTomato,
-      };
+    CropType.rice => l.diagnosisCropRice,
+    CropType.potato => l.diagnosisCropPotato,
+    CropType.tomato => l.diagnosisCropTomato,
+  };
 }

@@ -30,13 +30,14 @@ class MockProduceRepository implements ProduceRepository {
     ),
   ];
 
-  Future<void> _lag() => Future<void>.delayed(const Duration(milliseconds: 250));
+  Future<void> _lag() =>
+      Future<void>.delayed(const Duration(milliseconds: 250));
 
   AuctionWindow get _window => AuctionWindow(
-        open: true,
-        startsAt: DateTime.now(),
-        endsAt: DateTime.now().add(const Duration(hours: 2)),
-      );
+    open: true,
+    startsAt: DateTime.now(),
+    endsAt: DateTime.now().add(const Duration(hours: 2)),
+  );
 
   void _seed() {
     if (_lots.isNotEmpty) return;
@@ -91,9 +92,24 @@ class MockProduceRepository implements ProduceRepository {
   Future<ProduceFeed> auction() async {
     await _lag();
     _seed();
-    final sorted = [..._lots]
+    // Open lots first, then the ones already sold — the same order the server
+    // returns, so the mock does not teach the UI a different shape.
+    final open = _lots.where((lot) => lot.isLive).toList()
       ..sort((a, b) => a.expiresAt.compareTo(b.expiresAt));
-    return ProduceFeed(window: _window, lots: sorted);
+    final sold = _lots.where((lot) => lot.isSold).toList()
+      ..sort(
+        (a, b) => (b.soldAt ?? b.expiresAt).compareTo(a.soldAt ?? a.expiresAt),
+      );
+    return ProduceFeed(window: _window, lots: [...open, ...sold]);
+  }
+
+  @override
+  Future<List<CropLot>> auctionHistory() async {
+    await _lag();
+    _seed();
+    return _lots.where((lot) => !lot.isLive).toList()..sort(
+      (a, b) => (b.soldAt ?? b.expiresAt).compareTo(a.soldAt ?? a.expiresAt),
+    );
   }
 
   @override
@@ -200,8 +216,15 @@ class MockProduceRepository implements ProduceRepository {
   @override
   Future<ProduceSummary> summary() async {
     await _lag();
+    // Seeded first: on a fresh repository `_lots` is empty until something calls
+    // `myLots()`, so the summary reported no live lots on the screen that opens
+    // before it.
+    _seed();
     final total = _sales.fold<int>(0, (sum, sale) => sum + sale.total);
-    final maund = _sales.fold<double>(0, (sum, sale) => sum + sale.quantityMaund);
+    final maund = _sales.fold<double>(
+      0,
+      (sum, sale) => sum + sale.quantityMaund,
+    );
     // Bucketed by calendar day so the chart has more than one bar to draw.
     final days = <String, ProduceDayTotal>{};
     for (final sale in _sales) {
@@ -214,12 +237,15 @@ class MockProduceRepository implements ProduceRepository {
         count: (existing?.count ?? 0) + 1,
       );
     }
-    final ordered = days.values.toList()..sort((a, b) => a.day.compareTo(b.day));
+    final ordered = days.values.toList()
+      ..sort((a, b) => a.day.compareTo(b.day));
     return ProduceSummary(
       total: total,
       quantityMaund: maund,
       salesCount: _sales.length,
-      liveLots: _lots.where((lot) => lot.isLive).length,
+      // `isMine` matters: `ProduceSummary.liveLots` is this farmer's lots on the
+      // block, and counting the seeded neighbour's made the number wrong.
+      liveLots: _lots.where((lot) => lot.isLive && lot.isMine).length,
       byDay: ordered,
     );
   }

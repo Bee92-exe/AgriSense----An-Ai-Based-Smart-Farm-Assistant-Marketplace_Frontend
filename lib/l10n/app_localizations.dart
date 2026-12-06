@@ -5466,6 +5466,48 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'সাম্প্রতিক নিলাম'**
   String get adminAuctionRecent;
+
+  /// No description provided for @produceLiveTab.
+  ///
+  /// In bn, this message translates to:
+  /// **'চলমান নিলাম'**
+  String get produceLiveTab;
+
+  /// No description provided for @produceHistoryTab.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিলাম ইতিহাস'**
+  String get produceHistoryTab;
+
+  /// No description provided for @produceSoldPrice.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিক্রির দাম'**
+  String get produceSoldPrice;
+
+  /// No description provided for @produceBidClosed.
+  ///
+  /// In bn, this message translates to:
+  /// **'দাম দেওয়ার সময় নেই'**
+  String get produceBidClosed;
+
+  /// No description provided for @produceHistoryEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'ইতিহাসে এখনো কিছু নেই'**
+  String get produceHistoryEmpty;
+
+  /// No description provided for @produceHistoryEmptyBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'সময় শেষ হওয়া বা প্রত্যাহার করা ফসল সাথে সাথেই এখানে আসে; বিক্রি হওয়া ফসল একদিন গ্রিডে থাকে।'**
+  String get produceHistoryEmptyBody;
+
+  /// No description provided for @produceSoldOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিক্রি'**
+  String get produceSoldOn;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -80,24 +80,23 @@ class AuctionSalesCard extends ConsumerWidget {
               style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
             ),
             data: (data) {
-              if (data.isEmpty) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+              // No sales is not the same as an empty block. The farmer with two
+              // live lots and no settlement still needs the "on the block"
+              // number, so the message is tied to salesCount alone.
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (data.salesCount == 0) ...[
                     Text(l.dashSalesEmpty, style: context.texts.bodyMedium),
                     const SizedBox(height: Space.xxs),
                     Text(
                       l.dashSalesEmptyBody,
-                      style: context.texts.bodySmall
-                          ?.copyWith(color: p.onSurfaceMuted),
+                      style: context.texts.bodySmall?.copyWith(
+                        color: p.onSurfaceMuted,
+                      ),
                     ),
+                    const SizedBox(height: Space.sm),
                   ],
-                );
-              }
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
                   Row(
                     children: [
                       Expanded(
@@ -139,14 +138,15 @@ class AuctionSalesCard extends ConsumerWidget {
                   const SizedBox(height: Space.sm),
                   Text(
                     l.dashSalesByDay,
-                    style: context.texts.labelSmall
-                        ?.copyWith(color: p.onSurfaceMuted),
+                    style: context.texts.labelSmall?.copyWith(
+                      color: p.onSurfaceMuted,
+                    ),
                   ),
                   const SizedBox(height: Space.xxs),
                   VizBarChart(
                     points: [
                       for (final day in _lastDays(data.byDay))
-                        VizPoint(_dayLabel(day.day), day.total.toDouble()),
+                        VizPoint(_dayLabel(day.day, f), day.total.toDouble()),
                     ],
                     accent: p.harvest,
                     height: 110,
@@ -168,11 +168,14 @@ class AuctionSalesCard extends ConsumerWidget {
     return sorted.length <= 7 ? sorted : sorted.sublist(sorted.length - 7);
   }
 
-  /// `12/06` — the day without the year, because a week of bars is this year.
-  static String _dayLabel(String isoDay) {
+  /// `১২/০৬` — the day without the year, in the reader's own digits.
+  String _dayLabel(String isoDay, AppFormat f) {
     final parts = isoDay.split('-');
     if (parts.length != 3) return isoDay;
-    return '${parts[2]}/${parts[1]}';
+    final day = int.tryParse(parts[2]);
+    final month = int.tryParse(parts[1]);
+    if (day == null || month == null) return isoDay;
+    return '${f.number(day)}/${f.number(month)}';
   }
 }
 
@@ -362,18 +365,19 @@ class _WeatherWeekCard extends StatelessWidget {
             points: points,
             accent: p.primary,
             height: 120,
-                        headline: points.isEmpty
+            headline: points.isEmpty
                 ? null
                 : '${l.dashMaxTempLabel} '
-                    '${f.number(points.last.value, decimals: 0)}°',
+                      '${f.number(points.last.value, decimals: 0)}°',
             emptyLabel: l.dashNoForecast,
           ),
           if (weather != null) ...[
             const SizedBox(height: Space.xxs),
             Text(
               '${l.dashUpdated} ${f.relative(weather!.updatedAt)}',
-              style:
-                  context.texts.labelSmall?.copyWith(color: p.onSurfaceMuted),
+              style: context.texts.labelSmall?.copyWith(
+                color: p.onSurfaceMuted,
+              ),
             ),
           ],
         ],
@@ -437,7 +441,9 @@ class _CropHealthCard extends StatelessWidget {
                       // `isHealthy`, so counting on `disease != null` reported
                       // healthy checks as detections.
                       value: f.number(
-                        items.where((d) => d.canShowDisease && !d.isHealthy).length,
+                        items
+                            .where((d) => d.canShowDisease && !d.isHealthy)
+                            .length,
                       ),
                       label: l.dashDetected,
                       icon: Icons.coronavirus_rounded,
@@ -481,7 +487,16 @@ class _MiniFact extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: p.onSurfaceMuted),
         const SizedBox(width: 6),
-        Text(value, style: context.texts.titleSmall),
+        // The all-time total has no upper bound; without a share of the row a
+        // wide amount pushed the label off the card at large text scales.
+        Flexible(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.texts.titleSmall,
+          ),
+        ),
         const SizedBox(width: 6),
         Expanded(
           child: Text(

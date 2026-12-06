@@ -242,6 +242,10 @@ class VizBarChart extends StatelessWidget {
     );
     final selected = selectedIndex ?? points.length - 1;
 
+    // The value label sits above each bar, and its height grows with the reader's
+    // text scale. A fixed 30 dp reserve overflowed at 1.3x.
+    final labelReserve = MediaQuery.textScalerOf(context).scale(30);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -279,12 +283,14 @@ class VizBarChart extends StatelessWidget {
                               top: Radius.circular(6),
                             ),
                             child: Container(
-                                                            // 30dp is reserved for the value label and its
-                              // gap; at 16sp the Bangla label needs the room and
-                              // a shorter reservation overflows the box.
+                              key: ValueKey('viz-bar-$i'),
+                              // Reserve scales with the label it holds; the old fixed 30dp
+                              // overflowed at 16sp Bangla and at 1.3x text scale.
                               height: math.max(
                                 8,
-                                (height - 30) * (points[i].value / maxValue) * t,
+                                (height - labelReserve) *
+                                    (points[i].value / maxValue) *
+                                    t,
                               ),
                               decoration: BoxDecoration(
                                 color: i == selected
@@ -335,9 +341,10 @@ class VizBarChart extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        // No `fontSize` override: DESIGN.md puts 16 as the
+                        // floor for user-facing text, and a shop name is.
                         style: context.texts.labelSmall?.copyWith(
                           color: p.onSurfaceMuted,
-                          fontSize: 10,
                         ),
                       ),
                   ],

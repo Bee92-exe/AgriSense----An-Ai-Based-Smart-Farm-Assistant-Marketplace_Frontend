@@ -39,16 +39,24 @@ class AppFormat {
   /// this never invents paisa.
   String taka(int amount) => '${_decimal().format(amount)} ৳';
 
+  /// Parses an API timestamp **into the reader's own clock**.
+  ///
+  /// Every offset-bearing timestamp the server sends is a UTC instant. Dart
+  /// keeps it in UTC, and `DateFormat` prints whatever fields the object holds
+  /// — so formatting one as-is shows UTC wall time, six hours behind Dhaka.
+  /// That is how an auction window ending at 15:00 was displayed as 09:00.
+  ///
+  /// Converting here rather than at each call site means a new formatter
+  /// cannot reintroduce the bug by forgetting it.
   DateTime _asDate(dynamic value) =>
-      value is DateTime ? value : DateTime.parse(value as String);
+      (value is DateTime ? value : DateTime.parse(value as String)).toLocal();
 
   /// `12/06/2026` in the locale's own pattern.
   ///
-  /// Converted to local time first: an offset-bearing timestamp from the API is
-  /// a UTC instant, and formatting it as-is shows the UTC day. A story published
-  /// at 23:30 in Dhaka would otherwise be dated the day before.
+  /// Already local by the time it gets here, so a story published at 23:30 in
+  /// Dhaka is dated the day it was published rather than the UTC day before.
   String shortDate(dynamic value) =>
-      DateFormat.yMd(localeName).format(_asDate(value).toLocal());
+      DateFormat.yMd(localeName).format(_asDate(value));
 
   /// `১২ জুন, ২০২৬`
   String longDate(dynamic value) =>

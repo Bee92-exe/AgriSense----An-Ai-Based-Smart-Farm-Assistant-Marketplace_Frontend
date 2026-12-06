@@ -238,6 +238,8 @@ class _NotificationRow extends ConsumerWidget {
       'order' => Icons.receipt_long_rounded,
       'question' => Icons.forum_rounded,
       'diagnosis' => Icons.eco_rounded,
+      // A lot sold, a lot expired, or a bid was overtaken.
+      'auction' => Icons.gavel_rounded,
       _ => Icons.notifications_rounded,
     };
 

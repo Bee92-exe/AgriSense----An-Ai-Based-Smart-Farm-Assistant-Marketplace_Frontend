@@ -84,11 +84,7 @@ class _VendorProductsScreenState extends ConsumerState<VendorProductsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               OpsFilters(
-                labels: [
-                  l.filterAll,
-                  l.vendorLowStock,
-                  l.vendorOutOfStock,
-                ],
+                labels: [l.filterAll, l.vendorLowStock, l.vendorOutOfStock],
                 index: _filter.index,
                 onChanged: (i) =>
                     setState(() => _filter = _StockFilter.values[i]),
@@ -128,9 +124,9 @@ class _VendorProductsScreenState extends ConsumerState<VendorProductsScreen> {
     );
     if (saved == true && mounted) {
       ref.invalidate(vendorDeskProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.vendorProductSaved)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.vendorProductSaved)));
     }
   }
 
@@ -160,15 +156,15 @@ class _VendorProductsScreenState extends ConsumerState<VendorProductsScreen> {
       await ref.read(vendorRepositoryProvider).deleteProduct(product.id);
       ref.invalidate(vendorDeskProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.vendorProductDeleted)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.vendorProductDeleted)));
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(staffErrorText(error, l))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(staffErrorText(error, l))));
       }
     }
   }
@@ -231,8 +227,9 @@ class _ProductCard extends ConsumerWidget {
                         Text(
                           '${l.productCategory(product.category)} · '
                           '${f.taka(product.price)}',
-                          style: context.texts.bodySmall
-                              ?.copyWith(color: p.onSurfaceMuted),
+                          style: context.texts.bodySmall?.copyWith(
+                            color: p.onSurfaceMuted,
+                          ),
                         ),
                       ],
                     ),
@@ -280,7 +277,10 @@ class _ProductCard extends ConsumerWidget {
                 children: [
                   TextButton.icon(
                     onPressed: onEdit,
-                    icon: const Icon(Icons.edit_rounded, size: Sizes.iconInline),
+                    icon: const Icon(
+                      Icons.edit_rounded,
+                      size: Sizes.iconInline,
+                    ),
                     label: Text(l.actionEdit),
                   ),
                   IconButton(
@@ -297,20 +297,16 @@ class _ProductCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _setStock(
-    BuildContext context,
-    WidgetRef ref,
-    int next,
-  ) async {
+  Future<void> _setStock(BuildContext context, WidgetRef ref, int next) async {
     final l = AppL10n.of(context);
     try {
       await ref.read(vendorRepositoryProvider).setStock(product.id, next);
       ref.invalidate(vendorDeskProvider);
     } catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(staffErrorText(error, l))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(staffErrorText(error, l))));
       }
     }
   }
@@ -448,10 +444,9 @@ class _PhotoFieldState extends ConsumerState<_PhotoField> {
 
       if (!mounted) return;
       _setUploading(true);
-      final url = await ref.read(vendorRepositoryProvider).uploadProductImage(
-            bytes: bytes,
-            filename: file.name,
-          );
+      final url = await ref
+          .read(vendorRepositoryProvider)
+          .uploadProductImage(bytes: bytes, filename: file.name);
       if (!mounted) return;
       widget.onChanged(url);
       _setUploading(false);
@@ -510,8 +505,8 @@ class _PhotoFieldState extends ConsumerState<_PhotoField> {
                   label: _uploading
                       ? l.vendorPhotoUploading
                       : url.isEmpty
-                          ? l.vendorPhotoUpload
-                          : l.vendorPhotoChange,
+                      ? l.vendorPhotoUpload
+                      : l.vendorPhotoChange,
                   icon: Icons.photo_camera_rounded,
                   tone: AppButtonTone.secondary,
                   isLoading: _uploading,
@@ -557,18 +552,21 @@ class _ProductSheet extends ConsumerStatefulWidget {
 
 class _ProductSheetState extends ConsumerState<_ProductSheet> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name =
-      TextEditingController(text: widget.product?.name ?? '');
-  late final TextEditingController _nameBn =
-      TextEditingController(text: widget.product?.nameBn ?? '');
+  late final TextEditingController _name = TextEditingController(
+    text: widget.product?.name ?? '',
+  );
+  late final TextEditingController _nameBn = TextEditingController(
+    text: widget.product?.nameBn ?? '',
+  );
   late final TextEditingController _price = TextEditingController(
     text: widget.product == null ? '' : widget.product!.price.toString(),
   );
   late final TextEditingController _stock = TextEditingController(
     text: widget.product == null ? '0' : widget.product!.stock.toString(),
   );
-  late final TextEditingController _description =
-      TextEditingController(text: widget.product?.description ?? '');
+  late final TextEditingController _description = TextEditingController(
+    text: widget.product?.description ?? '',
+  );
   String? _imageUrl;
   late String _category = widget.product?.category ?? 'seed';
   bool _saving = false;
@@ -675,7 +673,9 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
     final l = AppL10n.of(context);
     setState(() => _saving = true);
     try {
-      await ref.read(vendorRepositoryProvider).saveProduct(
+      await ref
+          .read(vendorRepositoryProvider)
+          .saveProduct(
             VendorProductDraft(
               id: widget.product?.id,
               name: _name.text.trim(),
@@ -695,9 +695,9 @@ class _ProductSheetState extends ConsumerState<_ProductSheet> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(staffErrorText(error, l))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(staffErrorText(error, l))));
     }
   }
 }
@@ -781,50 +781,50 @@ class _VendorOrdersScreenState extends ConsumerState<VendorOrdersScreen> {
   }
 
   Widget _orders(AppL10n l, AsyncValue<VendorDesk> desk) => desk.when(
-        loading: () => const LoadingState(rows: 4),
-        error: (error, _) => ErrorState(
-          body: staffErrorText(error, l),
-          onRetry: () => ref.invalidate(vendorDeskProvider),
-        ),
-        data: (data) {
-          final wanted = _filters[_filter];
-          final orders = wanted == null
-              ? data.orders
-              : data.orders
-                  .where((o) => o.order.status == wanted)
-                  .toList(growable: false);
+    loading: () => const LoadingState(rows: 4),
+    error: (error, _) => ErrorState(
+      body: staffErrorText(error, l),
+      onRetry: () => ref.invalidate(vendorDeskProvider),
+    ),
+    data: (data) {
+      final wanted = _filters[_filter];
+      final orders = wanted == null
+          ? data.orders
+          : data.orders
+                .where((o) => o.order.status == wanted)
+                .toList(growable: false);
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OpsFilters(
-                labels: [
-                  l.filterAll,
-                  l.orderStatusPending,
-                  l.orderStatusConfirmed,
-                  l.orderStatusShipped,
-                  l.orderStatusDelivered,
-                ],
-                index: _filter,
-                onChanged: (i) => setState(() => _filter = i),
-              ),
-              const SizedBox(height: Space.md),
-              if (orders.isEmpty)
-                EmptyState(
-                  icon: Icons.receipt_long_rounded,
-                  title: l.vendorNoOrders,
-                  body: l.vendorNoOrdersBody,
-                )
-              else
-                for (final order in orders)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Space.xs),
-                    child: _VendorOrderCard(order: order),
-                  ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OpsFilters(
+            labels: [
+              l.filterAll,
+              l.orderStatusPending,
+              l.orderStatusConfirmed,
+              l.orderStatusShipped,
+              l.orderStatusDelivered,
             ],
-          );
-        },
+            index: _filter,
+            onChanged: (i) => setState(() => _filter = i),
+          ),
+          const SizedBox(height: Space.md),
+          if (orders.isEmpty)
+            EmptyState(
+              icon: Icons.receipt_long_rounded,
+              title: l.vendorNoOrders,
+              body: l.vendorNoOrdersBody,
+            )
+          else
+            for (final order in orders)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.xs),
+                child: _VendorOrderCard(order: order),
+              ),
+        ],
       );
+    },
+  );
 
   Widget _auctionWins(AppL10n l) {
     final sales = ref.watch(produceSalesProvider);
@@ -903,8 +903,9 @@ class _VendorOrderCard extends ConsumerWidget {
                 children: [
                   Text(
                     '${f.number(item.quantity)} × ',
-                    style: context.texts.bodySmall
-                        ?.copyWith(color: p.onSurfaceMuted),
+                    style: context.texts.bodySmall?.copyWith(
+                      color: p.onSurfaceMuted,
+                    ),
                   ),
                   Expanded(
                     child: Text(
@@ -969,11 +970,11 @@ class _TransitionButton extends ConsumerStatefulWidget {
 }
 
 OpsTone _orderTone(OrderStatus status) => switch (status) {
-      OrderStatus.delivered => OpsTone.success,
-      OrderStatus.rejected || OrderStatus.cancelled => OpsTone.danger,
-      OrderStatus.pending => OpsTone.warning,
-      _ => OpsTone.primary,
-    };
+  OrderStatus.delivered => OpsTone.success,
+  OrderStatus.rejected || OrderStatus.cancelled => OpsTone.danger,
+  OrderStatus.pending => OpsTone.warning,
+  _ => OpsTone.primary,
+};
 
 class _TransitionButtonState extends ConsumerState<_TransitionButton> {
   bool _busy = false;
@@ -997,15 +998,19 @@ class _TransitionButtonState extends ConsumerState<_TransitionButton> {
   }
 
   String _label(AppL10n l) => switch (widget.status) {
-        OrderStatus.confirmed => l.vendorAcceptOrder,
-        OrderStatus.rejected => l.vendorRejectOrder,
-        OrderStatus.shipped => l.vendorShipOrder,
-        OrderStatus.delivered => l.vendorDeliverOrder,
-        _ => widget.status.label(l),
-      };
+    OrderStatus.confirmed => l.vendorAcceptOrder,
+    OrderStatus.rejected => l.vendorRejectOrder,
+    OrderStatus.shipped => l.vendorShipOrder,
+    OrderStatus.delivered => l.vendorDeliverOrder,
+    _ => widget.status.label(l),
+  };
 
   Future<void> _apply() async {
     final l = AppL10n.of(context);
+    // Switching to Auction while the request is in flight disposes this button
+    // and its widget-scoped ref. The root container survives the tab change, so
+    // the desk is refreshed even when the caller is no longer mounted.
+    final container = ProviderScope.containerOf(context, listen: false);
     String? reason;
     if (widget.status == OrderStatus.rejected) {
       reason = await askStaffReason(
@@ -1021,22 +1026,26 @@ class _TransitionButtonState extends ConsumerState<_TransitionButton> {
     try {
       await ref
           .read(vendorRepositoryProvider)
-          .updateOrderStatus(widget.order.order.id, widget.status, reason: reason);
-      ref.invalidate(vendorDeskProvider);
+          .updateOrderStatus(
+            widget.order.order.id,
+            widget.status,
+            reason: reason,
+          );
+      container.invalidate(vendorDeskProvider);
       if (mounted) {
         // Back to idle before the refreshed list lands, so a step that is still
         // offered (delivering after shipping) does not keep its spinner.
         setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.vendorOrderUpdated)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.vendorOrderUpdated)));
       }
     } catch (error) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(staffErrorText(error, l))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(staffErrorText(error, l))));
       }
     }
   }
