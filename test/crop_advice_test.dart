@@ -22,7 +22,7 @@ void main() {
   test('every recommendation has a rank, a reason and a score', () async {
     final advice = await crops.recommend(
       district: 'ঢাকা',
-      soilType: 'দোআঁশ মাটি',
+      soilType: 'দোআঁশ',
       season: Seasons.rabi,
     );
 
@@ -40,10 +40,10 @@ void main() {
   test('a good soil match is said out loud', () async {
     final advice = await crops.recommend(
       district: 'ঢাকা',
-      soilType: 'দোআঁশ মাটি',
+      soilType: 'দোআঁশ',
       season: Seasons.rabi,
     );
-    expect(advice.results.first.reasonBn, contains('দোআঁশ মাটি'));
+    expect(advice.results.first.reasonBn, contains('দোআঁশ'));
   });
 
   test('the district weather changes the ranking and is named in the reason',
@@ -53,7 +53,7 @@ void main() {
     // to admit why: 0.62 base + 0.08 soil match + 0.05 rain.
     final advice = await crops.recommend(
       district: 'ঢাকা',
-      soilType: 'এঁটেল মাটি',
+      soilType: 'এঁটেল',
       season: Seasons.rabi,
     );
 
@@ -68,12 +68,12 @@ void main() {
   test('asking twice keeps both in the saved list, newest first', () async {
     await crops.recommend(
       district: 'ঢাকা',
-      soilType: 'দোআঁশ মাটি',
+      soilType: 'দোআঁশ',
       season: Seasons.rabi,
     );
     final second = await crops.recommend(
       district: 'রংপুর',
-      soilType: 'এঁটেল মাটি',
+      soilType: 'এঁটেল',
       season: Seasons.kharif2,
     );
 
@@ -83,7 +83,7 @@ void main() {
   });
 
   test('soil types and seasons come from the reference lists', () async {
-    expect(await crops.soilTypes(), contains('দোআঁশ মাটি'));
+    expect(await crops.soilTypes(), contains('দোআঁশ'));
     expect(await crops.seasons(), Seasons.all);
     expect(await crops.districts(), contains('ঢাকা'));
   });

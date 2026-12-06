@@ -484,6 +484,9 @@
     }
   },
   "adviceDisclaimer": "This is advice, not a final recommendation. Check your own soil before deciding.",
+  "adviceFailedTitle": "Could not build a recommendation",
+  "adviceFailedBody": "The advice service did not answer. Nothing was substituted for it — try again in a moment.",
+  "advicePhotoCredit": "Photos:",
   "actionEdit": "Edit",
   "actionDelete": "Delete",
   "vendorAddProduct": "Add product",
