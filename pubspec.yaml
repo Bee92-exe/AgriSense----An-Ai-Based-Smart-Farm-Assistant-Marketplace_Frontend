@@ -41,6 +41,9 @@ dependencies:
   http: ^1.6.0
   shared_preferences: ^2.5.5
   speech_to_text: ^7.3.0
+  # Records the utterance that is sent to /voice/transcribe: speech_to_text can
+  # only hand back its own transcript, and that transcript is the problem.
+  record: ^7.2.0
   flutter_tts: ^4.2.5
   animate_do: ^4.2.0
   intl: ^0.20.2

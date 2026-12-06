@@ -64,9 +64,13 @@ class VoiceSheet extends ConsumerStatefulWidget {
 class _VoiceSheetState extends ConsumerState<VoiceSheet> {
   final _typed = TextEditingController();
 
+  late final VoiceController _controller;
+
   @override
   void initState() {
     super.initState();
+    // Held so `dispose` can stop the recogniser; `ref` is not usable there.
+    _controller = ref.read(voiceControllerProvider.notifier);
     // Opening the sheet is the farmer saying "I want to talk", so listening
     // starts immediately rather than behind a second tap.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -76,6 +80,10 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet> {
 
   @override
   void dispose() {
+    // Swiping the sheet away is not the Cancel button, and it used to leave the
+    // recogniser holding the microphone open behind whatever screen came next.
+    // The notifier is captured in `initState` because `ref` is not usable here.
+    unawaited(_controller.cancel());
     _typed.dispose();
     super.dispose();
   }
