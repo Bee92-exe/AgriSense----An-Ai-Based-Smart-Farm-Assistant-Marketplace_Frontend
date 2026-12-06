@@ -8,9 +8,12 @@ import '../../core/viz/donut_chart.dart';
 import '../../core/viz/trend_chart.dart';
 import '../../core/viz/viz_kit.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/states.dart';
 import '../../data/models/diagnosis.dart';
 import '../../data/models/enums.dart';
+import '../../data/models/produce.dart';
 import '../../data/models/weather.dart';
+import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import 'home_providers.dart';
 import 'market_watch_card.dart';
@@ -37,11 +40,192 @@ class FarmerSnapshot extends ConsumerWidget {
         const SizedBox(height: Space.sm),
         _WeatherWeekCard(weather: weather.value),
         const SizedBox(height: Space.sm),
+        const AuctionSalesCard(),
+        const SizedBox(height: Space.sm),
         _CropHealthCard(diagnoses: diagnoses.value),
         const SizedBox(height: Space.sm),
         const MarketWatchCard(),
       ],
     );
+  }
+}
+
+/// What the auction has actually paid this farmer.
+///
+/// The strip above counts weather and leaf checks; none of it answers the
+/// question a farmer asks after harvest — "what did I sell, and what did it
+/// bring". This card answers it from the server's totals rather than from the
+/// page of sales the list screen holds, so the number does not quietly stop
+/// growing after the hundredth sale.
+/// Width the amount needs at the reader's text scale. A fixed dp threshold
+/// cannot know that a 16sp Bangla total becomes 21sp at 1.3x.
+double _measureAmount(BuildContext context, String text) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: context.texts.titleSmall),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+    textDirection: Directionality.of(context),
+  )..layout();
+  return painter.width;
+}
+
+class AuctionSalesCard extends ConsumerWidget {
+  const AuctionSalesCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppL10n.of(context);
+    final f = AppFormat.of(context);
+    final p = context.palette;
+    final summary = ref.watch(produceSummaryProvider);
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(title: l.dashSalesTitle, icon: Icons.gavel_rounded),
+          const SizedBox(height: Space.xs),
+          summary.when(
+            loading: () => const LoadingState(rows: 1, showHeader: false),
+            // A failed summary request says nothing about whether the farmer
+            // has listings. Only a successful empty response may say that.
+            error: (_, _) => ErrorState(
+              body: l.stateErrorBody,
+              onRetry: () => ref.invalidate(produceSummaryProvider),
+            ),
+            data: (data) {
+              // No sales is not the same as an empty block. The farmer with two
+              // live lots and no settlement still needs the "on the block"
+              // number, so the message is tied to salesCount alone.
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (data.salesCount == 0) ...[
+                    Text(l.dashSalesEmpty, style: context.texts.bodyMedium),
+                    const SizedBox(height: Space.xxs),
+                    Text(
+                      l.dashSalesEmptyBody,
+                      style: context.texts.bodySmall?.copyWith(
+                        color: p.onSurfaceMuted,
+                      ),
+                    ),
+                    const SizedBox(height: Space.sm),
+                  ],
+                  LayoutBuilder(
+                    builder: (context, box) {
+                      // Two columns leave ~58dp per amount on a 320dp phone.
+                      // Decide from the measured, text-scaled width instead of
+                      // a fixed dp breakpoint: 13,800 taka needs 129dp at 16sp
+                      // and 167dp at 1.3x.
+                      final amounts = <String>[
+                        f.taka(data.total),
+                        '${f.number(data.quantityMaund, decimals: data.quantityMaund % 1 == 0 ? 0 : 1)} ${l.produceMaundUnit}',
+                        f.number(data.salesCount),
+                        f.number(data.liveLots),
+                      ];
+                      var widest = 0.0;
+                      for (final amount in amounts) {
+                        final width = _measureAmount(context, amount);
+                        if (width > widest) widest = width;
+                      }
+                      final half = (box.maxWidth - Space.xs) / 2;
+                      final narrow = half < widest + 4;
+                      final facts = <Widget>[
+                        _MiniFact(
+                          value: f.taka(data.total),
+                          label: l.dashSalesEarned,
+                          icon: Icons.payments_rounded,
+                        ),
+                        _MiniFact(
+                          value:
+                              '${f.number(data.quantityMaund, decimals: data.quantityMaund % 1 == 0 ? 0 : 1)} ${l.produceMaundUnit}',
+                          label: l.dashSalesMaund,
+                          icon: Icons.scale_rounded,
+                        ),
+                        _MiniFact(
+                          value: f.number(data.salesCount),
+                          label: l.dashSalesCount,
+                          icon: Icons.receipt_long_rounded,
+                        ),
+                        _MiniFact(
+                          value: f.number(data.liveLots),
+                          label: l.dashSalesLive,
+                          icon: Icons.hourglass_bottom_rounded,
+                        ),
+                      ];
+                      if (narrow) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final fact in facts) ...[
+                              fact,
+                              const SizedBox(height: Space.xs),
+                            ],
+                          ],
+                        );
+                      }
+                      return Column(
+                        children: [
+                          Row(
+                            children: [
+                              SizedBox(width: half, child: facts[0]),
+                              const SizedBox(width: Space.xs),
+                              SizedBox(width: half, child: facts[1]),
+                            ],
+                          ),
+                          const SizedBox(height: Space.xs),
+                          Row(
+                            children: [
+                              SizedBox(width: half, child: facts[2]),
+                              const SizedBox(width: Space.xs),
+                              SizedBox(width: half, child: facts[3]),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: Space.sm),
+                  Text(
+                    l.dashSalesByDay,
+                    style: context.texts.labelSmall?.copyWith(
+                      color: p.onSurfaceMuted,
+                    ),
+                  ),
+                  const SizedBox(height: Space.xxs),
+                  VizBarChart(
+                    points: [
+                      for (final day in _lastDays(data.byDay))
+                        VizPoint(_dayLabel(day.day, f), day.total.toDouble()),
+                    ],
+                    accent: p.harvest,
+                    height: 110,
+                    emptyLabel: l.dashSalesEmpty,
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The last seven days of trade, oldest first, so the newest bar is the one
+  /// the chart highlights and the axis reads left to right.
+  static List<ProduceDayTotal> _lastDays(List<ProduceDayTotal> days) {
+    final sorted = [...days]..sort((a, b) => a.day.compareTo(b.day));
+    return sorted.length <= 7 ? sorted : sorted.sublist(sorted.length - 7);
+  }
+
+  /// `১২/০৬` — the day without the year, in the reader's own digits.
+  String _dayLabel(String isoDay, AppFormat f) {
+    final parts = isoDay.split('-');
+    if (parts.length != 3) return isoDay;
+    final day = int.tryParse(parts[2]);
+    final month = int.tryParse(parts[1]);
+    if (day == null || month == null) return isoDay;
+    return '${f.number(day)}/${f.number(month)}';
   }
 }
 
@@ -231,18 +415,19 @@ class _WeatherWeekCard extends StatelessWidget {
             points: points,
             accent: p.primary,
             height: 120,
-                        headline: points.isEmpty
+            headline: points.isEmpty
                 ? null
                 : '${l.dashMaxTempLabel} '
-                    '${f.number(points.last.value, decimals: 0)}°',
+                      '${f.number(points.last.value, decimals: 0)}°',
             emptyLabel: l.dashNoForecast,
           ),
           if (weather != null) ...[
             const SizedBox(height: Space.xxs),
             Text(
               '${l.dashUpdated} ${f.relative(weather!.updatedAt)}',
-              style:
-                  context.texts.labelSmall?.copyWith(color: p.onSurfaceMuted),
+              style: context.texts.labelSmall?.copyWith(
+                color: p.onSurfaceMuted,
+              ),
             ),
           ],
         ],
@@ -306,7 +491,9 @@ class _CropHealthCard extends StatelessWidget {
                       // `isHealthy`, so counting on `disease != null` reported
                       // healthy checks as detections.
                       value: f.number(
-                        items.where((d) => d.canShowDisease && !d.isHealthy).length,
+                        items
+                            .where((d) => d.canShowDisease && !d.isHealthy)
+                            .length,
                       ),
                       label: l.dashDetected,
                       icon: Icons.coronavirus_rounded,
@@ -346,19 +533,34 @@ class _MiniFact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Row(
+    // The amount gets the whole width and the icon sits with the caption. A
+    // half-width value in a Row clipped ordinary taka amounts on small phones.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: p.onSurfaceMuted),
-        const SizedBox(width: 6),
-        Text(value, style: context.texts.titleSmall),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.texts.labelSmall?.copyWith(color: p.onSurfaceMuted),
-          ),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.texts.titleSmall,
+        ),
+        const SizedBox(height: 2),
+        Row(
+          children: [
+            Icon(icon, size: 16, color: p.onSurfaceMuted),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.texts.labelSmall?.copyWith(
+                  color: p.onSurfaceMuted,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

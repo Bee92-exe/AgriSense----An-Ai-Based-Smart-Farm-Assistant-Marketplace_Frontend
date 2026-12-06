@@ -2835,7 +2835,59 @@ class AppL10nEn extends AppL10n {
   String get vendorPhotoFailed => 'The photo could not be uploaded. Try again.';
 
   @override
-  String get actionRefresh => 'Refresh';
+  String get vendorOrderTabOrders => 'Shop orders';
+
+  @override
+  String get vendorOrderTabAuction => 'Auction wins';
+
+  @override
+  String get vendorNoAuctionBody => 'Lots you buy at auction appear here.';
+
+  @override
+  String get dashSalesTitle => 'Auction sales';
+
+  @override
+  String get dashSalesEarned => 'Total earned';
+
+  @override
+  String get dashSalesMaund => 'Sold';
+
+  @override
+  String get dashSalesCount => 'lots';
+
+  @override
+  String get dashSalesLive => 'On the block';
+
+  @override
+  String get dashSalesByDay => 'Earnings by day';
+
+  @override
+  String get dashSalesEmpty => 'Nothing sold at auction yet';
+
+  @override
+  String get dashSalesEmptyBody =>
+      'List a harvest and its sales will be counted here.';
+
+  @override
+  String get adminAuctionTitle => 'Produce auction';
+
+  @override
+  String get adminAuctionLive => 'Live lots';
+
+  @override
+  String get adminAuctionSoldToday => 'Sold today';
+
+  @override
+  String get adminAuctionValue => 'Total value';
+
+  @override
+  String get adminAuctionWaiting => 'Waiting for a bid';
+
+  @override
+  String get adminAuctionNoSales => 'No lot has sold yet.';
+
+  @override
+  String get adminAuctionRecent => 'Recent settlements';
 
   @override
   String get produceLiveTab => 'Live auction';
@@ -2858,4 +2910,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get produceSoldOn => 'Sold';
+
+  @override
+  String get actionRefresh => 'Refresh';
 }

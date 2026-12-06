@@ -93,6 +93,14 @@ class RemoteProduceRepository implements ProduceRepository {
         .toList();
   }
 
+  @override
+  Future<ProduceSummary> summary() async {
+    final json = await _api.get('/produce/summary');
+    return ProduceSummary.fromJson(
+      json['summary'] as Map<String, dynamic>? ?? const {},
+    );
+  }
+
   ProduceFeed _feed(Map<String, dynamic> json) => ProduceFeed(
         window: AuctionWindow.fromJson(
           json['auction'] as Map<String, dynamic>?,

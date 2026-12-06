@@ -42,6 +42,12 @@ final adminOrdersProvider = FutureProvider<List<Order>>(
   (ref) async => ref.watch(adminRepositoryProvider).allOrders(),
 );
 
+/// The auction on the monitor: live lots, today's settlements, and the lots
+/// nobody has bid on yet.
+final adminAuctionProvider = FutureProvider<AdminAuction>(
+  (ref) async => ref.watch(adminRepositoryProvider).auction(),
+);
+
 class AdminHomeScreen extends ConsumerWidget {
   const AdminHomeScreen({super.key});
 
@@ -721,6 +727,7 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
     if (_tabs?.value == 3) {
       ref.invalidate(adminOrdersProvider);
       ref.invalidate(adminProductsProvider);
+      ref.invalidate(adminAuctionProvider);
     }
   }
 
@@ -751,16 +758,17 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
       onRefresh: () async {
         ref.invalidate(adminOrdersProvider);
         ref.invalidate(adminProductsProvider);
+        ref.invalidate(adminAuctionProvider);
         // Await the request behind the mode that is actually on screen: awaiting
         // orders in Catalog mode stops the indicator while the catalog is still
         // loading, and the reverse ordering keeps it spinning after the visible
         // list has arrived.
         try {
-          if (_mode == 0) {
-            await ref.read(adminOrdersProvider.future);
-          } else {
-            await ref.read(adminProductsProvider.future);
-          }
+          await switch (_mode) {
+            0 => ref.read(adminOrdersProvider.future),
+            1 => ref.read(adminProductsProvider.future),
+            _ => ref.read(adminAuctionProvider.future),
+          };
         } catch (_) {
           // Rendered below; this only ends the indicator.
         }
@@ -775,6 +783,7 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
             onPressed: () {
               ref.invalidate(adminProductsProvider);
               ref.invalidate(adminOrdersProvider);
+              ref.invalidate(adminAuctionProvider);
             },
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -784,7 +793,7 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           OpsFilters(
-            labels: [l.adminOrders, l.adminCatalog],
+            labels: [l.adminOrders, l.adminCatalog, l.adminAuctionTitle],
             index: _mode,
             onChanged: (i) => setState(() => _mode = i),
           ),
@@ -865,7 +874,128 @@ class _AdminMonitorScreenState extends ConsumerState<AdminMonitorScreen> {
                 ],
               ),
             ),
-          ],
+          ] else
+            const _AdminAuctionPanel(),
+        ],
+      ),
+    );
+  }
+}
+
+/// The auction, read-only.
+///
+/// The farmer-to-vendor auction is a marketplace the platform runs, so its
+/// numbers belong on the monitor beside orders and the catalogue. The admin can
+/// watch the block; there is no bid button here on purpose, and no way for the
+/// admin role to settle a lot by hand — the server settles on expiry.
+class _AdminAuctionPanel extends ConsumerWidget {
+  const _AdminAuctionPanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppL10n.of(context);
+    final f = AppFormat.of(context);
+    final p = context.palette;
+    final auction = ref.watch(adminAuctionProvider);
+
+    return auction.when(
+      loading: () => const LoadingState(rows: 3),
+      error: (error, _) => ErrorState(
+        body: staffErrorText(error, l),
+        onRetry: () => ref.invalidate(adminAuctionProvider),
+      ),
+      data: (data) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StaffKpiRow(
+            left: StaffKpi(
+              value: f.number(data.liveLots),
+              label: l.adminAuctionLive,
+              icon: Icons.gavel_rounded,
+            ),
+            right: StaffKpi(
+              value: f.number(data.soldToday),
+              label: l.adminAuctionSoldToday,
+              icon: Icons.task_alt_rounded,
+              tone: p.harvestContainer,
+            ),
+          ),
+          const SizedBox(height: Space.xs),
+          StaffKpiRow(
+            left: StaffKpi(
+              value: f.taka(data.totalValue),
+              label: l.adminAuctionValue,
+              icon: Icons.stacked_line_chart_rounded,
+            ),
+            right: StaffKpi(
+              value: f.number(data.awaitingBids.length),
+              label: l.adminAuctionWaiting,
+              icon: Icons.hourglass_empty_rounded,
+              tone: p.harvestContainer,
+            ),
+          ),
+          const SizedBox(height: Space.lg),
+          StaffSectionTitle(
+            title: l.adminAuctionRecent,
+            icon: Icons.receipt_long_rounded,
+          ),
+          const SizedBox(height: Space.xs),
+          if (data.recentSales.isEmpty)
+            AppCard(child: Text(l.adminAuctionNoSales, style: context.texts.bodyMedium))
+          else
+            AppCard(
+              child: Column(
+                children: [
+                  for (final sale in data.recentSales.take(6))
+                    ListRow(
+                      leading: StaffAvatar(
+                        icon: Icons.gavel_rounded,
+                        size: 36,
+                      ),
+                      title: sale.title,
+                      subtitle: '${sale.farmerName} → ${sale.buyerName} · '
+                          '${f.relative(sale.at)}',
+                      trailing: Text(
+                        f.taka(sale.total),
+                        style: context.texts.labelLarge
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          const SizedBox(height: Space.lg),
+          StaffSectionTitle(
+            title: l.adminAuctionWaiting,
+            icon: Icons.hourglass_empty_rounded,
+          ),
+          const SizedBox(height: Space.xs),
+          if (data.awaitingBids.isEmpty)
+            AppCard(
+              child: Text(l.adminNoApprovals, style: context.texts.bodyMedium),
+            )
+          else
+            AppCard(
+              child: Column(
+                children: [
+                  for (final lot in data.awaitingBids)
+                    ListRow(
+                      leading: StaffAvatar(
+                        icon: Icons.inventory_2_rounded,
+                        size: 36,
+                      ),
+                      title: lot.title,
+                      subtitle: '${lot.farmerName} · ${lot.district} · '
+                          '${l.produceExpires} ${f.dateTime(lot.expiresAt)}',
+                      trailing: Text(
+                        f.taka(lot.askingPricePerMaund),
+                        style: context.texts.labelLarge
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );
