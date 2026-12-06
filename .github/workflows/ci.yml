@@ -25,4 +25,9 @@ jobs:
         run: flutter analyze
 
       - name: Test
+        # Dhaka, not the runner's UTC: the clock tests compare a UTC instant
+        # against the reader's local time, and under UTC both sides are equal
+        # whatever the code does.
+        env:
+          TZ: Asia/Dhaka
         run: flutter test

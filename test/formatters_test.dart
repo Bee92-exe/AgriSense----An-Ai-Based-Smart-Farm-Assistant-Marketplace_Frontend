@@ -71,6 +71,22 @@ void main() {
     final endsAt = DateTime.parse('2026-12-05T09:00:00.000Z');
     expect(endsAt.isUtc, isTrue);
 
+    // Under a UTC runner `local` and `endsAt` carry the same fields, so the
+    // comparisons below would hold even if nothing was converted. This one does
+    // not: 09:00Z is 15:00 in Dhaka, and printing "09:00" was the bug.
+    //
+    // CI pins TZ to Asia/Dhaka so this branch always runs there. It is skipped
+    // on a machine in another zone rather than failing on a fact about the
+    // runner — the other assertions still cover the conversion.
+    final offset = endsAt.toLocal().timeZoneOffset;
+    if (offset == const Duration(hours: 6)) {
+      // This locale renders a twelve-hour clock: 15:00 in Dhaka is 3:00 PM, and
+      // the six-hour error printed 9:00 AM. Asserted on the hour alone because
+      // the pattern puts a narrow no-break space before the meridiem.
+      expect(en.dateTime(endsAt), contains('3:00'));
+      expect(en.dateTime(endsAt), isNot(contains('9:00')));
+    }
+
     final local = endsAt.toLocal();
     expect(en.shortDate(endsAt), en.shortDate(local));
     expect(en.longDate(endsAt), en.longDate(local));

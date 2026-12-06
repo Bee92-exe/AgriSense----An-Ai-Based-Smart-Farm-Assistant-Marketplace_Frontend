@@ -1,6 +1,7 @@
 import 'package:agrisense/core/providers/session_provider.dart';
 import 'package:agrisense/core/providers/settings_provider.dart';
 import 'package:agrisense/core/theme/app_theme.dart';
+import 'package:agrisense/core/widgets/app_button.dart';
 import 'package:agrisense/data/models/enums.dart';
 import 'package:agrisense/data/models/produce.dart';
 import 'package:agrisense/data/models/user.dart';
@@ -206,6 +207,11 @@ void main() {
 
     expect(find.text('দাম দেওয়ার সময় নেই'), findsOneWidget);
     expect(find.text('নিলাম এখন বন্ধ'), findsOneWidget);
+
+    // The label alone would still pass with a live button, which is the bug the
+    // closed state exists to prevent: a tap that opens a sheet the server refuses.
+    final button = tester.widget<AppButton>(find.byType(AppButton));
+    expect(button.onPressed, isNull);
 
     await _teardown(tester);
   });

@@ -55,6 +55,11 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
     });
     _poll = Timer.periodic(_pollInterval, (_) {
       if (!mounted || _tab != 0) return;
+      // Not while a request is still in flight. Invalidating discards the
+      // pending result, so a feed slower than the poll interval would be
+      // restarted every fifteen seconds and never finish — the grid would sit on
+      // its first load forever.
+      if (ref.read(auctionFeedProvider).isLoading) return;
       // No `await` here on purpose: the new value arrives through the provider,
       // and the previous one stays on screen until it does.
       ref.invalidate(auctionFeedProvider);
@@ -120,7 +125,10 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
             ],
           ),
           const SizedBox(height: Space.md),
-          Expanded(child: _tab == 0 ? const _LiveGrid() : const _HistoryGrid()),
+          // Deliberately not `const`: the one-second ticker rebuilds this widget
+          // to move the countdowns, and an identical const child is skipped by
+          // the framework, which left every clock frozen between polls.
+          Expanded(child: _tab == 0 ? _LiveGrid() : const _HistoryGrid()),
         ],
       ),
     );
@@ -230,7 +238,11 @@ class _HistoryGrid extends ConsumerWidget {
         ),
         data: (lots) => lots.isEmpty
             ? ListView(
-                // A ListView so the empty state can still be pulled to refresh.
+                // A ListView so the empty state can still be pulled to refresh,
+                // and always scrollable so it can be: the default physics
+                // disables dragging when the content fits, and the indicator
+                // then never appears.
+                physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   const SizedBox(height: Space.xl),
                   EmptyState(
@@ -241,6 +253,9 @@ class _HistoryGrid extends ConsumerWidget {
                 ],
               )
             : ListView(
+                // Same reason: a short archive must still be draggable, or the
+                // pull gesture does nothing.
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.only(bottom: Space.xl),
                 children: [
                   for (final lot in lots)
