@@ -39,9 +39,15 @@ String timeLeftText(BuildContext context, DateTime target) {
   return '${two(safe ~/ 60)}:${two(safe % 60)}';
 }
 
+/// "০৭:০০" — a session boundary in the reader's own clock.
+///
+/// The server sends `ends_at` as a UTC instant. Formatting that object directly
+/// printed the UTC hour, so a window closing at 15:00 Dhaka read as 09:00; the
+/// conversion has to happen before `DateFormat` sees it.
 String clockOf(BuildContext context, DateTime? at, {String fallback = '—'}) {
   if (at == null) return fallback;
-  return DateFormat.Hm(Localizations.localeOf(context).languageCode).format(at);
+  return DateFormat.Hm(Localizations.localeOf(context).languageCode)
+      .format(at.toLocal());
 }
 
 class LotPhoto extends StatelessWidget {

@@ -62,4 +62,26 @@ void main() {
     expect(en.shortDate(d), contains('12'));
     expect(bn.shortDate(d), isNot(contains('2026-06-12')));
   });
+
+  test('a UTC instant is rendered in the reader\'s own clock', () {
+    // The auction sends `ends_at` as a UTC instant. A window that ends at 15:00
+    // in Dhaka is 09:00Z, and the app used to print "09:00" — the six-hour
+    // error a vendor reported. Every formatter parses through the same helper,
+    // so comparing each entry point against the already-local value is enough.
+    final endsAt = DateTime.parse('2026-12-05T09:00:00.000Z');
+    expect(endsAt.isUtc, isTrue);
+
+    final local = endsAt.toLocal();
+    expect(en.shortDate(endsAt), en.shortDate(local));
+    expect(en.longDate(endsAt), en.longDate(local));
+    expect(en.dateTime(endsAt), en.dateTime(local));
+    expect(en.weekday(endsAt), en.weekday(local));
+    expect(en.relative(endsAt), en.relative(local));
+
+    // On a machine that actually has an offset (CI runs in UTC, so this half is
+    // skipped there) the printed hour must be the local one, not the UTC one.
+    if (local.timeZoneOffset != Duration.zero) {
+      expect(en.dateTime(endsAt), isNot(contains('9:00 AM')));
+    }
+  });
 }
