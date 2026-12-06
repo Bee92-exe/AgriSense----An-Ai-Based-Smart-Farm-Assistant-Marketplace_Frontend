@@ -1621,18 +1621,6 @@ abstract class AppL10n {
   /// **'আবহাওয়া'**
   String get weatherTitle;
 
-  /// No description provided for @weatherToday.
-  ///
-  /// In bn, this message translates to:
-  /// **'আজ'**
-  String get weatherToday;
-
-  /// No description provided for @orderNow.
-  ///
-  /// In bn, this message translates to:
-  /// **'এখনই অর্ডার করুন'**
-  String get orderNow;
-
   /// No description provided for @weatherHumidity.
   ///
   /// In bn, this message translates to:
@@ -2016,12 +2004,6 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'একটি অর্ডারে একই বিক্রেতার পণ্য থাকতে হবে।'**
   String get orderOneVendorOnly;
-
-  /// Which of the four delivery steps the order is on.
-  ///
-  /// In bn, this message translates to:
-  /// **'ধাপ {current}/{total}'**
-  String orderStepProgress(int current, int total);
 
   /// No description provided for @marketAllCategories.
   ///
@@ -3163,12 +3145,6 @@ abstract class AppL10n {
   /// **'চিকিৎসার ধাপ'**
   String get expertKnowledgeProtocol;
 
-  /// No description provided for @expertProtocolTooShort.
-  ///
-  /// In bn, this message translates to:
-  /// **'চিকিৎসার ধাপ অন্তত ২০ অক্ষরে লিখুন।'**
-  String get expertProtocolTooShort;
-
   /// No description provided for @expertKnowledgeSource.
   ///
   /// In bn, this message translates to:
@@ -3655,6 +3631,18 @@ abstract class AppL10n {
   /// **'ভিডিও কল'**
   String get staffVideo;
 
+  /// No description provided for @callRequestsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল অনুরোধ'**
+  String get callRequestsTitle;
+
+  /// No description provided for @callRequestSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল অনুরোধ পাঠানো হয়েছে'**
+  String get callRequestSent;
+
   /// No description provided for @staffCompleted.
   ///
   /// In bn, this message translates to:
@@ -3907,41 +3895,23 @@ abstract class AppL10n {
   /// **'আপনার দোকান অনুমোদনের অপেক্ষায়। পণ্য প্রস্তুত করতে পারেন, তবে লাইসেন্স যাচাই না হলে কিছু প্রকাশ হবে না।'**
   String get vendorReviewPending;
 
-  /// No description provided for @vendorPhotoUpload.
+  /// No description provided for @vendorPhotoLink.
   ///
   /// In bn, this message translates to:
-  /// **'ছবি আপলোড করুন'**
-  String get vendorPhotoUpload;
-
-  /// No description provided for @vendorPhotoChange.
-  ///
-  /// In bn, this message translates to:
-  /// **'ছবি বদলান'**
-  String get vendorPhotoChange;
-
-  /// No description provided for @vendorPhotoUploading.
-  ///
-  /// In bn, this message translates to:
-  /// **'ছবি আপলোড হচ্ছে…'**
-  String get vendorPhotoUploading;
+  /// **'ছবির লিংক'**
+  String get vendorPhotoLink;
 
   /// No description provided for @vendorPhotoHint.
   ///
   /// In bn, this message translates to:
-  /// **'গ্যালারি থেকে ছবি নিন · সর্বোচ্চ ৫ মেগাবাইট · JPG, PNG বা WebP'**
+  /// **'https://… (ঐচ্ছিক)'**
   String get vendorPhotoHint;
 
-  /// No description provided for @vendorPhotoTooLarge.
+  /// No description provided for @vendorPhotoSoon.
   ///
   /// In bn, this message translates to:
-  /// **'ছবিটি ৫ মেগাবাইটের কম হতে হবে।'**
-  String get vendorPhotoTooLarge;
-
-  /// No description provided for @vendorPhotoFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।'**
-  String get vendorPhotoFailed;
+  /// **'ক্যামেরা আপলোড ব্যাকএন্ড এলে আসবে; এখন লিংক দিয়ে প্রিভিউ দেখা যায়।'**
+  String get vendorPhotoSoon;
 
   /// No description provided for @vendorPhotoRemove.
   ///
@@ -4039,10 +4009,22 @@ abstract class AppL10n {
   /// **'শিরোনাম'**
   String get expertArticleTitle;
 
+  /// No description provided for @expertBodyTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিবন্ধটি কমপক্ষে ২০ অক্ষরের হতে হবে।'**
+  String get expertBodyTooShort;
+
+  /// No description provided for @expertSummaryTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'সারসংক্ষেপ কমপক্ষে ১০ অক্ষরের হতে হবে।'**
+  String get expertSummaryTooShort;
+
   /// No description provided for @expertTitleTooShort.
   ///
   /// In bn, this message translates to:
-  /// **'শিরোনাম অন্তত ৫ অক্ষরের হতে হবে।'**
+  /// **'শিরোনাম কমপক্ষে ৫ অক্ষরের হতে হবে।'**
   String get expertTitleTooShort;
 
   /// No description provided for @expertArticleSummary.
@@ -4051,23 +4033,11 @@ abstract class AppL10n {
   /// **'এক লাইনের সারসংক্ষেপ'**
   String get expertArticleSummary;
 
-  /// No description provided for @expertSummaryTooShort.
-  ///
-  /// In bn, this message translates to:
-  /// **'সারসংক্ষেপ অন্তত ১০ অক্ষরের হতে হবে।'**
-  String get expertSummaryTooShort;
-
   /// No description provided for @expertArticleBody.
   ///
   /// In bn, this message translates to:
   /// **'পুরো লেখা'**
   String get expertArticleBody;
-
-  /// No description provided for @expertBodyTooShort.
-  ///
-  /// In bn, this message translates to:
-  /// **'পুরো লেখা অন্তত ২০ অক্ষরের হতে হবে।'**
-  String get expertBodyTooShort;
 
   /// No description provided for @expertArticleCrop.
   ///
@@ -4678,7 +4648,7 @@ abstract class AppL10n {
   /// No description provided for @adminMonitorSubtitle.
   ///
   /// In bn, this message translates to:
-  /// **'সব দোকানের অর্ডার আর ক্যাটালগ — শুধু দেখা।'**
+  /// **'অর্ডার, ক্যাটালগ ও প্রকাশিত কনটেন্ট — না বলা পর্যন্ত শুধু দেখা।'**
   String get adminMonitorSubtitle;
 
   /// No description provided for @adminOrders.
@@ -4792,7 +4762,7 @@ abstract class AppL10n {
   /// No description provided for @adminSystemSubtitle.
   ///
   /// In bn, this message translates to:
-  /// **'লগ, বিক্রেতা অনুমোদন আর আপনার অ্যাকাউন্ট।'**
+  /// **'প্ল্যাটফর্ম সেটিংস, সোর্স, লগ আর আপনার অ্যাকাউন্ট।'**
   String get adminSystemSubtitle;
 
   /// No description provided for @adminSettings.
@@ -5298,6 +5268,96 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'বিক্রি হয়েছে'**
   String get produceMySales;
+
+  /// No description provided for @diagnosisSlowTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সার্ভার একটু ধীরে সাড়া দিচ্ছে'**
+  String get diagnosisSlowTitle;
+
+  /// No description provided for @diagnosisSlowBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবিটি নষ্ট হয়নি। সার্ভার উত্তর দিলেই ফলাফল এখানে দেখা যাবে।'**
+  String get diagnosisSlowBody;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিজ্ঞপ্তি'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন কিছু নেই'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'অর্ডার, উত্তর আর যোগাযোগের খবর এখানে দেখা যাবে।'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @notificationMarkAllRead.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব পড়া হয়েছে'**
+  String get notificationMarkAllRead;
+
+  /// No description provided for @weatherToday.
+  ///
+  /// In bn, this message translates to:
+  /// **'আজ'**
+  String get weatherToday;
+
+  /// No description provided for @orderNow.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনই অর্ডার করুন'**
+  String get orderNow;
+
+  /// Which of the four delivery steps the order is on.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধাপ {current}/{total}'**
+  String orderStepProgress(int current, int total);
+
+  /// No description provided for @expertProtocolTooShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'চিকিৎসার ধাপ অন্তত ২০ অক্ষরে লিখুন।'**
+  String get expertProtocolTooShort;
+
+  /// No description provided for @vendorPhotoUpload.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি আপলোড করুন'**
+  String get vendorPhotoUpload;
+
+  /// No description provided for @vendorPhotoChange.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি বদলান'**
+  String get vendorPhotoChange;
+
+  /// No description provided for @vendorPhotoUploading.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি আপলোড হচ্ছে…'**
+  String get vendorPhotoUploading;
+
+  /// No description provided for @vendorPhotoTooLarge.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবিটি ৫ মেগাবাইটের কম হতে হবে।'**
+  String get vendorPhotoTooLarge;
+
+  /// No description provided for @vendorPhotoFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।'**
+  String get vendorPhotoFailed;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

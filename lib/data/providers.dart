@@ -10,14 +10,17 @@ import 'mock/mock_article_repository.dart';
 import 'mock/mock_ops_repositories.dart';
 import 'mock/mock_produce_repository.dart';
 import 'mock/mock_repositories.dart';
+import 'mock/mock_notification_repository.dart';
 import 'remote/api_client.dart';
 import 'remote/remote_admin_repository.dart';
 import 'remote/remote_article_repository.dart';
+import 'remote/remote_call_repository.dart';
 import 'remote/remote_auth_repository.dart';
 import 'remote/remote_crop_repository.dart';
 import 'remote/remote_diagnosis_repository.dart';
 import 'remote/remote_expert_repository.dart';
 import 'remote/remote_market_repository.dart';
+import 'remote/remote_notification_repository.dart';
 import 'remote/remote_news_repository.dart';
 import 'remote/remote_produce_repository.dart';
 import 'remote/remote_vendor_repository.dart';
@@ -27,11 +30,13 @@ import 'remote/token_store.dart';
 import 'repositories/admin_repository.dart';
 import 'repositories/article_repository.dart';
 import 'repositories/auth_repository.dart';
+import 'repositories/call_repository.dart';
 import 'repositories/crop_repository.dart';
 import 'repositories/diagnosis_repository.dart';
 import 'repositories/expert_repository.dart';
 import 'repositories/expert_review_repository.dart';
 import 'repositories/market_repository.dart';
+import 'repositories/notification_repository.dart';
 import 'repositories/news_repository.dart';
 import 'repositories/produce_repository.dart';
 import 'models/produce.dart';
@@ -174,6 +179,14 @@ final vendorRepositoryProvider = Provider<VendorRepository>((ref) {
   return RemoteVendorRepository(ref.watch(apiClientProvider));
 });
 
+/// The callback queue behind the call buttons — shared by every role.
+final callRepositoryProvider = Provider<CallRepository>((ref) {
+  if (ref.watch(useMockRepositoriesProvider)) {
+    return MockCallRepository();
+  }
+  return RemoteCallRepository(ref.watch(apiClientProvider));
+});
+
 final expertRepositoryProvider = Provider<ExpertRepository>((ref) {
   if (ref.watch(useMockRepositoriesProvider)) {
     return MockExpertRepository(config: ref.watch(mockConfigProvider));
@@ -206,3 +219,14 @@ final adminRepositoryProvider = Provider<AdminRepository>((ref) {
   }
   return RemoteAdminRepository(ref.watch(apiClientProvider));
 });
+
+/// The bell every role carries in its header.
+final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
+  if (ref.watch(useMockRepositoriesProvider)) {
+    return MockNotificationRepository();
+  }
+  return RemoteNotificationRepository(ref.watch(apiClientProvider));
+});
+
+/// Unread rows and the list itself, fetched together so the badge and the sheet
+/// cannot disagree about what is new.

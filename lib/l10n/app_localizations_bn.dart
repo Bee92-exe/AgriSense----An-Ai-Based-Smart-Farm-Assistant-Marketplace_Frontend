@@ -810,12 +810,6 @@ class AppL10nBn extends AppL10n {
   String get weatherTitle => 'আবহাওয়া';
 
   @override
-  String get weatherToday => 'আজ';
-
-  @override
-  String get orderNow => 'এখনই অর্ডার করুন';
-
-  @override
   String get weatherHumidity => 'আর্দ্রতা';
 
   @override
@@ -1015,11 +1009,6 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get orderOneVendorOnly => 'একটি অর্ডারে একই বিক্রেতার পণ্য থাকতে হবে।';
-
-  @override
-  String orderStepProgress(int current, int total) {
-    return 'ধাপ $current/$total';
-  }
 
   @override
   String get marketAllCategories => 'সব ধরনের';
@@ -1626,9 +1615,6 @@ class AppL10nBn extends AppL10n {
   String get expertKnowledgeProtocol => 'চিকিৎসার ধাপ';
 
   @override
-  String get expertProtocolTooShort => 'চিকিৎসার ধাপ অন্তত ২০ অক্ষরে লিখুন।';
-
-  @override
   String get expertKnowledgeSource => 'সূত্র (BRRI, DAE…)';
 
   @override
@@ -1895,6 +1881,12 @@ class AppL10nBn extends AppL10n {
   String get staffVideo => 'ভিডিও কল';
 
   @override
+  String get callRequestsTitle => 'কল অনুরোধ';
+
+  @override
+  String get callRequestSent => 'কল অনুরোধ পাঠানো হয়েছে';
+
+  @override
   String get staffCompleted => 'সম্পন্ন';
 
   @override
@@ -2032,23 +2024,14 @@ class AppL10nBn extends AppL10n {
       'আপনার দোকান অনুমোদনের অপেক্ষায়। পণ্য প্রস্তুত করতে পারেন, তবে লাইসেন্স যাচাই না হলে কিছু প্রকাশ হবে না।';
 
   @override
-  String get vendorPhotoUpload => 'ছবি আপলোড করুন';
+  String get vendorPhotoLink => 'ছবির লিংক';
 
   @override
-  String get vendorPhotoChange => 'ছবি বদলান';
+  String get vendorPhotoHint => 'https://… (ঐচ্ছিক)';
 
   @override
-  String get vendorPhotoUploading => 'ছবি আপলোড হচ্ছে…';
-
-  @override
-  String get vendorPhotoHint =>
-      'গ্যালারি থেকে ছবি নিন · সর্বোচ্চ ৫ মেগাবাইট · JPG, PNG বা WebP';
-
-  @override
-  String get vendorPhotoTooLarge => 'ছবিটি ৫ মেগাবাইটের কম হতে হবে।';
-
-  @override
-  String get vendorPhotoFailed => 'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
+  String get vendorPhotoSoon =>
+      'ক্যামেরা আপলোড ব্যাকএন্ড এলে আসবে; এখন লিংক দিয়ে প্রিভিউ দেখা যায়।';
 
   @override
   String get vendorPhotoRemove => 'ছবি সরান';
@@ -2104,19 +2087,19 @@ class AppL10nBn extends AppL10n {
   String get expertArticleTitle => 'শিরোনাম';
 
   @override
-  String get expertTitleTooShort => 'শিরোনাম অন্তত ৫ অক্ষরের হতে হবে।';
+  String get expertBodyTooShort => 'নিবন্ধটি কমপক্ষে ২০ অক্ষরের হতে হবে।';
+
+  @override
+  String get expertSummaryTooShort => 'সারসংক্ষেপ কমপক্ষে ১০ অক্ষরের হতে হবে।';
+
+  @override
+  String get expertTitleTooShort => 'শিরোনাম কমপক্ষে ৫ অক্ষরের হতে হবে।';
 
   @override
   String get expertArticleSummary => 'এক লাইনের সারসংক্ষেপ';
 
   @override
-  String get expertSummaryTooShort => 'সারসংক্ষেপ অন্তত ১০ অক্ষরের হতে হবে।';
-
-  @override
   String get expertArticleBody => 'পুরো লেখা';
-
-  @override
-  String get expertBodyTooShort => 'পুরো লেখা অন্তত ২০ অক্ষরের হতে হবে।';
 
   @override
   String get expertArticleCrop => 'ফসল';
@@ -2460,7 +2443,7 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get adminMonitorSubtitle =>
-      'সব দোকানের অর্ডার আর ক্যাটালগ — শুধু দেখা।';
+      'অর্ডার, ক্যাটালগ ও প্রকাশিত কনটেন্ট — না বলা পর্যন্ত শুধু দেখা।';
 
   @override
   String get adminOrders => 'অর্ডার';
@@ -2520,7 +2503,8 @@ class AppL10nBn extends AppL10n {
   String get adminSystem => 'সিস্টেম';
 
   @override
-  String get adminSystemSubtitle => 'লগ, বিক্রেতা অনুমোদন আর আপনার অ্যাকাউন্ট।';
+  String get adminSystemSubtitle =>
+      'প্ল্যাটফর্ম সেটিংস, সোর্স, লগ আর আপনার অ্যাকাউন্ট।';
 
   @override
   String get adminSettings => 'প্ল্যাটফর্ম সেটিংস';
@@ -2781,4 +2765,53 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get produceMySales => 'বিক্রি হয়েছে';
+
+  @override
+  String get diagnosisSlowTitle => 'সার্ভার একটু ধীরে সাড়া দিচ্ছে';
+
+  @override
+  String get diagnosisSlowBody =>
+      'ছবিটি নষ্ট হয়নি। সার্ভার উত্তর দিলেই ফলাফল এখানে দেখা যাবে।';
+
+  @override
+  String get notificationsTitle => 'বিজ্ঞপ্তি';
+
+  @override
+  String get notificationsEmpty => 'নতুন কিছু নেই';
+
+  @override
+  String get notificationsEmptyBody =>
+      'অর্ডার, উত্তর আর যোগাযোগের খবর এখানে দেখা যাবে।';
+
+  @override
+  String get notificationMarkAllRead => 'সব পড়া হয়েছে';
+
+  @override
+  String get weatherToday => 'আজ';
+
+  @override
+  String get orderNow => 'এখনই অর্ডার করুন';
+
+  @override
+  String orderStepProgress(int current, int total) {
+    return 'ধাপ $current/$total';
+  }
+
+  @override
+  String get expertProtocolTooShort => 'চিকিৎসার ধাপ অন্তত ২০ অক্ষরে লিখুন।';
+
+  @override
+  String get vendorPhotoUpload => 'ছবি আপলোড করুন';
+
+  @override
+  String get vendorPhotoChange => 'ছবি বদলান';
+
+  @override
+  String get vendorPhotoUploading => 'ছবি আপলোড হচ্ছে…';
+
+  @override
+  String get vendorPhotoTooLarge => 'ছবিটি ৫ মেগাবাইটের কম হতে হবে।';
+
+  @override
+  String get vendorPhotoFailed => 'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
 }

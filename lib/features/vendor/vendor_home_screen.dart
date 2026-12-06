@@ -11,6 +11,7 @@ import '../../core/utils/labels.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
+import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/states.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/growth.dart';
@@ -87,6 +88,10 @@ class VendorHomeScreen extends ConsumerWidget {
         icon: Icons.storefront_rounded,
         onAvatarTap: () => tab.value = 4,
         actions: [
+          NotificationBell(
+            foreground: p.onPrimary,
+            background: p.onPrimary.withValues(alpha: 0.16),
+          ),
           IconButton(
             tooltip: l.actionRetry,
             onPressed: () {
@@ -872,6 +877,27 @@ class _CustomerSheetState extends ConsumerState<_CustomerSheet> {
             ],
           ),
         ),
+        const SizedBox(height: Space.sm),
+        Wrap(
+          spacing: Space.xs,
+          runSpacing: Space.xs,
+          children: [
+            AppButton(
+              label: l.staffCall,
+              icon: Icons.call_rounded,
+              tone: AppButtonTone.secondary,
+              expand: false,
+              onPressed: () => _requestContact(ref, 'call'),
+            ),
+            AppButton(
+              label: l.staffMessage,
+              icon: Icons.sms_rounded,
+              tone: AppButtonTone.secondary,
+              expand: false,
+              onPressed: () => _requestContact(ref, 'message'),
+            ),
+          ],
+        ),
         const SizedBox(height: Space.md),
         TextField(
           controller: _note,
@@ -925,6 +951,26 @@ class _CustomerSheetState extends ConsumerState<_CustomerSheet> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(staffErrorText(error, l))),
+      );
+    }
+  }
+
+  /// No dialler and no SMS transport: the tap records a request the customer
+  /// sees in their call list, and the sheet says so instead of pretending.
+  Future<void> _requestContact(WidgetRef ref, String channel) async {
+    final l = AppL10n.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(vendorRepositoryProvider).requestCustomerCall(
+            widget.customer.id,
+            channel: channel,
+          );
+      messenger.showSnackBar(
+        SnackBar(content: Text(l.callRequestSent)),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
         SnackBar(content: Text(staffErrorText(error, l))),
       );
     }

@@ -110,7 +110,18 @@ class ApiClient {
 
       http.StreamedResponse streamed;
       try {
-        streamed = await _client.send(request).timeout(const Duration(seconds: 30));
+        // This one request runs the vision model before the server answers, so it
+        // is far slower than every other call. The old 30 s deadline fired on a
+        // perfectly normal diagnosis and was reported as "no internet", while
+        // the server went on to store the result.
+        streamed = await _client.send(request).timeout(const Duration(seconds: 120));
+      } on TimeoutException {
+        // A timeout is not the same thing as a dead connection, and the caller
+        // has to be able to tell the farmer which one happened.
+        throw const ApiException(
+          code: 'timeout',
+          messageKey: 'stateErrorBody',
+        );
       } catch (_) {
         throw const ApiException(
           code: 'network_error',

@@ -60,6 +60,10 @@ abstract interface class ExpertRepository {
   /// No endpoint exists in `API_SPEC` yet, so this is the UI-first seam.
   Future<ExpertDesk> desk();
 
+  /// Asks the farmer on a booked consultation to be called. There is no audio
+  /// transport, so this records the request instead of dialling.
+  Future<void> requestBookingCall(String bookingId, {String channel = 'call'});
+
   Future<ExpertArticle> toggleLike(String articleId);
 
   Future<ExpertArticle> toggleSaved(String articleId);

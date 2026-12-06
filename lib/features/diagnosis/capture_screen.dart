@@ -14,6 +14,7 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
 import '../../data/models/enums.dart';
+import '../../data/models/diagnosis.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/diagnosis_repository.dart';
@@ -94,8 +95,21 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       context.pushReplacement('${Routes.result}?id=${diagnosis.id}');
     } on ApiException catch (error) {
       // No signal in a field is the expected case, not an error screen: keep the
-      // photo and send it when the app next has a connection.
-      if (error.code == 'network_error') {
+      // photo and send it when the app next has a connection. A timed-out upload
+      // is the same situation from the queue's point of view, but not the same
+      // message: the server usually finished, and saying "no internet" to a
+      // farmer whose phone is online sends them chasing the wrong problem.
+      if (error.code == 'network_error' || error.code == 'timeout') {
+        if (error.code == 'timeout') {
+          final recovered = await _findFinishedUpload(clientUuid);
+          if (recovered != null) {
+            ref.invalidate(diagnosisHistoryProvider);
+            if (!mounted) return;
+            context.pushReplacement('${Routes.result}?id=${recovered.id}');
+            return;
+          }
+        }
+
         await ref.read(diagnosisQueueProvider).enqueue(
               photo: photo,
               clientUuid: clientUuid,
@@ -110,7 +124,11 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${l.diagnosisQueuedTitle}\n${l.diagnosisQueuedBody}'),
+            content: Text(
+              error.code == 'timeout'
+                  ? '${l.diagnosisSlowTitle}\n${l.diagnosisSlowBody}'
+                  : '${l.diagnosisQueuedTitle}\n${l.diagnosisQueuedBody}',
+            ),
           ),
         );
         return;
@@ -265,6 +283,24 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         ],
       ),
     );
+  }
+
+  /// Looks for the diagnosis a timed-out upload may already have produced.
+  ///
+  /// The upload carries an idempotency key, and the server echoes it back as
+  /// `client_uuid`, so a slow request is not the same as a lost one. This is the
+  /// cheap check that turns "wait for the next launch" into the result screen.
+  Future<Diagnosis?> _findFinishedUpload(String clientUuid) async {
+    try {
+      final history = await ref.read(diagnosisRepositoryProvider).history();
+      for (final diagnosis in history) {
+        if (diagnosis.clientUuid == clientUuid) return diagnosis;
+      }
+    } catch (_) {
+      // Still unreachable. The queue keeps the photo, so this only decides what
+      // the snackbar says.
+    }
+    return null;
   }
 }
 

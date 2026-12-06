@@ -47,18 +47,7 @@ class NewsTile extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: item.isUrgent ? p.errorContainer : p.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              item.category.icon,
-              color: item.isUrgent ? p.error : p.onPrimaryContainer,
-            ),
-          ),
+          _Thumb(item: item),
           const SizedBox(width: Space.sm),
           Expanded(
             child: Column(
@@ -122,6 +111,61 @@ class NewsTile extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The story's picture, when it has one.
+///
+/// Loaded through our own API rather than the publisher's URL: a direct hotlink
+/// is blocked by some sites and cannot be decoded on Flutter web without CORS
+/// headers, which is why cards came out text-only. A story with no picture keeps
+/// the category icon instead of reserving an empty frame.
+class _Thumb extends ConsumerWidget {
+  const _Thumb({required this.item});
+
+  final NewsItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final fallback = Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: item.isUrgent ? p.errorContainer : p.primaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(
+        item.category.icon,
+        color: item.isUrgent ? p.error : p.onPrimaryContainer,
+      ),
+    );
+
+    if (item.imageUrls.isEmpty) return fallback;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.network(
+        '${ref.watch(apiClientProvider).baseUrl}/news/${item.id}/image/0',
+        width: 84,
+        height: 84,
+        fit: BoxFit.cover,
+        semanticLabel: item.title(Localizations.localeOf(context).languageCode),
+        // A picture that fails to load is a missing picture, not a broken box
+        // beside the headline.
+        errorBuilder: (_, _, _) => fallback,
+        loadingBuilder: (context, child, progress) => progress == null
+            ? child
+            : Container(
+                width: 84,
+                height: 84,
+                decoration: BoxDecoration(
+                  color: p.surfaceSunken,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
       ),
     );
   }

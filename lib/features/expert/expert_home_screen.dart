@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_screen.dart';
+import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/states.dart';
 import '../../data/models/growth.dart';
 import '../../data/models/ops.dart';
@@ -73,6 +74,10 @@ class _ExpertHomeScreenState extends ConsumerState<ExpertHomeScreen> {
         icon: Icons.school_rounded,
         onAvatarTap: () => tab.value = 4,
         actions: [
+          NotificationBell(
+            foreground: p.onPrimary,
+            background: p.onPrimary.withValues(alpha: 0.16),
+          ),
           IconButton(
             tooltip: l.actionRetry,
             onPressed: () => ref.invalidate(expertDeskProvider),
@@ -1033,7 +1038,7 @@ class _QuestionCard extends ConsumerWidget {
     final l = AppL10n.of(context);
     final f = AppFormat.of(context);
     final p = context.palette;
-    final (modeLabel, _, modeTone) = _mode(l, question.mode);
+    final (modeLabel, modeIcon, modeTone) = _mode(l, question.mode);
 
     return AppCard(
       child: Column(
@@ -1110,6 +1115,16 @@ class _QuestionCard extends ConsumerWidget {
             runSpacing: Space.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              if (question.mode == 'call' || question.mode == 'video')
+                AppButton(
+                  // The pill above already names the channel, so the action
+                  // says what the tap does instead of repeating it.
+                  label: l.expertConnectNow,
+                  icon: modeIcon,
+                  tone: AppButtonTone.secondary,
+                  expand: false,
+                  onPressed: () => _connectNow(context, ref),
+                ),
               if (!question.answered)
                 AppButton(
                   label: l.expertAnswer,
@@ -1129,6 +1144,32 @@ class _QuestionCard extends ConsumerWidget {
         'call' => (l.expertModeCall, Icons.call_rounded, OpsTone.warning),
         _ => (l.expertModeMessage, Icons.sms_rounded, OpsTone.primary),
       };
+
+  /// There is no audio transport, so "connect now" asks the asker to be
+  /// contacted. The request lands in their call list, where they can close it.
+  Future<void> _connectNow(BuildContext context, WidgetRef ref) async {
+    final l = AppL10n.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (question.farmerId.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l.staffComingSoon)));
+      return;
+    }
+    try {
+      await ref.read(callRepositoryProvider).request(
+            targetUserId: question.farmerId,
+            context: 'question',
+            contextId: question.id,
+            channel: question.mode == 'message' ? 'message' : 'call',
+          );
+      messenger.showSnackBar(
+        SnackBar(content: Text(l.callRequestSent)),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(staffErrorText(error, l))),
+      );
+    }
+  }
 
   Future<void> _answer(BuildContext context, WidgetRef ref) async {
     final saved = await showStaffSheet<bool>(
@@ -1474,10 +1515,27 @@ class _ExpertConsultationsScreenState
                 else
                   for (final booking in data.bookings)
                     Padding(
+                      // The key belongs here, on the row itself. Flutter matches
+                      // an unkeyed Padding by position, so keying only the card
+                      // inside it still handed one booking's state — a sent
+                      // confirmation, say — to whichever booking moved up.
+                      key: ValueKey(booking.id),
                       padding: const EdgeInsets.only(bottom: Space.xs),
                       child: _BookingCard(booking: booking),
                     ),
               ],
+              const SizedBox(height: Space.lg),
+              // The people this expert works with: the desk's other side of the
+              // consultation, not another list of bookings.
+              StaffSectionTitle(
+                title: l.expertNetwork,
+                icon: Icons.handshake_rounded,
+              ),
+              for (final peer in data.peers)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.xs),
+                  child: _PeerCard(peer: peer),
+                ),
             ],
           );
         },
@@ -1573,6 +1631,9 @@ class _BookingCard extends StatelessWidget {
     final l = AppL10n.of(context);
     final f = AppFormat.of(context);
     final p = context.palette;
+    // An upcoming booking offers the join action; a finished one shows its
+    // outcome instead — the same split main expressed as `status != 'upcoming'`.
+    final upcoming = booking.status == 'upcoming';
     return AppCard(
       child: Row(
         children: [
@@ -1604,10 +1665,148 @@ class _BookingCard extends StatelessWidget {
               ],
             ),
           ),
-          if (booking.status != 'upcoming')
+          if (upcoming)
+            _CallRequestButton(
+              bookingId: booking.id,
+              label: l.expertJoinCall,
+            )
+          else
             OpsPill(label: l.staffCompleted, tone: OpsTone.success),
         ],
       ),
     );
   }
+}
+
+/// The booking's "Join call" action.
+///
+/// There is no audio transport, so the tap records a callback request for the
+/// farmer who booked. Once sent, the button says so rather than inviting a
+/// second identical tap.
+class _CallRequestButton extends ConsumerStatefulWidget {
+  const _CallRequestButton({required this.bookingId, required this.label});
+
+  final String bookingId;
+  final String label;
+
+  @override
+  ConsumerState<_CallRequestButton> createState() => _CallRequestButtonState();
+}
+
+class _CallRequestButtonState extends ConsumerState<_CallRequestButton> {
+  bool _busy = false;
+  bool _sent = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppL10n.of(context);
+    if (_sent) {
+      return OpsPill(label: l.callRequestSent, tone: OpsTone.warning);
+    }
+    return AppButton(
+      label: widget.label,
+      expand: false,
+      isLoading: _busy,
+      onPressed: _send,
+    );
+  }
+
+  Future<void> _send() async {
+    final l = AppL10n.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(expertRepositoryProvider)
+          .requestBookingCall(widget.bookingId);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _sent = true;
+      });
+      messenger.showSnackBar(
+        SnackBar(content: Text(l.callRequestSent)),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      messenger.showSnackBar(
+        SnackBar(content: Text(staffErrorText(error, l))),
+      );
+    }
+  }
+}
+
+class _PeerCard extends ConsumerWidget {
+  const _PeerCard({required this.peer});
+
+  final ExpertPeer peer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppL10n.of(context);
+    final f = AppFormat.of(context);
+    final p = context.palette;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              StaffAvatar(initials: staffInitials(peer.name)),
+              const SizedBox(width: Space.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      peer.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.titleSmall,
+                    ),
+                    Text(
+                      '${peer.specialization} · ${peer.district}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.texts.bodySmall
+                          ?.copyWith(color: p.onSurfaceMuted),
+                    ),
+                    const SizedBox(height: 2),
+                    _RatingTag(
+                      label: '${peer.rating.toStringAsFixed(1)} · '
+                          '${l.expertFollowersCount(f.number(peer.followers))}',
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.xs),
+          // Below the identity row, not beside it: at 320dp the label plus a
+          // full avatar leaves no room for a side-by-side button.
+          AppButton(
+            label: peer.connected ? l.expertConnected : l.expertConnect,
+            tone:
+                peer.connected ? AppButtonTone.quiet : AppButtonTone.secondary,
+            onPressed: () async {
+              // The request can fail, and a button that simply does nothing
+              // leaves the expert unable to tell that from a tap that missed.
+              try {
+                await ref.read(expertRepositoryProvider).toggleConnect(peer.id);
+                ref.invalidate(expertDeskProvider);
+              } catch (error) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(staffErrorText(error, l))),
+                );
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
 }

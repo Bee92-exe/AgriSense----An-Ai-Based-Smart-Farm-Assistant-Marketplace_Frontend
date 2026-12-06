@@ -15,6 +15,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/badges.dart';
 import '../../core/widgets/big_action_tile.dart';
 import '../../core/widgets/living_field.dart';
+import '../../core/widgets/notification_bell.dart';
 import '../../core/widgets/states.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../data/models/diagnosis.dart';
@@ -25,6 +26,7 @@ import '../../data/models/weather.dart';
 import '../../features/advisory/advisory_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shell/farmer_shell.dart';
+import 'call_requests_card.dart';
 import 'home_providers.dart';
 
 /// The farmer's home: a living field, then a rice-paper sheet over it.
@@ -165,6 +167,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         },
                         orElse: () => const SizedBox.shrink(),
                       ),
+                      // Waiting calls come before everything else on the sheet:
+                      // an expert or a shop has asked to be contacted, and the
+                      // farmer is the only one who can close it.
+                      const CallRequestsCard(),
                       // A farmer sells as well as buys. The desk is one tap
                       // from Home, not only behind an icon in the market.
                       AppCard(
@@ -349,6 +355,10 @@ class _Hero extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                // The farmer's bell sits in the hero, next to the two display
+                // toggles: their own header is where they look for news about
+                // their orders, questions and calls.
+                NotificationBell(foreground: sky.ink),
                 _SkyToggle(
                   icon: Icons.auto_awesome_rounded,
                   active: animated,

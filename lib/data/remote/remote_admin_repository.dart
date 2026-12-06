@@ -156,15 +156,8 @@ class RemoteAdminRepository implements AdminRepository {
     });
   }
 
-  // The remaining admin surfaces are Phase 2/3 work. Reading an empty list
-  // where the database has no such table is honest; mutations fail loudly so
-  // the UI cannot report that it saved something it did not.
-  @override
-  Future<List<ManagedNewsSource>> sources() async => const [];
-
-  @override
-  Future<List<AdminContent>> content() async => const [];
-
+  /// Waiting on the staff-console change that adds `GET /admin/orders` to the
+  /// API; until that lands the console has no order list to show.
   @override
   Future<List<Order>> allOrders() async {
     final data = await _api.get('/admin/orders');
@@ -172,51 +165,139 @@ class RemoteAdminRepository implements AdminRepository {
   }
 
   @override
-  Future<CollectionSchedule> schedule() async => _notImplemented();
+  Future<List<ManagedNewsSource>> sources() async {
+    final data = await _api.get('/admin/sources');
+    return _mapList(data['sources'], ManagedNewsSource.fromJson);
+  }
+
+  /// Creates when the source is new and updates when it is not: the server
+  /// decides from the id, so the screen does not have to know which it is doing.
+  @override
+  Future<ManagedNewsSource> saveSource(ManagedNewsSource source) async {
+    final data = await _api.post('/admin/sources', body: source.toJson());
+    return ManagedNewsSource.fromJson(data['source'] as Map<String, dynamic>);
+  }
 
   @override
-  Future<AdminSettings> settings() async => _notImplemented();
+  Future<ManagedNewsSource> toggleSource(String sourceId, bool active) async {
+    final data = await _api.patch(
+      '/admin/sources/$sourceId/active',
+      body: {'active': active},
+    );
+    return ManagedNewsSource.fromJson(data['source'] as Map<String, dynamic>);
+  }
 
   @override
-  Future<AdminSettings> saveSettings(AdminSettings settings) async =>
-      _notImplemented();
+  Future<void> removeSource(String sourceId) async {
+    await _api.delete('/admin/sources/$sourceId');
+  }
 
   @override
-  Future<ManagedNewsSource> saveSource(ManagedNewsSource source) async =>
-      _notImplemented();
-
-  @override
-  Future<ManagedNewsSource> toggleSource(String sourceId, bool active) async =>
-      _notImplemented();
-
-  @override
-  Future<void> removeSource(String sourceId) async => _notImplemented();
+  Future<CollectionSchedule> schedule() async {
+    final data = await _api.get('/admin/schedule');
+    return _scheduleFrom(data['schedule'] as Map<String, dynamic>);
+  }
 
   @override
   Future<CollectionSchedule> setSchedule({
     required int intervalHours,
     required bool enabled,
-  }) async =>
-      _notImplemented();
+  }) async {
+    final data = await _api.put(
+      '/admin/schedule',
+      body: {'interval_hours': intervalHours, 'enabled': enabled},
+    );
+    return _scheduleFrom(data['schedule'] as Map<String, dynamic>);
+  }
 
   @override
-  Future<OpsLogEntry> runNow() async => _notImplemented();
+  Future<OpsLogEntry> runNow() async {
+    final data = await _api.post('/admin/collect');
+    return OpsLogEntry.fromJson(data['log'] as Map<String, dynamic>);
+  }
 
   @override
-  Future<AdminProduct> setProductHidden(String productId, bool hidden) async =>
-      _notImplemented();
+  Future<List<AdminContent>> content() async {
+    final data = await _api.get('/admin/content');
+    return _mapList(data['items'], _contentFrom);
+  }
 
   @override
-  Future<AdminContent> setContentHidden(String contentId, bool hidden) async =>
-      _notImplemented();
+  Future<AdminContent> setContentHidden(String contentId, bool hidden) async {
+    final data = await _api.patch(
+      '/admin/content/$contentId/hidden',
+      body: {'hidden': hidden},
+    );
+    return _contentFrom(data['item'] as Map<String, dynamic>);
+  }
 
-  Never _notImplemented() {
-    throw const ApiException(
-      code: 'not_implemented',
-      messageKey: 'stateErrorBody',
-      statusCode: 501,
+  @override
+  Future<AdminProduct> setProductHidden(String productId, bool hidden) async {
+    final data = await _api.patch(
+      '/admin/products/$productId/hidden',
+      body: {'hidden': hidden},
+    );
+    final json = data['product'] as Map<String, dynamic>;
+    return AdminProduct(
+      id: json['id'] as String,
+      name: json['name'] as String? ?? '',
+      shopName: json['shop_name'] as String? ?? '',
+      category: json['category'] as String? ?? '',
+      price: (json['price'] as num?)?.toInt() ?? 0,
+      stock: (json['stock'] as num?)?.toInt() ?? 0,
+      hidden: json['hidden'] as bool? ?? false,
     );
   }
+
+  @override
+  Future<AdminSettings> settings() async {
+    final data = await _api.get('/admin/settings');
+    return _settingsFrom(data['settings'] as Map<String, dynamic>);
+  }
+
+  @override
+  Future<AdminSettings> saveSettings(AdminSettings settings) async {
+    final data = await _api.put(
+      '/admin/settings',
+      body: {
+        'commission_percent': settings.commissionPercent,
+        'auto_approve_farmers': settings.autoApproveFarmers,
+        'maintenance': settings.maintenance,
+        'support_phone': settings.supportPhone,
+        'broadcast_banner': settings.broadcastBanner,
+      },
+    );
+    return _settingsFrom(data['settings'] as Map<String, dynamic>);
+  }
+
+  CollectionSchedule _scheduleFrom(Map<String, dynamic> json) =>
+      CollectionSchedule(
+        intervalHours: (json['interval_hours'] as num?)?.toInt() ?? 24,
+        enabled: json['enabled'] as bool? ?? true,
+        nextRunAt:
+            DateTime.tryParse(json['next_run_at'] as String? ?? '') ??
+                DateTime.now(),
+      );
+
+  AdminContent _contentFrom(Map<String, dynamic> json) => AdminContent(
+        id: json['id'] as String,
+        title: json['title'] as String? ?? '',
+        author: json['author'] as String? ?? '',
+        kind: json['kind'] as String? ?? 'news',
+        status: json['status'] as String? ?? '',
+        publishedAt:
+            DateTime.tryParse(json['published_at'] as String? ?? '') ??
+                DateTime.now(),
+        hidden: json['hidden'] as bool? ?? false,
+      );
+
+  AdminSettings _settingsFrom(Map<String, dynamic> json) => AdminSettings(
+        commissionPercent: (json['commission_percent'] as num?)?.toInt() ?? 0,
+        autoApproveFarmers: json['auto_approve_farmers'] as bool? ?? false,
+        maintenance: json['maintenance'] as bool? ?? false,
+        supportPhone: json['support_phone'] as String? ?? '',
+        broadcastBanner: json['broadcast_banner'] as String? ?? '',
+      );
 
   List<T> _mapList<T>(
     Object? value,

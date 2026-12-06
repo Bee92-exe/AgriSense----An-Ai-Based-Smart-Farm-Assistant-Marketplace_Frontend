@@ -7,6 +7,7 @@ import '../models/ops.dart';
 import '../models/product.dart';
 import '../repositories/admin_repository.dart';
 import '../repositories/auth_repository.dart';
+import '../repositories/call_repository.dart';
 import '../repositories/expert_repository.dart';
 import '../repositories/expert_review_repository.dart';
 import '../repositories/vendor_repository.dart';
@@ -303,6 +304,14 @@ class MockVendorRepository implements VendorRepository {
   ) async {
     await _tick(_config);
     return _updateCustomer(customerId, (c) => c.copyWith(followUp: followUp));
+  }
+
+  @override
+  Future<void> requestCustomerCall(
+    String customerId, {
+    String channel = 'call',
+  }) async {
+    await _tick(_config);
   }
 
   VendorCustomer _updateCustomer(
@@ -602,6 +611,14 @@ class MockExpertRepository implements ExpertRepository, ExpertReviewRepository {
   Future<ExpertDesk> desk() async {
     await _tick(_config);
     return _desk;
+  }
+
+  @override
+  Future<void> requestBookingCall(
+    String bookingId, {
+    String channel = 'call',
+  }) async {
+    await _tick(_config);
   }
 
   @override
@@ -1157,4 +1174,24 @@ class MockAdminRepository implements AdminRepository {
     );
     return _settings;
   }
+}
+
+/// Mock mode has no second account to queue a request against, so the queue is
+/// empty. The buttons still work: the request is acknowledged and dropped.
+class MockCallRepository implements CallRepository {
+  @override
+  Future<(List<CallRequest>, List<CallRequest>)> mine() async =>
+      (const <CallRequest>[], const <CallRequest>[]);
+
+  @override
+  Future<void> request({
+    required String targetUserId,
+    required String context,
+    String? contextId,
+    String channel = 'call',
+    String? note,
+  }) async {}
+
+  @override
+  Future<void> complete(String requestId) async {}
 }

@@ -46,6 +46,11 @@ class AppButton extends StatelessWidget {
       AppButtonTone.quiet => (p.surface, p.onSurface, p.outline),
     };
 
+    // What the icon and label paint themselves. `disabledForegroundColor` only
+    // styles text the button owns; the explicit colour on the child overrode it,
+    // and in sunlight mode a disabled primary is white-on-white.
+    final contentColour = enabled ? foreground : p.onSurfaceMuted;
+
     final height = tone == AppButtonTone.primary
         ? Sizes.primaryButtonHeight
         : Sizes.secondaryButtonHeight;
@@ -56,7 +61,7 @@ class AppButton extends StatelessWidget {
             width: 24,
             child: CircularProgressIndicator(
               strokeWidth: 3,
-              color: foreground,
+              color: contentColour,
             ),
           )
         : Row(
@@ -64,7 +69,7 @@ class AppButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: Sizes.iconInline, color: foreground),
+                Icon(icon, size: Sizes.iconInline, color: contentColour),
                 const SizedBox(width: Space.xs),
               ],
               Flexible(
@@ -72,7 +77,7 @@ class AppButton extends StatelessWidget {
                   label,
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
-                  style: context.texts.labelLarge?.copyWith(color: foreground),
+                  style: context.texts.labelLarge?.copyWith(color: contentColour),
                 ),
               ),
             ],
