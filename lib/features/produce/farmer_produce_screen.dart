@@ -95,14 +95,15 @@ class _MyLotCardState extends ConsumerState<_MyLotCard> {
   Future<void> _withdraw() async {
     final l = AppL10n.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() => _working = true);
     try {
       await ref.read(produceRepositoryProvider).withdrawLot(widget.lot.id);
+      // The farmer may have left the screen while the request was in flight.
+      // The root container outlives it, so the home summary still refreshes.
+      container.invalidate(produceSummaryProvider);
       if (!mounted) return;
       ref.invalidate(myLotsProvider);
-      // The summary counts live lots, so a withdrawal changes it too. Leaving it
-      // alone kept "on the block" on the home screen until a restart.
-      ref.invalidate(produceSummaryProvider);
       messenger.showSnackBar(SnackBar(content: Text(l.produceWithdrawDone)));
     } on ApiException catch (error) {
       if (!mounted) return;
@@ -249,6 +250,7 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
   Future<void> _save() async {
     final l = AppL10n.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     if (!(_form.currentState?.validate() ?? false)) return;
 
     setState(() {
@@ -266,6 +268,7 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
         district: _district.text.trim(),
         description: _description.text.trim(),
       );
+      container.invalidate(produceSummaryProvider);
 
       if (_photo != null) {
         try {
@@ -282,7 +285,6 @@ class _NewLotScreenState extends ConsumerState<NewLotScreen> {
 
       if (!mounted) return;
       ref.invalidate(myLotsProvider);
-      ref.invalidate(produceSummaryProvider);
       messenger.showSnackBar(SnackBar(content: Text(l.produceSaved)));
       context.pop(true);
     } on ApiException catch (error) {

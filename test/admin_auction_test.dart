@@ -107,7 +107,7 @@ void main() {
     // The KPI values are distinct from the ledger fixture, so a card that
     // summed the visible rows instead of reading the platform totals fails.
     const live = 17;
-    const sold = 3;
+    const sold = 11;
     const value = 1234567;
     final f = AppFormat('bn');
     final base = await tester.runAsync(() => MockAdminRepository().auction());
@@ -157,6 +157,18 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     final errors = await _openAuction(tester);
+    final l = AppL10n.of(tester.element(find.byType(AdminMonitorScreen)));
+
+    // An empty, loading or error panel cannot overflow either. Prove the
+    // populated panel is on screen before trusting the overflow result.
+    expect(find.text(l.adminAuctionLive), findsOneWidget);
+    expect(find.text(l.adminAuctionSoldToday), findsOneWidget);
+    expect(find.text(l.adminAuctionValue), findsOneWidget);
+    expect(
+      find.textContaining('রহিম উদ্দিন → সবুজ কৃষি ভাণ্ডার'),
+      findsOneWidget,
+    );
+    expect(find.text('গম — বিজয়'), findsOneWidget);
 
     expect(
       errors,

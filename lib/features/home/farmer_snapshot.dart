@@ -75,9 +75,11 @@ class AuctionSalesCard extends ConsumerWidget {
           const SizedBox(height: Space.xs),
           summary.when(
             loading: () => const LoadingState(rows: 1, showHeader: false),
-            error: (_, _) => Text(
-              l.dashNoListings,
-              style: context.texts.bodySmall?.copyWith(color: p.onSurfaceMuted),
+            // A failed summary request says nothing about whether the farmer
+            // has listings. Only a successful empty response may say that.
+            error: (_, _) => ErrorState(
+              body: l.stateErrorBody,
+              onRetry: () => ref.invalidate(produceSummaryProvider),
             ),
             data: (data) {
               // No sales is not the same as an empty block. The farmer with two

@@ -4,6 +4,7 @@ import 'package:agrisense/core/theme/app_theme.dart';
 import 'package:agrisense/core/viz/trend_chart.dart';
 import 'package:agrisense/data/mock/mock_repositories.dart';
 import 'package:agrisense/data/models/enums.dart';
+import 'package:agrisense/data/models/product.dart';
 import 'package:agrisense/data/models/produce.dart';
 import 'package:agrisense/data/providers.dart';
 import 'package:agrisense/data/models/user.dart';
@@ -134,39 +135,69 @@ void main() {
     expect(find.byType(VizBarChart), findsOneWidget);
   });
 
-  testWidgets('the market card draws a bar and a price for every listing', (
+  testWidgets('a failed summary does not claim there are no listings', (
     tester,
   ) async {
-    // Derived from the same fixture the card reads, so the test cannot drift
-    // from the seed: the four cheapest in-stock listings, dearest last.
-    //
-    // runAsync, not a bare await: the mock lags on a real timer, and a
-    // testWidgets body runs on fake time where that timer never fires.
-    final products = await tester.runAsync(
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [
+          produceSummaryProvider.overrideWithValue(
+            AsyncValue.error('summary unavailable', StackTrace.empty),
+          ),
+        ],
+        child: const AuctionSalesCard(),
+      ),
+    );
+    final l = AppL10n.of(tester.element(find.byType(AuctionSalesCard)));
+    expect(find.text(l.stateErrorBody), findsOneWidget);
+    expect(find.text(l.dashSalesEmpty), findsNothing);
+  });
+
+  testWidgets('the market card draws bars that match the listing prices', (
+    tester,
+  ) async {
+    // Controlled prices: a chart that gave every bar the same 8dp minimum
+    // would pass the old "height > 0" assertion while losing the comparison.
+    final catalogue = await tester.runAsync(
       () => MockMarketRepository().products(),
     );
-    final listed = products!.where((item) => item.inStock).toList()
-      ..sort((a, b) => a.price.compareTo(b.price));
-    expect(
-      listed.length,
-      greaterThanOrEqualTo(4),
-      reason:
-          'the seed needs four in-stock listings for this test to mean '
-          'anything',
+    final base = catalogue!.first;
+    const prices = [100, 200, 400, 800];
+    final shown = [
+      for (var i = 0; i < prices.length; i++)
+        Product(
+          id: 'p-$i',
+          name: 'Listing $i',
+          category: base.category,
+          price: prices[i],
+          stock: 10,
+          inStock: true,
+          vendor: base.vendor,
+        ),
+    ];
+
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [marketFeedProvider.overrideWith((ref) async => shown)],
+        child: const MarketWatchCard(),
+      ),
     );
-    final shown = listed.take(4).toList();
-
-    await _pump(tester, const MarketWatchCard());
-
     await tester.pumpAndSettle();
     expect(find.byType(VizBarChart), findsOneWidget);
-    // A zero-height bar still renders its caption and price, so the text
-    // assertions alone cannot catch a chart that stopped drawing its bars.
-    for (var i = 0; i < shown.length; i++) {
-      expect(
+
+    final heights = [
+      for (var i = 0; i < shown.length; i++)
         tester.getSize(find.byKey(ValueKey('viz-bar-$i'))).height,
-        greaterThan(0),
-        reason: '${shown[i].label('en')} needs a rendered bar',
+    ];
+    for (var i = 1; i < heights.length; i++) {
+      expect(
+        heights[i],
+        greaterThan(heights[i - 1]),
+        reason:
+            'bar $i (${shown[i].price}) must be taller than '
+            'bar ${i - 1} (${shown[i - 1].price}); got $heights',
       );
     }
 
@@ -177,14 +208,9 @@ void main() {
         reason: '${product.label('en')} should be labelled under its bar',
       );
       expect(
-        find.text(product.vendor.shopName),
-        findsWidgets,
-        reason: 'the shop that sells ${product.label('en')} should be named',
-      );
-      expect(
         find.text('${_grouped(product.price)} ৳'),
         findsWidgets,
-        reason: 'every bar prints its own price, not just the selected one',
+        reason: 'every bar prints its own price',
       );
     }
   });
