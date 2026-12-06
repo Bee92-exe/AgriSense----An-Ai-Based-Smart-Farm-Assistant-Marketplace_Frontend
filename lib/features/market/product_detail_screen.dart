@@ -17,8 +17,13 @@ import '../../data/repositories/market_repository.dart';
 import '../../l10n/app_localizations.dart';
 import 'order_confirm_sheet.dart';
 
-final _productProvider =
-    FutureProvider.family<Product, String>((ref, id) async {
+/// A closed listing must not keep its old stock: a vendor can restock while
+/// the farmer is away, and the shelf refresh cannot reach a cached detail.
+/// Auto-dispose makes the next open ask the server again.
+final _productProvider = FutureProvider.family.autoDispose<Product, String>((
+  ref,
+  id,
+) async {
   return ref.watch(marketRepositoryProvider).product(id);
 });
 
@@ -67,12 +72,12 @@ class _Body extends ConsumerWidget {
     if (confirmation == null) return;
 
     try {
-      await ref.read(marketRepositoryProvider).placeOrder(
+      await ref
+          .read(marketRepositoryProvider)
+          .placeOrder(
             PlaceOrderRequest(
               clientUuid: const Uuid().v4(),
-              items: [
-                (productId: product.id, quantity: confirmation.quantity),
-              ],
+              items: [(productId: product.id, quantity: confirmation.quantity)],
               paymentMode: confirmation.paymentMode,
               placedVia: InputMode.touch,
             ),
@@ -124,8 +129,9 @@ class _Body extends ConsumerWidget {
             if (product.inStock)
               Text(
                 l.marketStockCount(f.number(product.stock)),
-                style: context.texts.bodySmall
-                    ?.copyWith(color: p.onSurfaceMuted),
+                style: context.texts.bodySmall?.copyWith(
+                  color: p.onSurfaceMuted,
+                ),
               )
             else
               Text(
@@ -156,18 +162,24 @@ class _Body extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(product.vendor.shopName,
-                        style: context.texts.titleSmall),
+                    Text(
+                      product.vendor.shopName,
+                      style: context.texts.titleSmall,
+                    ),
                     if (product.vendor.rating != null)
                       Row(
                         children: [
-                          Icon(Icons.star_rounded,
-                              size: 16, color: p.onHarvestContainer),
+                          Icon(
+                            Icons.star_rounded,
+                            size: 16,
+                            color: p.onHarvestContainer,
+                          ),
                           const SizedBox(width: 2),
                           Text(
                             f.number(product.vendor.rating!, decimals: 1),
-                            style: context.texts.bodySmall
-                                ?.copyWith(color: p.onSurfaceMuted),
+                            style: context.texts.bodySmall?.copyWith(
+                              color: p.onSurfaceMuted,
+                            ),
                           ),
                         ],
                       ),

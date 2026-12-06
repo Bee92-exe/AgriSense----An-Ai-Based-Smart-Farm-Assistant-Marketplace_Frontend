@@ -1183,5 +1183,6 @@
   "produceBidClosed": "Bidding is closed",
   "produceHistoryEmpty": "Nothing here yet",
   "produceHistoryEmptyBody": "Lots that ran out of time or were withdrawn move here at once; a sale stays in the grid for a day first.",
-  "produceSoldOn": "Sold"
+  "produceSoldOn": "Sold",
+  "actionRefresh": "Refresh"
 }

@@ -5508,6 +5508,12 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'বিক্রি'**
   String get produceSoldOn;
+
+  /// No description provided for @actionRefresh.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিফ্রেশ করুন'**
+  String get actionRefresh;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -2910,4 +2910,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get produceSoldOn => 'Sold';
+
+  @override
+  String get actionRefresh => 'Refresh';
 }

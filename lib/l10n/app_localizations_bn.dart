@@ -2891,4 +2891,7 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get produceSoldOn => 'বিক্রি';
+
+  @override
+  String get actionRefresh => 'রিফ্রেশ করুন';
 }

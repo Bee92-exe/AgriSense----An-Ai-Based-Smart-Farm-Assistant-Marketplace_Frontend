@@ -1260,5 +1260,6 @@
   "produceBidClosed": "দাম দেওয়ার সময় নেই",
   "produceHistoryEmpty": "ইতিহাসে এখনো কিছু নেই",
   "produceHistoryEmptyBody": "সময় শেষ হওয়া বা প্রত্যাহার করা ফসল সাথে সাথেই এখানে আসে; বিক্রি হওয়া ফসল একদিন গ্রিডে থাকে।",
-  "produceSoldOn": "বিক্রি"
+  "produceSoldOn": "বিক্রি",
+  "actionRefresh": "রিফ্রেশ করুন"
 }
