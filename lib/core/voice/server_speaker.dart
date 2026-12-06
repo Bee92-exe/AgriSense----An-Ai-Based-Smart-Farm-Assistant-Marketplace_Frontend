@@ -214,14 +214,12 @@ class ServerTtsSpeaker implements Speaker {
 
   /// Splits on Bangla/English sentence ends, never inside a sentence.
   ///
-  /// A period between digits is a decimal point, not a sentence end, so `২.৫`
-  /// stays whole. The class spells out Bengali digits as well as ASCII ones,
-  /// because `\d` matches only the latter. Periods were missing from the
-  /// separator set entirely, which made a period-separated answer one enormous
-  /// "sentence".
+  /// A period *between two digits* is a decimal point, so `২.৫` stays whole;
+  /// a period anywhere else ends the sentence, including one that follows a
+  /// number. Periods were missing from the separator set entirely, which made a
+  /// period-separated answer one enormous "sentence".
   static List<String> _chunks(String text) {
-    final sentences = text
-        .split(RegExp(r'[।!?\n]+|(?<![\d০-৯])\.(?![\d০-৯])'))
+    final sentences = _sentences(text)
         .map((part) => part.trim())
         .where((part) => part.isNotEmpty);
 
@@ -241,6 +239,39 @@ class ServerTtsSpeaker implements Speaker {
     }
     if (buffer.isNotEmpty) chunks.add(buffer);
     return chunks.isEmpty ? <String>[text.trim()] : chunks;
+  }
+
+  /// Splits on sentence ends, keeping a decimal point inside its number.
+  ///
+  /// `\d` matches only ASCII digits, and these answers are in Bengali, so the
+  /// digit test spells both out. A period is a separator unless a digit sits on
+  /// each side of it — one on each side, not merely before it, or a sentence
+  /// that ends in a number would never end.
+  static List<String> _sentences(String text) {
+    final out = <String>[];
+    final chars = text.split('');
+    var current = '';
+    for (var i = 0; i < chars.length; i += 1) {
+      final char = chars[i];
+      current += char;
+      if (char == '.') {
+        final before = i > 0 ? chars[i - 1] : '';
+        final after = i + 1 < chars.length ? chars[i + 1] : '';
+        if (_isDigit(before) && _isDigit(after)) continue;
+      }
+      if (char == '।' || char == '.' || char == '!' || char == '?' || char == '\n') {
+        out.add(current);
+        current = '';
+      }
+    }
+    if (current.trim().isNotEmpty) out.add(current);
+    return out;
+  }
+
+  static bool _isDigit(String char) {
+    if (char.isEmpty) return false;
+    final code = char.codeUnitAt(0);
+    return (code >= 0x30 && code <= 0x39) || (code >= 0x09E6 && code <= 0x09EF);
   }
 
   /// A sentence longer than a chunk is broken on spaces, not cut.
