@@ -91,9 +91,21 @@ class MockProduceRepository implements ProduceRepository {
   Future<ProduceFeed> auction() async {
     await _lag();
     _seed();
-    final sorted = [..._lots]
+    // Open lots first, then the ones already sold — the same order the server
+    // returns, so the mock does not teach the UI a different shape.
+    final open = _lots.where((lot) => lot.isLive).toList()
       ..sort((a, b) => a.expiresAt.compareTo(b.expiresAt));
-    return ProduceFeed(window: _window, lots: sorted);
+    final sold = _lots.where((lot) => lot.isSold).toList()
+      ..sort((a, b) => (b.soldAt ?? b.expiresAt).compareTo(a.soldAt ?? a.expiresAt));
+    return ProduceFeed(window: _window, lots: [...open, ...sold]);
+  }
+
+  @override
+  Future<List<CropLot>> auctionHistory() async {
+    await _lag();
+    _seed();
+    return _lots.where((lot) => !lot.isLive).toList()
+      ..sort((a, b) => (b.soldAt ?? b.expiresAt).compareTo(a.soldAt ?? a.expiresAt));
   }
 
   @override

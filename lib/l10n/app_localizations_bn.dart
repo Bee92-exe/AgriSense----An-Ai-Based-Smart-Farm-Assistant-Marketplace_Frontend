@@ -2817,4 +2817,26 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get actionRefresh => 'রিফ্রেশ করুন';
+
+  @override
+  String get produceLiveTab => 'চলমান নিলাম';
+
+  @override
+  String get produceHistoryTab => 'নিলাম ইতিহাস';
+
+  @override
+  String get produceSoldPrice => 'বিক্রির দাম';
+
+  @override
+  String get produceBidClosed => 'দাম দেওয়ার সময় নেই';
+
+  @override
+  String get produceHistoryEmpty => 'ইতিহাসে এখনো কিছু নেই';
+
+  @override
+  String get produceHistoryEmptyBody =>
+      'সময় শেষ হওয়া বা প্রত্যাহার করা ফসল সাথে সাথেই এখানে আসে; বিক্রি হওয়া ফসল একদিন গ্রিডে থাকে।';
+
+  @override
+  String get produceSoldOn => 'বিক্রি';
 }

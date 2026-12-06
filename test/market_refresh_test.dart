@@ -34,13 +34,33 @@ const _farmer = AppUser(
   district: 'ঢাকা',
 );
 
+/// A shelf that changes between reads.
+///
+/// Counting calls alone let both tests pass while the screen kept showing the
+/// first answer: the refresh could fire and the result go nowhere. The name
+/// changes on every read so the assertion can be about what is on screen.
 class _CountingMarket extends MockMarketRepository {
   int calls = 0;
+
+  static const first = 'প্রথম পণ্য';
+  static const second = 'নতুন পণ্য';
 
   @override
   Future<List<Product>> products({ProductQuery? query}) async {
     calls++;
-    return super.products(query: query);
+    final base = (await super.products(query: query)).first;
+    return [
+      Product(
+        id: base.id,
+        name: calls == 1 ? first : second,
+        nameBn: calls == 1 ? first : second,
+        category: base.category,
+        price: base.price,
+        stock: base.stock,
+        inStock: base.inStock,
+        vendor: base.vendor,
+      ),
+    ];
   }
 }
 
@@ -130,6 +150,10 @@ void main() {
       greaterThan(first),
       reason: 'the refresh button has to re-read the shelf',
     );
+
+    // The request is not the point; the new shelf is.
+    expect(find.text(_CountingMarket.first), findsNothing);
+    expect(find.text(_CountingMarket.second), findsOneWidget);
   });
 
   testWidgets('leaving the market and coming back re-reads it',
@@ -154,5 +178,7 @@ void main() {
       greaterThan(first),
       reason: 'a restock must show up without the farmer knowing to pull down',
     );
+    expect(find.text(_CountingMarket.first), findsNothing);
+    expect(find.text(_CountingMarket.second), findsOneWidget);
   });
 }

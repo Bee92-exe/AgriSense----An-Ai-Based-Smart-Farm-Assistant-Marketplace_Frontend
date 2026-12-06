@@ -16,6 +16,14 @@ class RemoteProduceRepository implements ProduceRepository {
   }
 
   @override
+  Future<List<CropLot>> auctionHistory() async {
+    final json = await _api.get('/produce/auction/history');
+    return ((json['lots'] as List<dynamic>?) ?? const [])
+        .map((e) => CropLot.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
   Future<ProduceFeed> myLots() async {
     final json = await _api.get('/produce/lots');
     return _feed(json);

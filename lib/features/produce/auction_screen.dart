@@ -21,6 +21,13 @@ import 'produce_ui.dart';
 /// A lot closes sixty seconds after its highest bid, and every higher bid starts
 /// that minute again. The card counts down from the server's `bid_closes_at`, so
 /// two phones watching the same lot see the same number.
+///
+/// The page refreshes itself. It used to repaint only its countdowns, which
+/// meant a lot that had already sold stayed on screen with a live bid button
+/// until somebody pulled the list — the server had answered correctly and the
+/// client never asked again. A short poll keeps the grid honest, and the last
+/// day's sales sit underneath the open lots so the closing price is visible
+/// instead of the lot vanishing.
 class AuctionScreen extends ConsumerStatefulWidget {
   const AuctionScreen({super.key});
 
@@ -30,34 +37,72 @@ class AuctionScreen extends ConsumerStatefulWidget {
 
 class _AuctionScreenState extends ConsumerState<AuctionScreen> {
   Timer? _ticker;
+  Timer? _poll;
+
+  /// 0 — lots still open plus the day's sales, 1 — the archive.
+  int _tab = 0;
+
+  /// Long enough not to hammer the API, short enough that a lot which closed
+  /// while the page was open is gone before anyone taps it.
+  static const _pollInterval = Duration(seconds: 15);
 
   @override
   void initState() {
     super.initState();
-    // Repaints the countdowns; the prices themselves come from the feed, which
-    // is refreshed after a bid and when the vendor pulls to refresh.
+    // Repaints the countdowns; the prices themselves come from the feed.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
+    });
+    _poll = Timer.periodic(_pollInterval, (_) {
+      if (!mounted || _tab != 0) return;
+      // Not while a request is still in flight. Invalidating discards the
+      // pending result, so a feed slower than the poll interval would be
+      // restarted every fifteen seconds and never finish — the grid would sit on
+      // its first load forever.
+      // Each provider is guarded on its own. The feed can come back in a second
+      // while the purchases take twenty-five, and a shared guard would either
+      // restart the slow one or hold back the fast one.
+      if (!ref.read(auctionFeedProvider).isLoading) {
+        // No `await` here on purpose: the new value arrives through the provider,
+        // and the previous one stays on screen until it does.
+        ref.invalidate(auctionFeedProvider);
+      }
+      // The purchase list too. A lot won while this screen is open turns up in
+      // the grid as sold, but "crops I bought" is a separate read — without this
+      // it stayed empty until the vendor pulled to refresh.
+      if (!ref.read(produceSalesProvider).isLoading) {
+        ref.invalidate(produceSalesProvider);
+      }
     });
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    _poll?.cancel();
     super.dispose();
   }
 
   Future<void> _refresh() async {
-    ref.invalidate(auctionFeedProvider);
     ref.invalidate(produceSalesProvider);
-    await ref.read(auctionFeedProvider.future);
+    if (_tab == 0) {
+      ref.invalidate(auctionFeedProvider);
+      await ref.read(auctionFeedProvider.future);
+    } else {
+      ref.invalidate(auctionHistoryProvider);
+      await ref.read(auctionHistoryProvider.future);
+    }
+  }
+
+  void _selectTab(int tab) {
+    setState(() => _tab = tab);
+    // The archive is fetched when it is opened, not polled in the background.
+    if (tab == 1) ref.invalidate(auctionHistoryProvider);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppL10n.of(context);
-    final feed = ref.watch(auctionFeedProvider);
-    final sales = ref.watch(produceSalesProvider);
 
     return AppScreen(
       title: l.produceAuction,
@@ -71,76 +116,184 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
           icon: const Icon(Icons.refresh_rounded),
         ),
       ],
-      child: feed.when(
-        loading: () => const LoadingState(rows: 3),
-        error: (_, _) => ErrorState(onRetry: _refresh),
-        data: (feed) => RefreshIndicator(
-          onRefresh: _refresh,
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: Space.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: Space.xs,
             children: [
-              AuctionBanner(window: feed.window),
-              const SizedBox(height: Space.md),
-              if (feed.lots.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: Space.lg),
-                  child: EmptyState(
-                    icon: Icons.gavel_outlined,
-                    title: l.produceNoLots,
-                    body: l.produceNoLotsBody,
-                  ),
-                )
-              else
-                for (final lot in feed.lots)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Space.sm),
-                    child: _AuctionLotCard(
-                      lot: lot,
-                      open: feed.window.open,
-                      onBid: () => _openBidSheet(lot),
-                    ),
-                  ),
-              const SizedBox(height: Space.lg),
-              Text(l.produceMyPurchases, style: context.texts.titleSmall),
-              const SizedBox(height: Space.xs),
-              sales.when(
-                loading: () => const Skeleton(height: 72),
-                error: (_, _) => const SizedBox.shrink(),
-                data: (sales) => sales.isEmpty
-                    ? Text(
-                        l.produceNoSales,
-                        style: context.texts.bodySmall?.copyWith(
-                          color: context.palette.onSurfaceMuted,
-                        ),
-                      )
-                    : Column(
-                        children: [
-                          for (final sale in sales)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: Space.xs),
-                              child: CropSaleTile(sale: sale),
-                            ),
-                        ],
-                      ),
+              ChoiceChip(
+                label: Text(l.produceLiveTab),
+                selected: _tab == 0,
+                onSelected: (_) => _selectTab(0),
+              ),
+              ChoiceChip(
+                label: Text(l.produceHistoryTab),
+                selected: _tab == 1,
+                onSelected: (_) => _selectTab(1),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: Space.md),
+          // Deliberately not `const`: the one-second ticker rebuilds this widget
+          // to move the countdowns, and an identical const child is skipped by
+          // the framework, which left every clock frozen between polls.
+          Expanded(child: _tab == 0 ? _LiveGrid() : const _HistoryGrid()),
+        ],
       ),
     );
   }
+}
 
-  Future<void> _openBidSheet(CropLot lot) async {
-    final placed = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _BidSheet(lot: lot),
-    );
-    if (placed == true) {
+/// Open lots, then the ones sold in the last day, then the vendor's purchases.
+class _LiveGrid extends ConsumerWidget {
+  const _LiveGrid();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppL10n.of(context);
+    final feed = ref.watch(auctionFeedProvider);
+    final sales = ref.watch(produceSalesProvider);
+
+    Future<void> refresh() async {
       ref.invalidate(auctionFeedProvider);
       ref.invalidate(produceSalesProvider);
+      await ref.read(auctionFeedProvider.future);
     }
+
+    // `hasValue` stays true while a poll is in flight, so the grid keeps its
+    // rows instead of flashing the skeleton every fifteen seconds.
+    if (!feed.hasValue) {
+      return feed.hasError
+          ? ErrorState(onRetry: () => ref.invalidate(auctionFeedProvider))
+          : const LoadingState(rows: 3);
+    }
+
+    final data = feed.requireValue;
+
+    return RefreshIndicator(
+      onRefresh: refresh,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: Space.xl),
+        children: [
+          AuctionBanner(window: data.window),
+          const SizedBox(height: Space.md),
+          if (data.lots.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.lg),
+              child: EmptyState(
+                icon: Icons.gavel_outlined,
+                title: l.produceNoLots,
+                body: l.produceNoLotsBody,
+              ),
+            )
+          else
+            for (final lot in data.lots)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.sm),
+                child: _AuctionLotCard(
+                  lot: lot,
+                  open: data.window.open,
+                  onBid: () => _openBidSheet(context, ref, lot),
+                ),
+              ),
+          const SizedBox(height: Space.lg),
+          Text(l.produceMyPurchases, style: context.texts.titleSmall),
+          const SizedBox(height: Space.xs),
+          sales.when(
+            loading: () => const Skeleton(height: 72),
+            error: (_, _) => const SizedBox.shrink(),
+            data: (rows) => rows.isEmpty
+                ? Text(
+                    l.produceNoSales,
+                    style: context.texts.bodySmall?.copyWith(
+                      color: context.palette.onSurfaceMuted,
+                    ),
+                  )
+                : Column(
+                    children: [
+                      for (final sale in rows)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: Space.xs),
+                          child: CropSaleTile(sale: sale),
+                        ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Everything that has left the live grid: sold more than a day ago, expired,
+/// or withdrawn.
+class _HistoryGrid extends ConsumerWidget {
+  const _HistoryGrid();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppL10n.of(context);
+    final history = ref.watch(auctionHistoryProvider);
+
+    return RefreshIndicator(
+      onRefresh: () async {
+        ref.invalidate(auctionHistoryProvider);
+        await ref.read(auctionHistoryProvider.future);
+      },
+      child: history.when(
+        loading: () => const LoadingState(rows: 3),
+        error: (_, _) => ErrorState(
+          onRetry: () => ref.invalidate(auctionHistoryProvider),
+        ),
+        data: (lots) => lots.isEmpty
+            ? ListView(
+                // A ListView so the empty state can still be pulled to refresh,
+                // and always scrollable so it can be: the default physics
+                // disables dragging when the content fits, and the indicator
+                // then never appears.
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  const SizedBox(height: Space.xl),
+                  EmptyState(
+                    icon: Icons.history_rounded,
+                    title: l.produceHistoryEmpty,
+                    body: l.produceHistoryEmptyBody,
+                  ),
+                ],
+              )
+            : ListView(
+                // Same reason: a short archive must still be draggable, or the
+                // pull gesture does nothing.
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: Space.xl),
+                children: [
+                  for (final lot in lots)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Space.sm),
+                      child: _HistoryLotCard(lot: lot),
+                    ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+Future<void> _openBidSheet(
+  BuildContext context,
+  WidgetRef ref,
+  CropLot lot,
+) async {
+  final placed = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _BidSheet(lot: lot),
+  );
+  if (placed == true) {
+    ref.invalidate(auctionFeedProvider);
+    ref.invalidate(produceSalesProvider);
   }
 }
 
@@ -160,6 +313,7 @@ class _AuctionLotCard extends StatelessWidget {
     final l = AppL10n.of(context);
     final f = AppFormat.of(context);
     final p = context.palette;
+    final sold = lot.isSold;
     final closing =
         lot.bidClosesAt != null && lot.bidClosesAt!.isAfter(DateTime.now());
 
@@ -194,6 +348,7 @@ class _AuctionLotCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (sold) LotStatusChip(status: lot.status),
             ],
           ),
           const SizedBox(height: Space.sm),
@@ -204,7 +359,11 @@ class _AuctionLotCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      lot.hasBid ? l.produceCurrentBid : l.produceAsking,
+                      sold
+                          ? l.produceSoldPrice
+                          : (lot.hasBid
+                              ? l.produceCurrentBid
+                              : l.produceAsking),
                       style: context.texts.labelSmall?.copyWith(
                         color: p.onSurfaceMuted,
                       ),
@@ -213,11 +372,20 @@ class _AuctionLotCard extends StatelessWidget {
                       f.taka(lot.effectiveRate),
                       style: context.texts.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: lot.hasBid ? p.success : p.onSurface,
+                        color: sold
+                            ? p.primary
+                            : (lot.hasBid ? p.success : p.onSurface),
                       ),
                     ),
                     Text(
-                      '${f.number(lot.bidsCount)} ${l.produceBidsCount}',
+                      sold
+                          ? [
+                              if (lot.buyerName != null)
+                                '${l.produceBoughtBy}: ${lot.buyerName}',
+                              if (lot.soldAt != null)
+                                f.relative(lot.soldAt!),
+                            ].join(' · ')
+                          : '${f.number(lot.bidsCount)} ${l.produceBidsCount}',
                       style: context.texts.labelSmall?.copyWith(
                         color: p.onSurfaceMuted,
                       ),
@@ -246,13 +414,127 @@ class _AuctionLotCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Space.sm),
-          AppButton(
-            label: l.produceBid,
-            // The window is not the whole condition: a sold lot keeps its card
-            // in the grid for a day, and offering a bid on it opens the sheet
-            // for a request the server refuses.
-            onPressed: open && lot.status == 'ACTIVE' ? onBid : null,
-            icon: Icons.gavel_rounded,
+          // A sold lot has no bid to place, so the button is replaced rather
+          // than left dimmed: a disabled button still reads as "not yet".
+          if (sold)
+            _SoldFooter(lot: lot)
+          else
+            AppButton(
+              label: open ? l.produceBid : l.produceBidClosed,
+              onPressed: open ? onBid : null,
+              icon: Icons.gavel_rounded,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The closing line of a sold card: what it fetched, and from whom if the
+/// server shared that with this viewer.
+class _SoldFooter extends StatelessWidget {
+  const _SoldFooter({required this.lot});
+
+  final CropLot lot;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppL10n.of(context);
+    final f = AppFormat.of(context);
+    final p = context.palette;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.sm,
+        vertical: Space.xs,
+      ),
+      decoration: BoxDecoration(
+        color: p.primaryContainer,
+        borderRadius: const BorderRadius.all(Radii.field),
+        border: Border.all(color: p.outline, width: p.borderWidth),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.check_circle_rounded, size: 18, color: p.primary),
+          const SizedBox(width: Space.xxs),
+          Expanded(
+            child: Text(
+              lot.soldAt == null
+                  ? l.produceStatusSold
+                  : '${l.produceSoldOn} · ${f.shortDate(lot.soldAt!)}',
+              style: context.texts.bodySmall?.copyWith(
+                color: p.onPrimaryContainer,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Text(
+            f.taka(lot.totalAt(lot.effectiveRate)),
+            style: context.texts.labelLarge?.copyWith(
+              color: p.onPrimaryContainer,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One archived lot: what it was, how it ended, and for how much if it sold.
+class _HistoryLotCard extends StatelessWidget {
+  const _HistoryLotCard({required this.lot});
+
+  final CropLot lot;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppL10n.of(context);
+    final f = AppFormat.of(context);
+    final p = context.palette;
+    final when = lot.soldAt ?? lot.expiresAt;
+
+    return AppCard(
+      child: Row(
+        children: [
+          LotPhoto(url: lot.imageUrl, size: 56),
+          const SizedBox(width: Space.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(lot.title, style: context.texts.titleSmall),
+                Text(
+                  '${lot.district} • ${f.number(lot.quantityMaund)} ${l.produceMaundUnit} • '
+                  '${f.shortDate(when)}',
+                  style: context.texts.bodySmall?.copyWith(
+                    color: p.onSurfaceMuted,
+                  ),
+                ),
+                if (lot.isSold && lot.buyerName != null)
+                  Text(
+                    '${l.produceBoughtBy}: ${lot.buyerName}',
+                    style: context.texts.labelSmall?.copyWith(
+                      color: p.onSurfaceMuted,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              LotStatusChip(status: lot.status),
+              const SizedBox(height: Space.xxs),
+              if (lot.isSold)
+                Text(
+                  f.taka(lot.effectiveRate),
+                  style: context.texts.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+            ],
           ),
         ],
       ),
