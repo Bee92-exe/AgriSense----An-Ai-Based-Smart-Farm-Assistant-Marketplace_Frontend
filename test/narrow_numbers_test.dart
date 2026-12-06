@@ -1,8 +1,13 @@
 import 'package:agrisense/core/providers/session_provider.dart';
 import 'package:agrisense/core/providers/settings_provider.dart';
 import 'package:agrisense/core/theme/app_theme.dart';
+import 'package:agrisense/core/utils/formatters.dart';
+import 'package:agrisense/data/mock/mock_repositories.dart';
 import 'package:agrisense/data/models/enums.dart';
+import 'package:agrisense/data/models/product.dart';
+import 'package:agrisense/data/models/produce.dart';
 import 'package:agrisense/data/models/user.dart';
+import 'package:agrisense/data/providers.dart';
 import 'package:agrisense/features/home/farmer_snapshot.dart';
 import 'package:agrisense/features/home/market_watch_card.dart';
 import 'package:agrisense/l10n/app_localizations.dart';
@@ -48,8 +53,12 @@ Widget _host(Widget card) => ProviderScope(
   ),
 );
 
-Future<void> _pump(WidgetTester tester, Widget card) async {
-  tester.view.physicalSize = const Size(320, 720);
+Future<void> _pump(
+  WidgetTester tester,
+  Widget card, {
+  Size size = const Size(320, 720),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -99,14 +108,105 @@ void main() {
   testWidgets('the earnings total fits on a 320dp phone at 1.3x', (
     tester,
   ) async {
-    await _pump(tester, const AuctionSalesCard());
+    const total = 13800;
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [
+          produceSummaryProvider.overrideWith(
+            (ref) async => ProduceSummary(
+              total: total,
+              quantityMaund: 12,
+              salesCount: 1,
+              liveLots: 2,
+              byDay: [
+                ProduceDayTotal(
+                  day: '2026-06-12',
+                  total: total,
+                  quantityMaund: 12,
+                  count: 1,
+                ),
+              ],
+            ),
+          ),
+        ],
+        child: const AuctionSalesCard(),
+      ),
+    );
+    expect(
+      find.text(AppFormat('bn').taka(total)),
+      findsWidgets,
+      reason: 'the exact earnings total must be on screen',
+    );
     _expectMoneyFits(tester);
   });
 
   testWidgets('every market price fits on a 320dp phone at 1.3x', (
     tester,
   ) async {
-    await _pump(tester, const MarketWatchCard());
+    final catalogue = await tester.runAsync(
+      () => MockMarketRepository().products(),
+    );
+    final base = catalogue!.first;
+    const prices = [10000, 12000, 15000, 20000];
+    final shown = [
+      for (var i = 0; i < prices.length; i++)
+        Product(
+          id: 'p-$i',
+          name: 'Listing $i',
+          category: base.category,
+          price: prices[i],
+          stock: 10,
+          inStock: true,
+          vendor: base.vendor,
+        ),
+    ];
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [marketFeedProvider.overrideWith((ref) async => shown)],
+        child: const MarketWatchCard(),
+      ),
+    );
+    for (final price in prices) {
+      expect(
+        find.text(AppFormat('bn').taka(price)),
+        findsWidgets,
+        reason: 'the exact price $price must be on screen',
+      );
+    }
+    _expectMoneyFits(tester);
+  });
+
+  testWidgets('prices still fit on a 360dp phone at 1.3x', (tester) async {
+    final catalogue = await tester.runAsync(
+      () => MockMarketRepository().products(),
+    );
+    final base = catalogue!.first;
+    const prices = [10000, 12000, 15000, 20000];
+    final shown = [
+      for (var i = 0; i < prices.length; i++)
+        Product(
+          id: 'p-$i',
+          name: 'Listing $i',
+          category: base.category,
+          price: prices[i],
+          stock: 10,
+          inStock: true,
+          vendor: base.vendor,
+        ),
+    ];
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [marketFeedProvider.overrideWith((ref) async => shown)],
+        child: const MarketWatchCard(),
+      ),
+      size: const Size(360, 780),
+    );
+    for (final price in prices) {
+      expect(find.text(AppFormat('bn').taka(price)), findsWidgets);
+    }
     _expectMoneyFits(tester);
   });
 }

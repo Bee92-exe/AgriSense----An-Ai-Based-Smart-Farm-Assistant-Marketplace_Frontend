@@ -18,6 +18,21 @@ import '../../l10n/app_localizations.dart';
 /// wearing a "sample data" label. A dashboard should not carry a chart nobody
 /// can trust, so it reads the live listing feed instead — every bar is a real
 /// price from a real shop, and the line underneath says which feed it is.
+/// Width a price needs at the reader's text scale. The bar labels use 16sp,
+/// which is 21sp at 1.3x; a fixed card-width breakpoint misses that.
+double _measurePrice(BuildContext context, String text) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: context.texts.labelSmall?.copyWith(fontWeight: FontWeight.w800),
+    ),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+    textDirection: Directionality.of(context),
+  )..layout();
+  return painter.width;
+}
+
 class MarketWatchCard extends ConsumerWidget {
   const MarketWatchCard({super.key});
 
@@ -57,10 +72,19 @@ class MarketWatchCard extends ConsumerWidget {
               return LayoutBuilder(
                 builder: (context, box) {
                   // Four price labels over four bars leave ~69dp each on a
-                  // 320dp phone; 12,000 taka alone needs 83dp at 16sp. On a
-                  // narrow card the bars keep their shop captions and every
-                  // exact price moves to a full-width legend below.
-                  final narrow = box.maxWidth < 360;
+                  // 320dp phone. Measure the widest scaled price against the
+                  // width of one bar: at 1.3x, 12,000 taka needs ~108dp, so a
+                  // fixed 360dp breakpoint would clip it. When it will not fit,
+                  // the bars keep their captions and a full-width legend carries
+                  // every exact price.
+                  final f = AppFormat.of(context);
+                  var widest = 0.0;
+                  for (final product in rows) {
+                    final width = _measurePrice(context, f.taka(product.price));
+                    if (width > widest) widest = width;
+                  }
+                  final perBar = (box.maxWidth - 3 * Space.xs) / rows.length;
+                  final narrow = perBar < widest + 4;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

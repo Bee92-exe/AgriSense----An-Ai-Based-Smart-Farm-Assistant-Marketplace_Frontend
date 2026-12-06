@@ -57,6 +57,18 @@ class FarmerSnapshot extends ConsumerWidget {
 /// bring". This card answers it from the server's totals rather than from the
 /// page of sales the list screen holds, so the number does not quietly stop
 /// growing after the hundredth sale.
+/// Width the amount needs at the reader's text scale. A fixed dp threshold
+/// cannot know that a 16sp Bangla total becomes 21sp at 1.3x.
+double _measureAmount(BuildContext context, String text) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: context.texts.titleSmall),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+    textDirection: Directionality.of(context),
+  )..layout();
+  return painter.width;
+}
+
 class AuctionSalesCard extends ConsumerWidget {
   const AuctionSalesCard({super.key});
 
@@ -101,11 +113,23 @@ class AuctionSalesCard extends ConsumerWidget {
                   ],
                   LayoutBuilder(
                     builder: (context, box) {
-                      // Two columns leave each amount ~58dp on a 320dp phone,
-                      // where even 13,800 taka needs 129dp at 16sp. Stack the
-                      // facts full-width there; keep the compact grid when the
-                      // card is wide enough for the numbers to stay readable.
-                      final narrow = box.maxWidth < 320;
+                      // Two columns leave ~58dp per amount on a 320dp phone.
+                      // Decide from the measured, text-scaled width instead of
+                      // a fixed dp breakpoint: 13,800 taka needs 129dp at 16sp
+                      // and 167dp at 1.3x.
+                      final amounts = <String>[
+                        f.taka(data.total),
+                        '${f.number(data.quantityMaund, decimals: data.quantityMaund % 1 == 0 ? 0 : 1)} ${l.produceMaundUnit}',
+                        f.number(data.salesCount),
+                        f.number(data.liveLots),
+                      ];
+                      var widest = 0.0;
+                      for (final amount in amounts) {
+                        final width = _measureAmount(context, amount);
+                        if (width > widest) widest = width;
+                      }
+                      final half = (box.maxWidth - Space.xs) / 2;
+                      final narrow = half < widest + 4;
                       final facts = <Widget>[
                         _MiniFact(
                           value: f.taka(data.total),
@@ -140,7 +164,6 @@ class AuctionSalesCard extends ConsumerWidget {
                           ],
                         );
                       }
-                      final half = (box.maxWidth - Space.xs) / 2;
                       return Column(
                         children: [
                           Row(
