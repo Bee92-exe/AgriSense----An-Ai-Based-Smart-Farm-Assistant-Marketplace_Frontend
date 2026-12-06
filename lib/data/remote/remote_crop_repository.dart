@@ -35,7 +35,17 @@ class RemoteCropRepository implements CropRepository {
       body: {'district': district, 'soil_type': soilType, 'season': season},
     );
     final data = response['advice'] as Map<String, dynamic>? ?? const {};
-    return CropAdvice.fromJson(data);
+    final advice = CropAdvice.fromJson(data);
+    // Tolerant decoding must not turn a live answer with no usable results
+    // into an empty success: the screen would show the results heading
+    // with no cards and no retry. Reject it so the caller enters the
+    // retryable error state. Saved history keeps the tolerant decode.
+    if (advice.results.isEmpty) {
+      throw const FormatException(
+        'Crop advice answer contained no usable results.',
+      );
+    }
+    return advice;
   }
 
   @override
