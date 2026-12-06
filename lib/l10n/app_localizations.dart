@@ -5359,6 +5359,12 @@ abstract class AppL10n {
   /// **'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।'**
   String get vendorPhotoFailed;
 
+  /// No description provided for @actionRefresh.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিফ্রেশ করুন'**
+  String get actionRefresh;
+
   /// No description provided for @produceLiveTab.
   ///
   /// In bn, this message translates to:

@@ -1236,6 +1236,7 @@
   "vendorPhotoUploading": "ছবি আপলোড হচ্ছে…",
   "vendorPhotoTooLarge": "ছবিটি ৫ মেগাবাইটের কম হতে হবে।",
   "vendorPhotoFailed": "ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।",
+  "actionRefresh": "রিফ্রেশ করুন",
   "produceLiveTab": "চলমান নিলাম",
   "produceHistoryTab": "নিলাম ইতিহাস",
   "produceSoldPrice": "বিক্রির দাম",

@@ -1159,6 +1159,7 @@
   "vendorPhotoUploading": "Uploading photo…",
   "vendorPhotoTooLarge": "The photo must be 5 MB or smaller.",
   "vendorPhotoFailed": "The photo could not be uploaded. Try again.",
+  "actionRefresh": "Refresh",
   "produceLiveTab": "Live auction",
   "produceHistoryTab": "Auction history",
   "produceSoldPrice": "Sold price",

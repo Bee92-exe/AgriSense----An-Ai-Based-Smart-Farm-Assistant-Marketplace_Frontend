@@ -2835,6 +2835,9 @@ class AppL10nEn extends AppL10n {
   String get vendorPhotoFailed => 'The photo could not be uploaded. Try again.';
 
   @override
+  String get actionRefresh => 'Refresh';
+
+  @override
   String get produceLiveTab => 'Live auction';
 
   @override
