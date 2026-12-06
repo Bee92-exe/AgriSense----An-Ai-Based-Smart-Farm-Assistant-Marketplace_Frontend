@@ -2572,6 +2572,24 @@ abstract class AppL10n {
   /// **'এটি একটি পরামর্শ — চূড়ান্ত সুপারিশ নয়। জমির মাটি পরীক্ষা করে শেষ সিদ্ধান্ত নিন।'**
   String get adviceDisclaimer;
 
+  /// No description provided for @adviceFailedTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সুপারিশ তৈরি করা যায়নি'**
+  String get adviceFailedTitle;
+
+  /// No description provided for @adviceFailedBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরামর্শ সেবা উত্তর দিতে পারেনি। এর বদলে অন্য কিছু দেখানো হয়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।'**
+  String get adviceFailedBody;
+
+  /// No description provided for @advicePhotoCredit.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি:'**
+  String get advicePhotoCredit;
+
   /// No description provided for @actionEdit.
   ///
   /// In bn, this message translates to:

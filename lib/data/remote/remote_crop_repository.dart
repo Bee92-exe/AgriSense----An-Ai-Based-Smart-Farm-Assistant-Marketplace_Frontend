@@ -35,15 +35,53 @@ class RemoteCropRepository implements CropRepository {
       body: {'district': district, 'soil_type': soilType, 'season': season},
     );
     final data = response['advice'] as Map<String, dynamic>? ?? const {};
-    return CropAdvice.fromJson(data);
+    final advice = CropAdvice.fromJson(data);
+    // Tolerant decoding must not turn a live answer with no usable results
+    // into an empty success: the screen would show the results heading
+    // with no cards and no retry. An entry with no crop identity and no
+    // display text is not usable either — `{}` decodes to an empty
+    // recommendation, which is the same empty success. Unusable rows are
+    // dropped from the live answer, so a malformed leading row cannot
+    // occupy the top-pick slot and suppress the calendar for the first
+    // identifiable crop. If nothing usable remains, reject the answer so
+    // the caller enters the retryable error state. Saved history keeps
+    // the tolerant decode and every decoded row.
+    final usableResults = advice.results.where(_isUsable).toList();
+    if (usableResults.isEmpty) {
+      throw const FormatException(
+        'Crop advice answer contained no usable results.',
+      );
+    }
+    return CropAdvice(
+      id: advice.id,
+      weatherIncluded: advice.weatherIncluded,
+      results: usableResults,
+      district: advice.district,
+      soilType: advice.soilType,
+      season: advice.season,
+      createdAt: advice.createdAt,
+    );
   }
+
+  /// A decoded row counts as usable when it identifies a crop or carries
+  /// something to show: a key, a name, a description, or the model's reason.
+  static bool _isUsable(CropRecommendation result) =>
+      result.cropKey.isNotEmpty ||
+      result.nameBn.isNotEmpty ||
+      result.nameEn.isNotEmpty ||
+      result.descriptionBn.isNotEmpty ||
+      result.reasonBn.isNotEmpty;
 
   @override
   Future<List<CropAdvice>> savedRecommendations() async {
     final response = await _client.get('/crops/recommendations');
     final list = (response['recommendations'] as List<dynamic>?) ?? const [];
+    // A malformed saved entry must not reject the whole saved list; entries
+    // that are not objects are skipped, and CropAdvice.fromJson isolates
+    // the rest per entry.
     return list
-        .map((e) => CropAdvice.fromJson(e as Map<String, dynamic>))
+        .whereType<Map<String, dynamic>>()
+        .map(CropAdvice.fromJson)
         .toList();
   }
 

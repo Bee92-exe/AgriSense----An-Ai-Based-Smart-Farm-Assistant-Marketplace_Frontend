@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/providers/session_provider.dart';
 import '../../core/router/app_router.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -194,7 +195,12 @@ class CropAdviceScreen extends ConsumerWidget {
           const SizedBox(height: Space.lg),
           advice.when(
             loading: () => const LoadingState(rows: 3, showHeader: false),
+            // No rule-table fallback behind this: an outage has to look like an
+            // outage. Swapping in a weaker answer the farmer cannot tell apart
+            // would hide the failure and lower the bar for the next one.
             error: (_, _) => ErrorState(
+              title: l.adviceFailedTitle,
+              body: l.adviceFailedBody,
               onRetry: () => ref.read(adviceProvider.notifier).submit(),
             ),
             data: (result) => result == null
@@ -216,13 +222,16 @@ class _SoilPicker extends ConsumerWidget {
 
   final AdviceSelection selection;
 
+  /// The server's own soil names, which is what `/meta/soils` returns and what
+  /// the recommendation is filtered on. Earlier keys here carried the everyday
+  /// names ("দোআঁশ মাটি"), so nothing ever matched and every chip fell back to
+  /// the same leaf icon.
   static const Map<String, IconData> _icons = {
-    'এঁটেল মাটি': Icons.water_rounded,
-    'দোআঁশ মাটি': Icons.grass_rounded,
-    'বেলে দোআঁশ': Icons.grain_rounded,
-    'পলি মাটি': Icons.waves_rounded,
-    'বালি মাটি': Icons.landscape_rounded,
-    'অম্লীয় মাটি': Icons.science_rounded,
+    'এঁটেল': Icons.water_rounded,
+    'দোআঁশ': Icons.grass_rounded,
+    'বালু': Icons.grain_rounded,
+    'পলি': Icons.waves_rounded,
+    'লবণাক্ত': Icons.science_rounded,
   };
 
   @override
@@ -376,6 +385,16 @@ class _Results extends StatelessWidget {
     final l = AppL10n.of(context);
     final f = AppFormat.of(context);
 
+    // The calendar only has data for the crops the app models, so it is offered
+    // from the top pick and only when that pick is one of them. A button that
+    // opens another crop's calendar is worse than no button.
+    final topCrop = advice.results.isEmpty ? null : advice.results.first.crop;
+    final credited = [
+      for (final result in advice.results)
+        if (result.imageUrl != null && result.imageCredit.isNotEmpty)
+          result.imageCredit,
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -386,25 +405,40 @@ class _Results extends StatelessWidget {
         const SizedBox(height: Space.xxs),
         _WeatherNote(included: advice.weatherIncluded),
         const SizedBox(height: Space.xs),
-        for (final result in advice.results) ...[
-          _RecommendationCard(result: result),
+        for (var i = 0; i < advice.results.length; i++) ...[
+          // The calendar is offered from the top-ranked card only, matching
+          // the header button below: a lower-ranked card must not open
+          // another crop's calendar.
+          _RecommendationCard(
+            result: advice.results[i],
+            isTopResult: i == 0,
+          ),
           const SizedBox(height: Space.xs),
         ],
         const SizedBox(height: Space.xs),
-        AppButton(
-          label: l.adviceCalendar,
-          tone: AppButtonTone.secondary,
-          icon: Icons.calendar_month_rounded,
-          onPressed: () => context.push(
-            '${Routes.calendar}/${advice.results.first.crop.wire}',
+        if (topCrop != null)
+          AppButton(
+            label: l.adviceCalendar,
+            tone: AppButtonTone.secondary,
+            icon: Icons.calendar_month_rounded,
+            onPressed: () => context.push('${Routes.calendar}/${topCrop.wire}'),
           ),
-        ),
         const SizedBox(height: Space.xxs),
         Text(
           '${advice.district} · ${advice.soilType} · ${advice.season} · '
           '${f.shortDate(advice.createdAt)}',
           style: context.texts.bodySmall,
         ),
+        // Commons licences require attribution, and the photos are the one part
+        // of this card that is not ours.
+        if (credited.isNotEmpty) ...[
+          const SizedBox(height: Space.xxs),
+          Text(
+            '${l.advicePhotoCredit} ${credited.toSet().join(' · ')}',
+            style: context.texts.labelSmall
+                ?.copyWith(color: context.palette.onSurfaceMuted),
+          ),
+        ],
         const SizedBox(height: Space.xxs),
         // The AI badge and the disclaimer are not decoration: this is a model
         // output, and the design system forbids presenting one as a guarantee.
@@ -453,64 +487,162 @@ class _WeatherNote extends StatelessWidget {
   }
 }
 
+/// The name one recommendation shows, in cards and in saved history alike:
+/// the corpus name for the app's language, then the modelled crop's
+/// localised label for legacy or mock entries with no name in that
+/// language, then the other corpus name, then the wire key. Old saved
+/// answers carry only the wire key.
+String _cropName(CropRecommendation result, AppL10n l) {
+  final corpus = result.displayName(l.localeName);
+  if (corpus.isNotEmpty) return corpus;
+  if (result.crop != null) return result.crop!.label(l);
+  if (result.nameBn.isNotEmpty) return result.nameBn;
+  if (result.nameEn.isNotEmpty) return result.nameEn;
+  return result.cropKey;
+}
+
 class _RecommendationCard extends StatelessWidget {
-  const _RecommendationCard({required this.result});
+  const _RecommendationCard({required this.result, this.isTopResult = false});
 
   final CropRecommendation result;
+
+  /// True for the top-ranked result only: only that card may offer the
+  /// calendar link, matching the header button in [_Results].
+  final bool isTopResult;
+
+  /// One name rule, shared with saved history below.
+  String _name(AppL10n l) => _cropName(result, l);
 
   @override
   Widget build(BuildContext context) {
     final l = AppL10n.of(context);
     final p = context.palette;
     final f = AppFormat.of(context);
+    final name = _name(l);
+    final calendar = result.crop;
+    final showCalendar = isTopResult && calendar != null;
 
     return AppCard(
-      onTap: () =>
-          context.push('${Routes.calendar}/${result.crop.wire}'),
-      semanticLabel: '${result.crop.label(l)}. ${result.reasonBn}',
+      // The key binds each card to its crop so tests can assert that a
+      // card shows its own stored photo, not another card's.
+      key: ValueKey('crop-advice-card-${result.cropKey}'),
+      onTap: showCalendar
+          ? () => context.push('${Routes.calendar}/${calendar.wire}')
+          : null,
+      semanticLabel: '$name. ${result.reasonBn}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Medallion(
-                icon: Icons.emoji_events_rounded,
-                size: Sizes.medallion,
-                background: p.primaryContainer,
-                foreground: p.onPrimaryContainer,
-                child: Text(
-                  f.number(result.rank),
-                  style: context.texts.labelSmall?.copyWith(
-                    color: p.onPrimaryContainer,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              // A photo is the fastest way to answer "which one is that" for a
+              // farmer who knows the crop by sight and not by name.
+              _CropPhoto(url: result.imageUrl),
               const SizedBox(width: Space.sm),
               Expanded(
-                child: Text(
-                  result.crop.label(l),
-                  style: context.texts.titleSmall,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Medallion(
+                          icon: Icons.emoji_events_rounded,
+                          size: Sizes.medallion,
+                          background: p.primaryContainer,
+                          foreground: p.onPrimaryContainer,
+                          child: Text(
+                            f.number(result.rank),
+                            style: context.texts.labelSmall?.copyWith(
+                              color: p.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Space.xs),
+                        Expanded(
+                          child: Text(
+                            name,
+                            style: context.texts.titleSmall,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (result.descriptionBn.isNotEmpty) ...[
+                      const SizedBox(height: Space.xxs),
+                      Text(
+                        result.descriptionBn,
+                        style: context.texts.bodySmall,
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ],
                 ),
-              ),
-              Text(
-                f.percentFromFraction(result.score),
-                style: context.texts.labelSmall
-                    ?.copyWith(color: p.onSurfaceMuted),
               ),
             ],
           ),
-          const SizedBox(height: Space.xs),
-          Text(result.reasonBn, style: context.texts.bodySmall),
-          const SizedBox(height: Space.xxs),
-          Text(
-            l.adviceCalendar,
-            style: context.texts.bodySmall?.copyWith(color: p.primary),
-          ),
+          if (result.reasonBn.isNotEmpty) ...[
+            const SizedBox(height: Space.xs),
+            // The model's half of the answer, and the only sentence on this
+            // card that is an opinion rather than a stored fact.
+            Text(
+              result.reasonBn,
+              style: context.texts.bodySmall?.copyWith(color: p.primary),
+            ),
+          ],
+          if (showCalendar) ...[
+            const SizedBox(height: Space.xxs),
+            Text(
+              l.adviceCalendar,
+              style: context.texts.bodySmall?.copyWith(color: p.primary),
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+/// The crop's stored photo, or a leaf when it is missing or fails to load.
+///
+/// The card must not shrink or jump when an image is slow, so the box is fixed
+/// and the fallback fills it — the same rule the auction's lot photos follow.
+class _CropPhoto extends StatelessWidget {
+  const _CropPhoto({required this.url});
+
+  final String? url;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final source = url;
+
+    return Container(
+      width: Sizes.listThumbnail,
+      height: Sizes.listThumbnail,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: p.surfaceSunken,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: p.outline, width: p.borderWidth),
+      ),
+      child: source == null || source.isEmpty
+          ? _fallback(p)
+          : Image.network(
+              source,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => _fallback(p),
+            ),
+    );
+  }
+
+  Widget _fallback(AppPalette p) => Icon(
+        Icons.eco_rounded,
+        color: p.onSurfaceMuted,
+      );
 }
 
 class _SavedAdvice extends ConsumerWidget {
@@ -543,7 +675,9 @@ class _SavedAdvice extends ConsumerWidget {
                         leading: const Icon(Icons.eco_rounded),
                         title: [
                           for (final r in advice.results.take(3))
-                            r.crop.label(l),
+                            // Same rule as the card, so the same answer
+                            // never names a crop two ways in two places.
+                            _cropName(r, l),
                         ].join(' · '),
                         subtitle:
                             '${advice.district} · ${advice.soilType} · ${advice.season}',

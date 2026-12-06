@@ -1321,6 +1321,16 @@ class AppL10nBn extends AppL10n {
       'এটি একটি পরামর্শ — চূড়ান্ত সুপারিশ নয়। জমির মাটি পরীক্ষা করে শেষ সিদ্ধান্ত নিন।';
 
   @override
+  String get adviceFailedTitle => 'সুপারিশ তৈরি করা যায়নি';
+
+  @override
+  String get adviceFailedBody =>
+      'পরামর্শ সেবা উত্তর দিতে পারেনি। এর বদলে অন্য কিছু দেখানো হয়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।';
+
+  @override
+  String get advicePhotoCredit => 'ছবি:';
+
+  @override
   String get actionEdit => 'সম্পাদনা';
 
   @override

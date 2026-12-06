@@ -12,8 +12,13 @@
 library;
 
 /// Soil types for the crop recommender (FR-13).
+/// The five names `GET /api/meta/soil-types` returns.
+///
+/// The mock used to carry six made-up ones ("দোআঁশ মাটি", "বেলে দোআঁশ"), so the
+/// screen was built and tested against strings the API never sends — which is
+/// how the soil chips ended up with one shared fallback icon.
 const List<String> kSoilTypes = [
-  'এঁটেল মাটি', 'দোআঁশ মাটি', 'বেলে দোআঁশ', 'পলি মাটি', 'বালি মাটি', 'অম্লীয় মাটি',
+  'দোআঁশ', 'এঁটেল', 'বালু', 'পলি', 'লবণাক্ত',
 ];
 
 /// Disease classes. The candidate list from `AI_SPEC.md`, which A6 says the

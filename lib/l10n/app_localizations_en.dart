@@ -1327,6 +1327,16 @@ class AppL10nEn extends AppL10n {
       'This is advice, not a final recommendation. Check your own soil before deciding.';
 
   @override
+  String get adviceFailedTitle => 'Could not build a recommendation';
+
+  @override
+  String get adviceFailedBody =>
+      'The advice service did not answer. Nothing was substituted for it — try again in a moment.';
+
+  @override
+  String get advicePhotoCredit => 'Photos:';
+
+  @override
   String get actionEdit => 'Edit';
 
   @override
