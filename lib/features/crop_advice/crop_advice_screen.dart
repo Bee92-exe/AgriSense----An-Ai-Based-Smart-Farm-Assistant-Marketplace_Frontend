@@ -405,8 +405,14 @@ class _Results extends StatelessWidget {
         const SizedBox(height: Space.xxs),
         _WeatherNote(included: advice.weatherIncluded),
         const SizedBox(height: Space.xs),
-        for (final result in advice.results) ...[
-          _RecommendationCard(result: result),
+        for (var i = 0; i < advice.results.length; i++) ...[
+          // The calendar is offered from the top-ranked card only, matching
+          // the header button below: a lower-ranked card must not open
+          // another crop's calendar.
+          _RecommendationCard(
+            result: advice.results[i],
+            isTopResult: i == 0,
+          ),
           const SizedBox(height: Space.xs),
         ],
         const SizedBox(height: Space.xs),
@@ -482,9 +488,13 @@ class _WeatherNote extends StatelessWidget {
 }
 
 class _RecommendationCard extends StatelessWidget {
-  const _RecommendationCard({required this.result});
+  const _RecommendationCard({required this.result, this.isTopResult = false});
 
   final CropRecommendation result;
+
+  /// True for the top-ranked result only: only that card may offer the
+  /// calendar link, matching the header button in [_Results].
+  final bool isTopResult;
 
   /// The corpus name when the server sent one, otherwise the modelled crop's
   /// label. Old saved answers carry only the wire key.
@@ -499,11 +509,15 @@ class _RecommendationCard extends StatelessWidget {
     final f = AppFormat.of(context);
     final name = _name(l);
     final calendar = result.crop;
+    final showCalendar = isTopResult && calendar != null;
 
     return AppCard(
-      onTap: calendar == null
-          ? null
-          : () => context.push('${Routes.calendar}/${calendar.wire}'),
+      // The key binds each card to its crop so tests can assert that a
+      // card shows its own stored photo, not another card's.
+      key: ValueKey('crop-advice-card-${result.cropKey}'),
+      onTap: showCalendar
+          ? () => context.push('${Routes.calendar}/${calendar.wire}')
+          : null,
       semanticLabel: '$name. ${result.reasonBn}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -568,7 +582,7 @@ class _RecommendationCard extends StatelessWidget {
               style: context.texts.bodySmall?.copyWith(color: p.primary),
             ),
           ],
-          if (calendar != null) ...[
+          if (showCalendar) ...[
             const SizedBox(height: Space.xxs),
             Text(
               l.adviceCalendar,

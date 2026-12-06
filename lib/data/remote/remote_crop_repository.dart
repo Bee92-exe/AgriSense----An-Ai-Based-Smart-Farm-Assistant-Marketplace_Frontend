@@ -42,8 +42,12 @@ class RemoteCropRepository implements CropRepository {
   Future<List<CropAdvice>> savedRecommendations() async {
     final response = await _client.get('/crops/recommendations');
     final list = (response['recommendations'] as List<dynamic>?) ?? const [];
+    // A malformed saved entry must not reject the whole saved list; entries
+    // that are not objects are skipped, and CropAdvice.fromJson isolates
+    // the rest per entry.
     return list
-        .map((e) => CropAdvice.fromJson(e as Map<String, dynamic>))
+        .whereType<Map<String, dynamic>>()
+        .map(CropAdvice.fromJson)
         .toList();
   }
 

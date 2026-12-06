@@ -75,20 +75,38 @@ class CropRecommendation {
   factory CropRecommendation.fromJson(Map<String, dynamic> json) {
     // `crop` is the old rule-table key and `crop_key` the corpus key; a saved
     // recommendation from before the pipeline has only the first.
-    final wire = json['crop_key'] as String? ?? json['crop'] as String? ?? '';
+    final wire = json['crop_key'] is String
+        ? json['crop_key'] as String
+        : (json['crop'] is String ? json['crop'] as String : '');
     return CropRecommendation(
-      rank: (json['rank'] as num?)?.toInt() ?? 1,
+      rank: _asInt(json['rank'], 1),
       cropKey: wire,
-      nameBn: json['name_bn'] as String? ?? '',
-      nameEn: json['name_en'] as String? ?? '',
-      descriptionBn: json['description_bn'] as String? ?? '',
-      imageUrl: json['image_url'] as String?,
-      imageCredit: json['image_credit'] as String? ?? '',
-      reasonBn: json['reason_bn'] as String? ?? '',
-      score: (json['score'] as num?)?.toDouble() ?? 0,
+      nameBn: _asString(json['name_bn']),
+      nameEn: _asString(json['name_en']),
+      descriptionBn: _asString(json['description_bn']),
+      imageUrl: _asNullableString(json['image_url']),
+      imageCredit: _asString(json['image_credit']),
+      reasonBn: _asString(json['reason_bn']),
+      score: _asDouble(json['score'], 0),
       crop: CropType.fromWire(wire),
     );
   }
+
+  /// Display fields are optional decoration: a value of the wrong type
+  /// (a number where a string was expected, for example) falls back per
+  /// field instead of rejecting the whole answer or the whole saved list.
+  static String _asString(dynamic value) => value is String ? value : '';
+
+  static String? _asNullableString(dynamic value) =>
+      value is String ? value : null;
+
+  static int _asInt(dynamic value, int fallback) =>
+      value is num ? value.toInt() : int.tryParse(value.toString()) ?? fallback;
+
+  static double _asDouble(dynamic value, double fallback) =>
+      value is num
+          ? value.toDouble()
+          : double.tryParse(value.toString()) ?? fallback;
 }
 
 /// A whole recommendation answer: what the farmer asked with, and what came
@@ -119,18 +137,34 @@ class CropAdvice {
   final DateTime createdAt;
 
   factory CropAdvice.fromJson(Map<String, dynamic> json) => CropAdvice(
-        id: json['id'] as String? ?? '',
-        weatherIncluded: json['weather_included'] as bool? ?? false,
-        results: ((json['results'] as List<dynamic>?) ?? const [])
-            .map((e) => CropRecommendation.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        district: json['district'] as String? ?? '',
-        soilType: json['soil_type'] as String? ?? '',
-        season: json['season'] as String? ?? '',
+        id: CropRecommendation._asString(json['id']),
+        weatherIncluded:
+            json['weather_included'] is bool ? json['weather_included'] : false,
+        results: _results(json['results']),
+        district: CropRecommendation._asString(json['district']),
+        soilType: CropRecommendation._asString(json['soil_type']),
+        season: CropRecommendation._asString(json['season']),
         createdAt:
-            DateTime.tryParse(json['created_at'] as String? ?? '') ??
+            DateTime.tryParse(CropRecommendation._asString(json['created_at'])) ??
                 DateTime.now(),
       );
+
+  /// One malformed entry must not reject the unrelated entries around it:
+  /// a saved-history retry would otherwise repeat the same whole-list
+  /// failure instead of showing the entries that decode.
+  static List<CropRecommendation> _results(dynamic value) {
+    final results = <CropRecommendation>[];
+    if (value is! List) return results;
+    for (final entry in value) {
+      if (entry is! Map<String, dynamic>) continue;
+      try {
+        results.add(CropRecommendation.fromJson(entry));
+      } catch (_) {
+        continue;
+      }
+    }
+    return results;
+  }
 }
 
 /// Planting or harvest — the two things a calendar window can mean.

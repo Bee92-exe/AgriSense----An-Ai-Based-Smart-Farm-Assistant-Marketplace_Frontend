@@ -118,4 +118,54 @@ void main() {
     expect(window.covers(1), isTrue);
     expect(window.covers(6), isFalse);
   });
+
+  test('wrong-typed display fields fall back instead of rejecting the answer',
+      () {
+    final result = CropRecommendation.fromJson({
+      'rank': 1,
+      'crop_key': 'potato',
+      'name_bn': 123,
+      'name_en': true,
+      'description_bn': ['not a string'],
+      'image_url': 42,
+      'image_credit': 1.5,
+      'reason_bn': null,
+      'score': 'bad',
+    });
+
+    expect(result.nameBn, isEmpty);
+    expect(result.nameEn, isEmpty);
+    expect(result.descriptionBn, isEmpty);
+    expect(result.imageUrl, isNull);
+    expect(result.imageCredit, isEmpty);
+    expect(result.reasonBn, isEmpty);
+    expect(result.score, 0);
+    expect(result.crop, CropType.potato);
+  });
+
+  test('one malformed saved entry does not reject the rest of the list', () {
+    Map<String, dynamic> entry(String key, String name) => {
+          'rank': 1,
+          'crop_key': key,
+          'name_bn': name,
+          'reason_bn': 'কারণ',
+          'score': 0.8,
+        };
+
+    final advice = CropAdvice.fromJson({
+      'id': 'adv-list',
+      'weather_included': true,
+      'district': 'ঢাকা',
+      'soil_type': 'দোআঁশ',
+      'season': Seasons.rabi,
+      'created_at': '2026-12-06T00:00:00.000Z',
+      'results': [
+        entry('potato', 'আলু'),
+        'not an object',
+        entry('rice', 'ধান'),
+      ],
+    });
+
+    expect(advice.results.map((r) => r.cropKey), ['potato', 'rice']);
+  });
 }
