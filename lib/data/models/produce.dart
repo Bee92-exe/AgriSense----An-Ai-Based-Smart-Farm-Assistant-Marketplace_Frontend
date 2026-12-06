@@ -54,6 +54,7 @@ class CropLot {
     this.isMine = false,
     this.winning = false,
     this.soldPricePerMaund,
+    this.soldAt,
     this.buyerName,
     this.farmerPhone,
     this.buyerPhone,
@@ -78,15 +79,22 @@ class CropLot {
   final bool isMine;
   final bool winning;
   final int? soldPricePerMaund;
+
+  /// When the lot was settled. Null for a lot that never sold.
+  final DateTime? soldAt;
+
   final String? buyerName;
   final String? farmerPhone;
   final String? buyerPhone;
 
   bool get isLive => status == 'ACTIVE';
+  bool get isSold => status == 'SOLD';
   bool get hasBid => currentBidPerMaund != null;
 
   /// The price a buyer would pay today: the highest bid, else the asking price.
-  int get effectiveRate => currentBidPerMaund ?? askingPricePerMaund;
+  /// A sold lot reports what it actually fetched.
+  int get effectiveRate =>
+      soldPricePerMaund ?? currentBidPerMaund ?? askingPricePerMaund;
 
   /// What the whole lot costs at [rate] taka per maund.
   int totalAt(int rate) => (quantityMaund * rate).round();
@@ -111,6 +119,7 @@ class CropLot {
         isMine: json['is_mine'] as bool? ?? false,
         winning: json['winning'] as bool? ?? false,
         soldPricePerMaund: (json['sold_price_per_maund'] as num?)?.round(),
+        soldAt: DateTime.tryParse(json['sold_at'] as String? ?? ''),
         buyerName: json['buyer_name'] as String?,
         farmerPhone: json['farmer_phone'] as String?,
         buyerPhone: json['buyer_phone'] as String?,
