@@ -866,6 +866,11 @@ class MockCropRepository implements CropRepository {
         for (var i = 0; i < scored.take(3).length; i++)
           CropRecommendation(
             rank: i + 1,
+            // The mock has no corpus, so it answers with the three crops the
+            // app models and no photo. The card handles that: a missing image
+            // falls back to the leaf, exactly as a failed load would.
+            cropKey: scored[i].crop.wire,
+            nameBn: scored[i].cropBn,
             crop: scored[i].crop,
             reasonBn: scored[i].reason,
             score: scored[i].score,
@@ -909,6 +914,7 @@ class MockCropRepository implements CropRepository {
 
     return _ScoredCrop(
       crop: candidate.crop,
+      cropBn: candidate.cropBn,
       score: double.parse(score.clamp(0.05, 0.99).toStringAsFixed(2)),
       reason: '${reasons.join('। ')}।',
     );
@@ -921,7 +927,7 @@ class MockCropRepository implements CropRepository {
         cropBn: 'আলু',
         season: Seasons.rabi,
         baseScore: 0.78,
-        soils: ['দোআঁশ মাটি', 'পলি মাটি', 'বেলে দোআঁশ'],
+        soils: ['দোআঁশ', 'পলি', 'বালু'],
         wantsWater: false,
       ),
       _CropCandidate(
@@ -929,7 +935,7 @@ class MockCropRepository implements CropRepository {
         cropBn: 'টমেটো',
         season: Seasons.rabi,
         baseScore: 0.70,
-        soils: ['দোআঁশ মাটি', 'পলি মাটি'],
+        soils: ['দোআঁশ', 'পলি'],
         wantsWater: false,
       ),
       _CropCandidate(
@@ -937,7 +943,7 @@ class MockCropRepository implements CropRepository {
         cropBn: 'বোরো ধান',
         season: Seasons.rabi,
         baseScore: 0.62,
-        soils: ['এঁটেল মাটি', 'পলি মাটি'],
+        soils: ['এঁটেল', 'পলি'],
         wantsWater: true,
       ),
     ],
@@ -947,7 +953,7 @@ class MockCropRepository implements CropRepository {
         cropBn: 'আউশ ধান',
         season: Seasons.kharif1,
         baseScore: 0.80,
-        soils: ['এঁটেল মাটি', 'দোআঁশ মাটি', 'পলি মাটি'],
+        soils: ['এঁটেল', 'দোআঁশ', 'পলি'],
         wantsWater: true,
       ),
       _CropCandidate(
@@ -955,7 +961,7 @@ class MockCropRepository implements CropRepository {
         cropBn: 'টমেটো',
         season: Seasons.kharif1,
         baseScore: 0.58,
-        soils: ['বেলে দোআঁশ', 'দোআঁশ মাটি'],
+        soils: ['বালু', 'দোআঁশ'],
         wantsWater: false,
       ),
       _CropCandidate(
@@ -963,7 +969,7 @@ class MockCropRepository implements CropRepository {
         cropBn: 'আলু',
         season: Seasons.kharif1,
         baseScore: 0.45,
-        soils: ['বেলে দোআঁশ'],
+        soils: ['বালু'],
         wantsWater: false,
       ),
     ],
@@ -973,7 +979,7 @@ class MockCropRepository implements CropRepository {
         cropBn: 'আমন ধান',
         season: Seasons.kharif2,
         baseScore: 0.82,
-        soils: ['এঁটেল মাটি', 'পলি মাটি', 'দোআঁশ মাটি'],
+        soils: ['এঁটেল', 'পলি', 'দোআঁশ'],
         wantsWater: true,
       ),
       _CropCandidate(
@@ -981,7 +987,7 @@ class MockCropRepository implements CropRepository {
         cropBn: 'টমেটো',
         season: Seasons.kharif2,
         baseScore: 0.52,
-        soils: ['বেলে দোআঁশ', 'দোআঁশ মাটি'],
+        soils: ['বালু', 'দোআঁশ'],
         wantsWater: false,
       ),
       _CropCandidate(
@@ -989,7 +995,7 @@ class MockCropRepository implements CropRepository {
         cropBn: 'আলু',
         season: Seasons.kharif2,
         baseScore: 0.40,
-        soils: ['বেলে দোআঁশ'],
+        soils: ['বালু'],
         wantsWater: false,
       ),
     ],
@@ -1074,11 +1080,13 @@ class _CropCandidate {
 class _ScoredCrop {
   const _ScoredCrop({
     required this.crop,
+    required this.cropBn,
     required this.score,
     required this.reason,
   });
 
   final CropType crop;
+  final String cropBn;
   final double score;
   final String reason;
 }

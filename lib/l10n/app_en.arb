@@ -1158,5 +1158,8 @@
   "vendorPhotoChange": "Change photo",
   "vendorPhotoUploading": "Uploading photo…",
   "vendorPhotoTooLarge": "The photo must be 5 MB or smaller.",
-  "vendorPhotoFailed": "The photo could not be uploaded. Try again."
+  "vendorPhotoFailed": "The photo could not be uploaded. Try again.",
+  "adviceFailedTitle": "Could not build a recommendation",
+  "adviceFailedBody": "The advice service did not answer. Nothing was substituted for it — try again in a moment.",
+  "advicePhotoCredit": "Photos:"
 }

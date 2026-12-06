@@ -103,7 +103,7 @@ void main() {
     expect(find.text('মাটির ধরন'), findsOneWidget);
     expect(find.text('ঢাকা'), findsWidgets);
 
-    await tester.tap(find.text('দোআঁশ মাটি'));
+    await tester.tap(find.text('দোআঁশ'));
     await _settle(tester, steps: 2);
 
     // The form is taller than the viewport, so the action has to be scrolled to

@@ -2814,4 +2814,14 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get vendorPhotoFailed => 'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get adviceFailedTitle => 'সুপারিশ তৈরি করা যায়নি';
+
+  @override
+  String get adviceFailedBody =>
+      'পরামর্শ সেবা উত্তর দিতে পারেনি। এর বদলে অন্য কিছু দেখানো হয়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।';
+
+  @override
+  String get advicePhotoCredit => 'ছবি:';
 }

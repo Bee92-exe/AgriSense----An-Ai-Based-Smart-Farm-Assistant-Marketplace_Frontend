@@ -5358,6 +5358,24 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।'**
   String get vendorPhotoFailed;
+
+  /// No description provided for @adviceFailedTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সুপারিশ তৈরি করা যায়নি'**
+  String get adviceFailedTitle;
+
+  /// No description provided for @adviceFailedBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরামর্শ সেবা উত্তর দিতে পারেনি। এর বদলে অন্য কিছু দেখানো হয়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।'**
+  String get adviceFailedBody;
+
+  /// No description provided for @advicePhotoCredit.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি:'**
+  String get advicePhotoCredit;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

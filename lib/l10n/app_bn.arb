@@ -1235,5 +1235,8 @@
   "vendorPhotoChange": "ছবি বদলান",
   "vendorPhotoUploading": "ছবি আপলোড হচ্ছে…",
   "vendorPhotoTooLarge": "ছবিটি ৫ মেগাবাইটের কম হতে হবে।",
-  "vendorPhotoFailed": "ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।"
+  "vendorPhotoFailed": "ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।",
+  "adviceFailedTitle": "সুপারিশ তৈরি করা যায়নি",
+  "adviceFailedBody": "পরামর্শ সেবা উত্তর দিতে পারেনি। এর বদলে অন্য কিছু দেখানো হয়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।",
+  "advicePhotoCredit": "ছবি:"
 }

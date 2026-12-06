@@ -2833,4 +2833,14 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get vendorPhotoFailed => 'The photo could not be uploaded. Try again.';
+
+  @override
+  String get adviceFailedTitle => 'Could not build a recommendation';
+
+  @override
+  String get adviceFailedBody =>
+      'The advice service did not answer. Nothing was substituted for it — try again in a moment.';
+
+  @override
+  String get advicePhotoCredit => 'Photos:';
 }
