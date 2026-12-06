@@ -229,6 +229,20 @@ void main() {
     // Two photos, and one card with none — the third is a saved answer from
     // before the corpus existed, and it still renders.
     expect(find.byType(Image), findsNWidgets(2));
+    // Counting images would still pass if both cards showed the same photo.
+    // Bind each card to the URL the corpus gave it.
+    final photos = find.byType(Image).evaluate().map((element) {
+      final image = (element.widget as Image).image;
+      return image is NetworkImage ? image.url : null;
+    }).toList();
+    expect(
+      photos,
+      unorderedEquals([
+        'https://example.test/potato.jpg',
+        'https://example.test/mustard.jpg',
+      ]),
+      reason: 'each card must show its own stored photo',
+    );
     expect(find.textContaining('উইকিমিডিয়া কমন্স'), findsOneWidget);
     // That legacy card falls back to the modelled crop's own label.
     expect(find.text('ধান'), findsOneWidget);

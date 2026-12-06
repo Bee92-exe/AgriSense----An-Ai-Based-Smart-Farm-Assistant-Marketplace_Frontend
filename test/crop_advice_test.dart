@@ -43,7 +43,15 @@ void main() {
       soilType: 'দোআঁশ',
       season: Seasons.rabi,
     );
-    expect(advice.results.first.reasonBn, contains('দোআঁশ'));
+    expect(advice.results.first.crop, CropType.potato);
+    expect(
+      advice.results.first.reasonBn,
+      contains('দোআঁশ এই ফসলের জন্য ভালো'),
+      reason: 'a matching soil must be named as a match, not merely mentioned',
+    );
+    expect(advice.results.first.reasonBn, isNot(contains('কিছুটা কম')));
+    // 0.78 base + 0.08 soil match - 0.12 for Dhaka's heavy-rain alert.
+    expect(advice.results.first.score, closeTo(0.74, 0.001));
   });
 
   test('the district weather changes the ranking and is named in the reason',
