@@ -1,5 +1,6 @@
 import 'package:agrisense/core/providers/session_provider.dart';
 import 'package:agrisense/core/providers/settings_provider.dart';
+import 'package:agrisense/core/router/app_router.dart';
 import 'package:agrisense/core/theme/app_theme.dart';
 import 'package:agrisense/core/voice/speaker.dart';
 import 'package:agrisense/core/voice/speech_recognizer.dart';
@@ -15,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -221,6 +223,63 @@ String? _cardImageUrl(String cropKey) {
   return image is NetworkImage ? image.url : null;
 }
 
+/// A router-enabled host for navigation tests: the advice screen on one
+/// route, and a marker screen — not the real calendar — on the calendar
+/// route, so a tap can be asserted by destination rather than by label.
+Widget _routerHost(CropRepository repo) => ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(_prefs),
+        currentUserProvider.overrideWithValue(_farmer),
+        speakerProvider.overrideWithValue(const SilentSpeaker()),
+        speechRecognizerProvider.overrideWithValue(_SilentRecognizer()),
+        cropRepositoryProvider.overrideWithValue(repo),
+      ],
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        locale: const Locale('bn'),
+        localizationsDelegates: const [
+          AppL10n.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppL10n.supportedLocales,
+        routerConfig: GoRouter(
+          initialLocation: Routes.cropAdvice,
+          routes: [
+            GoRoute(
+              path: Routes.cropAdvice,
+              builder: (_, _) => const CropAdviceScreen(),
+            ),
+            GoRoute(
+              path: '${Routes.calendar}/:crop',
+              builder: (_, state) => Scaffold(
+                body: Center(
+                  child: Text('CALENDAR ${state.pathParameters['crop']}'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+/// Fills the form and presses the button inside the router host, the way a
+/// farmer reaches the answer.
+Future<void> _askRouter(WidgetTester tester, CropRepository repo) async {
+  await tester.pumpWidget(_routerHost(repo));
+  await _settle(tester);
+  await tester.tap(find.text('দোআঁশ'));
+  await _settle(tester, steps: 2);
+  await tester.ensureVisible(find.text('পরামর্শ দিন'));
+  await _settle(tester, steps: 2);
+  await tester.tap(find.text('পরামর্শ দিন'));
+  await _settle(tester);
+  await tester.ensureVisible(find.text('আপনার জন্য তিনটি ফসল'));
+  await _settle(tester, steps: 2);
+}
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('bn', null);
@@ -305,6 +364,67 @@ void main() {
       findsNothing,
       reason: 'the calendar button must not appear for a crop it cannot fill',
     );
+  });
+
+  testWidgets('tapping the top card opens its calendar', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _askRouter(tester, _ScriptedCrops(advice: _advice()));
+
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('crop-advice-card-potato')),
+    );
+    await tester.tap(find.byKey(const ValueKey('crop-advice-card-potato')));
+    await _settle(tester);
+
+    expect(find.text('CALENDAR potato'), findsOneWidget);
+  });
+
+  testWidgets('tapping a lower card does not navigate', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _askRouter(tester, _ScriptedCrops(advice: _advice()));
+
+    // The rice card is lower-ranked and modelled by the calendar, so a
+    // label-only test would miss it becoming tappable.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('crop-advice-card-rice')),
+    );
+    await tester.tap(find.byKey(const ValueKey('crop-advice-card-rice')));
+    await _settle(tester);
+
+    expect(find.textContaining('CALENDAR'), findsNothing);
+    expect(find.text('আলু'), findsOneWidget);
+  });
+
+  testWidgets('no card navigates when the top pick has no calendar',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _askRouter(
+      tester,
+      _ScriptedCrops(advice: _adviceWithUnmodelledTop()),
+    );
+
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('crop-advice-card-mustard')),
+    );
+    await tester.tap(find.byKey(const ValueKey('crop-advice-card-mustard')));
+    await _settle(tester);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('crop-advice-card-potato')),
+    );
+    await tester.tap(find.byKey(const ValueKey('crop-advice-card-potato')));
+    await _settle(tester);
+
+    expect(find.textContaining('CALENDAR'), findsNothing);
+    expect(find.text('সরিষা'), findsOneWidget);
   });
 
   testWidgets('a failed answer says so, and retry recovers the answer',

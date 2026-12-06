@@ -38,9 +38,20 @@ class RemoteCropRepository implements CropRepository {
     final advice = CropAdvice.fromJson(data);
     // Tolerant decoding must not turn a live answer with no usable results
     // into an empty success: the screen would show the results heading
-    // with no cards and no retry. Reject it so the caller enters the
-    // retryable error state. Saved history keeps the tolerant decode.
-    if (advice.results.isEmpty) {
+    // with no cards and no retry. An entry with no crop identity and no
+    // display text is not usable either — `{}` decodes to an empty
+    // recommendation, which is the same empty success. Reject the answer
+    // so the caller enters the retryable error state. Saved history keeps
+    // the tolerant decode.
+    final usable = advice.results.any(
+      (r) =>
+          r.cropKey.isNotEmpty ||
+          r.nameBn.isNotEmpty ||
+          r.nameEn.isNotEmpty ||
+          r.descriptionBn.isNotEmpty ||
+          r.reasonBn.isNotEmpty,
+    );
+    if (!usable) {
       throw const FormatException(
         'Crop advice answer contained no usable results.',
       );

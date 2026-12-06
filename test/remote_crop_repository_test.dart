@@ -47,6 +47,31 @@ void main() {
     );
   });
 
+  test('a live answer with only empty entries is rejected, not empty', () async {
+    final repository = RemoteCropRepository(
+      _StubApiClient({
+        'advice': {
+          'id': 'adv-1',
+          'weather_included': true,
+          'district': 'ঢাকা',
+          'soil_type': 'দোআঁশ',
+          'season': Seasons.rabi,
+          'created_at': '2026-12-06T00:00:00.000Z',
+          'results': [{}],
+        },
+      }),
+    );
+
+    await expectLater(
+      repository.recommend(
+        district: 'ঢাকা',
+        soilType: 'দোআঁশ',
+        season: Seasons.rabi,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('a live answer with one usable result is returned', () async {
     final repository = RemoteCropRepository(
       _StubApiClient({
