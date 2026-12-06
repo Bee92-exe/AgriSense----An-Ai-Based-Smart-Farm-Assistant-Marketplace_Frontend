@@ -97,43 +97,68 @@ class AuctionSalesCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: Space.sm),
                   ],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MiniFact(
+                  LayoutBuilder(
+                    builder: (context, box) {
+                      // Two columns leave each amount ~58dp on a 320dp phone,
+                      // where even 13,800 taka needs 129dp at 16sp. Stack the
+                      // facts full-width there; keep the compact grid when the
+                      // card is wide enough for the numbers to stay readable.
+                      final narrow = box.maxWidth < 320;
+                      final facts = <Widget>[
+                        _MiniFact(
                           value: f.taka(data.total),
                           label: l.dashSalesEarned,
                           icon: Icons.payments_rounded,
                         ),
-                      ),
-                      Expanded(
-                        child: _MiniFact(
+                        _MiniFact(
                           value:
                               '${f.number(data.quantityMaund, decimals: data.quantityMaund % 1 == 0 ? 0 : 1)} ${l.produceMaundUnit}',
                           label: l.dashSalesMaund,
                           icon: Icons.scale_rounded,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: Space.xs),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MiniFact(
+                        _MiniFact(
                           value: f.number(data.salesCount),
                           label: l.dashSalesCount,
                           icon: Icons.receipt_long_rounded,
                         ),
-                      ),
-                      Expanded(
-                        child: _MiniFact(
+                        _MiniFact(
                           value: f.number(data.liveLots),
                           label: l.dashSalesLive,
                           icon: Icons.hourglass_bottom_rounded,
                         ),
-                      ),
-                    ],
+                      ];
+                      if (narrow) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final fact in facts) ...[
+                              fact,
+                              const SizedBox(height: Space.xs),
+                            ],
+                          ],
+                        );
+                      }
+                      final half = (box.maxWidth - Space.xs) / 2;
+                      return Column(
+                        children: [
+                          Row(
+                            children: [
+                              SizedBox(width: half, child: facts[0]),
+                              const SizedBox(width: Space.xs),
+                              SizedBox(width: half, child: facts[1]),
+                            ],
+                          ),
+                          const SizedBox(height: Space.xs),
+                          Row(
+                            children: [
+                              SizedBox(width: half, child: facts[2]),
+                              const SizedBox(width: Space.xs),
+                              SizedBox(width: half, child: facts[3]),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: Space.sm),
                   Text(
@@ -483,28 +508,34 @@ class _MiniFact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Row(
+    // The amount gets the whole width and the icon sits with the caption. A
+    // half-width value in a Row clipped ordinary taka amounts on small phones.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: p.onSurfaceMuted),
-        const SizedBox(width: 6),
-        // The all-time total has no upper bound; without a share of the row a
-        // wide amount pushed the label off the card at large text scales.
-        Flexible(
-          child: Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.texts.titleSmall,
-          ),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.texts.titleSmall,
         ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.texts.labelSmall?.copyWith(color: p.onSurfaceMuted),
-          ),
+        const SizedBox(height: 2),
+        Row(
+          children: [
+            Icon(icon, size: 16, color: p.onSurfaceMuted),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.texts.labelSmall?.copyWith(
+                  color: p.onSurfaceMuted,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

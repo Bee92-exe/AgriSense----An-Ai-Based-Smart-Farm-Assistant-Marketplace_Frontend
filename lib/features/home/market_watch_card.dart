@@ -54,36 +54,75 @@ class MarketWatchCard extends ConsumerWidget {
 
               final rows = listed.take(_maxRows).toList();
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  VizBarChart(
-                    points: [
-                      for (final product in rows)
-                        VizPoint(
-                          product.label(locale),
-                          product.price.toDouble(),
-                          caption: product.vendor.shopName,
+              return LayoutBuilder(
+                builder: (context, box) {
+                  // Four price labels over four bars leave ~69dp each on a
+                  // 320dp phone; 12,000 taka alone needs 83dp at 16sp. On a
+                  // narrow card the bars keep their shop captions and every
+                  // exact price moves to a full-width legend below.
+                  final narrow = box.maxWidth < 360;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      VizBarChart(
+                        points: [
+                          for (final product in rows)
+                            VizPoint(
+                              product.label(locale),
+                              product.price.toDouble(),
+                              caption: product.vendor.shopName,
+                            ),
+                        ],
+                        // The dearest listing is the one worth knowing, so it
+                        // gets the filled bar and the others stay tinted.
+                        selectedIndex: rows.length - 1,
+                        accent: p.harvest,
+                        height: 130,
+                        labelMaxLines: 2,
+                        showAllValues: !narrow,
+                        valueLabel: narrow
+                            ? null
+                            : (point) => AppFormat.of(
+                                context,
+                              ).taka(point.value.round()),
+                        emptyLabel: l.dashNoListings,
+                      ),
+                      if (narrow) ...[
+                        const SizedBox(height: Space.xs),
+                        for (final product in rows)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: Space.xxs),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    product.label(locale),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.texts.bodySmall,
+                                  ),
+                                ),
+                                const SizedBox(width: Space.xs),
+                                Text(
+                                  AppFormat.of(context).taka(product.price),
+                                  style: context.texts.bodySmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                      const SizedBox(height: Space.xs),
+                      Text(
+                        l.dashMarketWatchHint,
+                        style: context.texts.labelSmall?.copyWith(
+                          color: p.onSurfaceMuted,
                         ),
+                      ),
                     ],
-                    // The dearest listing is the one worth knowing, so it gets
-                    // the filled bar and the others stay tinted behind it.
-                    selectedIndex: rows.length - 1,
-                    accent: p.harvest,
-                    height: 130,
-                    labelMaxLines: 2,
-                    showAllValues: true,
-                    valueLabel: (point) =>
-                        AppFormat.of(context).taka(point.value.round()),
-                    emptyLabel: l.dashNoListings,
-                  ),
-                  const SizedBox(height: Space.xs),
-                  Text(
-                    l.dashMarketWatchHint,
-                    style: context.texts.labelSmall
-                        ?.copyWith(color: p.onSurfaceMuted),
-                  ),
-                ],
+                  );
+                },
               );
             },
           ),
