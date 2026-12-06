@@ -171,6 +171,7 @@ class ServerSpeechRecognizer implements SpeechRecognizer {
         filename: 'command.wav',
         fieldName: 'audio',
         fields: const {'language': 'bn'},
+        contentType: 'audio/wav',
       );
       if (_cancelled) {
         onDone();

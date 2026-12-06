@@ -39,6 +39,9 @@ dependencies:
   flutter_riverpod: ^3.3.1
   image_picker: ^1.2.1
   http: ^1.6.0
+  # For the media type on a multipart part: a voice clip sent as
+  # application/octet-stream is rejected by the transcription endpoint.
+  http_parser: ^4.1.2
   shared_preferences: ^2.5.5
   speech_to_text: ^7.3.0
   # Records the utterance that is sent to /voice/transcribe: speech_to_text can

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart' show MediaType;
 
 import '../repositories/auth_repository.dart';
 import 'token_store.dart';
@@ -87,6 +88,7 @@ class ApiClient {
     required String filename,
     required String fieldName,
     Map<String, String>? fields,
+    String? contentType,
     bool auth = true,
   }) async {
     // A multipart body is a stream: it cannot be replayed, so the retry after a
@@ -109,7 +111,14 @@ class ApiClient {
       }
 
       request.files.add(
-        http.MultipartFile.fromBytes(fieldName, fileBytes, filename: filename),
+        http.MultipartFile.fromBytes(
+          fieldName,
+          fileBytes,
+          filename: filename,
+          // Named, not left as octet-stream: the transcription endpoint reads
+          // the part's type and rejects anything that is not audio.
+          contentType: contentType == null ? null : MediaType.parse(contentType),
+        ),
       );
 
       http.StreamedResponse streamed;
