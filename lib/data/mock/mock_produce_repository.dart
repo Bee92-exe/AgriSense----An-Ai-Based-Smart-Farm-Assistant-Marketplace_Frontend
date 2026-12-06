@@ -196,4 +196,31 @@ class MockProduceRepository implements ProduceRepository {
     await _lag();
     return List.unmodifiable(_sales);
   }
+
+  @override
+  Future<ProduceSummary> summary() async {
+    await _lag();
+    final total = _sales.fold<int>(0, (sum, sale) => sum + sale.total);
+    final maund = _sales.fold<double>(0, (sum, sale) => sum + sale.quantityMaund);
+    // Bucketed by calendar day so the chart has more than one bar to draw.
+    final days = <String, ProduceDayTotal>{};
+    for (final sale in _sales) {
+      final day = sale.createdAt.toIso8601String().substring(0, 10);
+      final existing = days[day];
+      days[day] = ProduceDayTotal(
+        day: day,
+        total: (existing?.total ?? 0) + sale.total,
+        quantityMaund: (existing?.quantityMaund ?? 0) + sale.quantityMaund,
+        count: (existing?.count ?? 0) + 1,
+      );
+    }
+    final ordered = days.values.toList()..sort((a, b) => a.day.compareTo(b.day));
+    return ProduceSummary(
+      total: total,
+      quantityMaund: maund,
+      salesCount: _sales.length,
+      liveLots: _lots.where((lot) => lot.isLive).length,
+      byDay: ordered,
+    );
+  }
 }

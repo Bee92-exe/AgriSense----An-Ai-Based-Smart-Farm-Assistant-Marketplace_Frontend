@@ -38,4 +38,7 @@ abstract interface class ProduceRepository {
   });
 
   Future<List<CropSale>> sales();
+
+  /// Totals over every sale, not just the page [sales] returns.
+  Future<ProduceSummary> summary();
 }

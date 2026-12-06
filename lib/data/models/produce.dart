@@ -193,3 +193,68 @@ class BidResult {
   final int currentBidPerMaund;
   final DateTime closesAt;
 }
+
+/// What the auction has been worth to one account, over all time.
+///
+/// The list endpoint returns a page of sales; these are aggregates over every
+/// row, so a farmer who has sold more than a page still sees a true total.
+class ProduceSummary {
+  const ProduceSummary({
+    required this.total,
+    required this.quantityMaund,
+    required this.salesCount,
+    required this.liveLots,
+    this.byDay = const [],
+  });
+
+  const ProduceSummary.empty()
+      : total = 0,
+        quantityMaund = 0,
+        salesCount = 0,
+        liveLots = 0,
+        byDay = const [];
+
+  /// Money earned (a farmer) or spent (a shop), in whole taka.
+  final int total;
+  final double quantityMaund;
+  final int salesCount;
+
+  /// Lots still on the block — what could still turn into money.
+  final int liveLots;
+  final List<ProduceDayTotal> byDay;
+
+  bool get isEmpty => salesCount == 0;
+
+  factory ProduceSummary.fromJson(Map<String, dynamic> json) => ProduceSummary(
+        total: (json['total'] as num?)?.round() ?? 0,
+        quantityMaund: (json['quantity_maund'] as num?)?.toDouble() ?? 0,
+        salesCount: (json['sales_count'] as num?)?.toInt() ?? 0,
+        liveLots: (json['live_lots'] as num?)?.toInt() ?? 0,
+        byDay: ((json['by_day'] as List<dynamic>?) ?? const [])
+            .map((e) => ProduceDayTotal.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
+/// One Dhaka day of trade.
+class ProduceDayTotal {
+  const ProduceDayTotal({
+    required this.day,
+    required this.total,
+    required this.quantityMaund,
+    required this.count,
+  });
+
+  /// `YYYY-MM-DD` in Dhaka time, bucketed by the server.
+  final String day;
+  final int total;
+  final double quantityMaund;
+  final int count;
+
+  factory ProduceDayTotal.fromJson(Map<String, dynamic> json) => ProduceDayTotal(
+        day: json['day'] as String? ?? '',
+        total: (json['total'] as num?)?.round() ?? 0,
+        quantityMaund: (json['quantity_maund'] as num?)?.toDouble() ?? 0,
+        count: (json['count'] as num?)?.toInt() ?? 0,
+      );
+}

@@ -5358,6 +5358,114 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।'**
   String get vendorPhotoFailed;
+
+  /// No description provided for @vendorOrderTabOrders.
+  ///
+  /// In bn, this message translates to:
+  /// **'দোকানের অর্ডার'**
+  String get vendorOrderTabOrders;
+
+  /// No description provided for @vendorOrderTabAuction.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিলামে কেনা'**
+  String get vendorOrderTabAuction;
+
+  /// No description provided for @vendorNoAuctionBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিলামে কিছু কিনলে এখানে দেখা যাবে।'**
+  String get vendorNoAuctionBody;
+
+  /// No description provided for @dashSalesTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিলামে বিক্রি'**
+  String get dashSalesTitle;
+
+  /// No description provided for @dashSalesEarned.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট আয়'**
+  String get dashSalesEarned;
+
+  /// No description provided for @dashSalesMaund.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট বিক্রি'**
+  String get dashSalesMaund;
+
+  /// No description provided for @dashSalesCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'টি লট'**
+  String get dashSalesCount;
+
+  /// No description provided for @dashSalesLive.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিলামে আছে'**
+  String get dashSalesLive;
+
+  /// No description provided for @dashSalesByDay.
+  ///
+  /// In bn, this message translates to:
+  /// **'দিনভিত্তিক আয়'**
+  String get dashSalesByDay;
+
+  /// No description provided for @dashSalesEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো নিলামে কিছু বিক্রি হয়নি'**
+  String get dashSalesEmpty;
+
+  /// No description provided for @dashSalesEmptyBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফসল নিলামে দিলে বিক্রির হিসাব এখানে দেখা যাবে।'**
+  String get dashSalesEmptyBody;
+
+  /// No description provided for @adminAuctionTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফসলের নিলাম'**
+  String get adminAuctionTitle;
+
+  /// No description provided for @adminAuctionLive.
+  ///
+  /// In bn, this message translates to:
+  /// **'চলমান লট'**
+  String get adminAuctionLive;
+
+  /// No description provided for @adminAuctionSoldToday.
+  ///
+  /// In bn, this message translates to:
+  /// **'আজ বিক্রি'**
+  String get adminAuctionSoldToday;
+
+  /// No description provided for @adminAuctionValue.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট মূল্য'**
+  String get adminAuctionValue;
+
+  /// No description provided for @adminAuctionWaiting.
+  ///
+  /// In bn, this message translates to:
+  /// **'দামের অপেক্ষায়'**
+  String get adminAuctionWaiting;
+
+  /// No description provided for @adminAuctionNoSales.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো লট বিক্রি হয়নি।'**
+  String get adminAuctionNoSales;
+
+  /// No description provided for @adminAuctionRecent.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাম্প্রতিক নিলাম'**
+  String get adminAuctionRecent;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

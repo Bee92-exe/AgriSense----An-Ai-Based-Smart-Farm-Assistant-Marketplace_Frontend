@@ -141,6 +141,11 @@ final produceSalesProvider = FutureProvider.autoDispose<List<CropSale>>(
   (ref) => ref.watch(produceRepositoryProvider).sales(),
 );
 
+/// Auction totals for the dashboard: earned, sold, still on the block.
+final produceSummaryProvider = FutureProvider.autoDispose<ProduceSummary>(
+  (ref) => ref.watch(produceRepositoryProvider).summary(),
+);
+
 final newsRepositoryProvider = Provider<NewsRepository>((ref) {
   if (ref.watch(useMockRepositoriesProvider)) {
     return MockNewsRepository(config: ref.watch(mockConfigProvider));
