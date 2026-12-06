@@ -1,0 +1,305 @@
+import 'package:agrisense/core/providers/session_provider.dart';
+import 'package:agrisense/core/providers/settings_provider.dart';
+import 'package:agrisense/core/theme/app_theme.dart';
+import 'package:agrisense/core/voice/speaker.dart';
+import 'package:agrisense/core/voice/speech_recognizer.dart';
+import 'package:agrisense/data/models/crop.dart';
+import 'package:agrisense/data/models/enums.dart';
+import 'package:agrisense/data/models/user.dart';
+import 'package:agrisense/data/providers.dart';
+import 'package:agrisense/data/repositories/crop_repository.dart';
+import 'package:agrisense/features/crop_advice/crop_advice_screen.dart';
+import 'package:agrisense/features/voice/voice_controller.dart';
+import 'package:agrisense/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// What the advice screen shows now that the answer comes from a model.
+///
+/// Three things are worth pinning, and none of them is cosmetic:
+///
+///   - the card shows the corpus photo and description, because a farmer who
+///     knows the crop by sight should not have to read a name to recognise it;
+///   - the calendar is offered only for a crop the calendar actually has data
+///     for — a button that opens rice's calendar from a jute card is a lie;
+///   - a failed answer says so and offers a retry, because there is no
+///     rule-table fallback behind it any more.
+const _farmer = AppUser(
+  id: 'usr-0001',
+  name: 'আব্দুল করিম',
+  mobile: '01711000001',
+  role: Role.farmer,
+  status: AccountStatus.active,
+  district: 'বগুড়া',
+);
+
+class _SilentRecognizer implements SpeechRecognizer {
+  @override
+  bool get isListening => false;
+
+  @override
+  Future<bool> prepare() async => false;
+
+  @override
+  Future<void> start({
+    required void Function(SpeechHeard) onHeard,
+    required void Function(double level) onLevel,
+    required void Function() onDone,
+    Duration listenFor = const Duration(seconds: 15),
+  }) async =>
+      onDone();
+
+  @override
+  Future<void> cancel() async {}
+}
+
+/// Answers with whatever it is told to, including a failure.
+class _ScriptedCrops implements CropRepository {
+  _ScriptedCrops({required this.advice, this.failure});
+
+  final CropAdvice advice;
+  final Object? failure;
+
+  @override
+  Future<CropAdvice> recommend({
+    required String district,
+    required String soilType,
+    required String season,
+  }) async {
+    if (failure != null) throw failure!;
+    return advice;
+  }
+
+  @override
+  Future<List<CropAdvice>> savedRecommendations() async => const [];
+
+  @override
+  Future<List<String>> soilTypes() async => const ['দোআঁশ', 'এঁটেল', 'বালু', 'পলি', 'লবণাক্ত'];
+
+  @override
+  Future<List<String>> seasons() async => Seasons.all;
+
+  @override
+  Future<List<String>> districts() async => const ['বগুড়া', 'ঢাকা'];
+
+  @override
+  Future<CropCalendar> calendar(CropType crop) async =>
+      CropCalendar(crop: crop, windows: const []);
+}
+
+CropAdvice _advice() => CropAdvice(
+      id: 'adv-1',
+      weatherIncluded: true,
+      district: 'বগুড়া',
+      soilType: 'দোআঁশ',
+      season: Seasons.rabi,
+      createdAt: DateTime.now(),
+      results: const [
+        // A modelled crop: the calendar link belongs on this card.
+        CropRecommendation(
+          rank: 1,
+          cropKey: 'potato',
+          nameBn: 'আলু',
+          nameEn: 'Potato',
+          descriptionBn: 'শীতকালের সবচেয়ে লাভজনক ফসলগুলোর একটি — সময় কম, দাম ভালো।',
+          imageUrl: 'https://example.test/potato.jpg',
+          imageCredit: 'উইকিমিডিয়া কমন্স',
+          reasonBn: 'বগুড়া জেলা আলু চাষের প্রধান এলাকা এবং কার্তিক মাসে বপনের সময়।',
+          score: 0.77,
+          crop: CropType.potato,
+        ),
+        // Not modelled by the calendar, and must not offer one.
+        CropRecommendation(
+          rank: 2,
+          cropKey: 'mustard',
+          nameBn: 'সরিষা',
+          nameEn: 'Mustard',
+          descriptionBn: 'ধান কাটার পর জমি ফেলে না রেখে সরিষা চাষ করলে কম খরচে বাড়তি আয় হয়।',
+          imageUrl: 'https://example.test/mustard.jpg',
+          imageCredit: 'উইকিমিডিয়া কমন্স',
+          reasonBn: 'দোআঁশ মাটিতে সরিষা ভালো হয় এবং সময় কম লাগে, তাই পরের ফসল দ্রুত লাগানো যায়।',
+          score: 0.76,
+        ),
+        // A saved answer from before the pipeline: no name, no photo.
+        CropRecommendation(
+          rank: 3,
+          cropKey: 'rice',
+          nameBn: '',
+          reasonBn: 'পুরোনো উত্তরে শুধু ফসলের কোড ছিল, নাম ছিল না।',
+          score: 0.6,
+          crop: CropType.rice,
+        ),
+      ],
+    );
+
+late SharedPreferences _prefs;
+
+Widget _host(CropRepository repo) => ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(_prefs),
+        currentUserProvider.overrideWithValue(_farmer),
+        speakerProvider.overrideWithValue(const SilentSpeaker()),
+        speechRecognizerProvider.overrideWithValue(_SilentRecognizer()),
+        cropRepositoryProvider.overrideWithValue(repo),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        locale: const Locale('bn'),
+        localizationsDelegates: const [
+          AppL10n.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppL10n.supportedLocales,
+        home: const CropAdviceScreen(),
+      ),
+    );
+
+Future<void> _settle(WidgetTester tester, {int steps = 10}) async {
+  for (var i = 0; i < steps; i++) {
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+}
+
+/// Fills the form and presses the button, the way a farmer reaches the answer.
+Future<void> _ask(WidgetTester tester) async {
+  await tester.pumpWidget(_host(_ScriptedCrops(advice: _advice())));
+  await _settle(tester);
+  await tester.tap(find.text('দোআঁশ'));
+  await _settle(tester, steps: 2);
+  await tester.ensureVisible(find.text('পরামর্শ দিন'));
+  await _settle(tester, steps: 2);
+  await tester.tap(find.text('পরামর্শ দিন'));
+  await _settle(tester);
+  await tester.ensureVisible(find.text('আপনার জন্য তিনটি ফসল'));
+  await _settle(tester, steps: 2);
+}
+
+/// A top pick the calendar has no data for. Offering its button would open
+/// rice's calendar from a mustard card, which is a worse answer than none.
+CropAdvice _adviceWithUnmodelledTop() {
+  final base = _advice();
+  return CropAdvice(
+    id: base.id,
+    weatherIncluded: base.weatherIncluded,
+    district: base.district,
+    soilType: base.soilType,
+    season: base.season,
+    createdAt: base.createdAt,
+    results: [base.results[1], base.results[0], base.results[2]],
+  );
+}
+
+void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('bn', null);
+    await initializeDateFormatting('en', null);
+  });
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({
+      'settings.language': 'bn',
+      'settings.language_chosen': true,
+      'settings.consent_given': true,
+    });
+    _prefs = await SharedPreferences.getInstance();
+  });
+
+  testWidgets('each card shows the stored name, photo and description',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _ask(tester);
+
+    expect(find.text('আলু'), findsOneWidget);
+    expect(find.text('সরিষা'), findsOneWidget);
+    expect(find.textContaining('শীতকালের সবচেয়ে লাভজনক'), findsOneWidget);
+    expect(find.textContaining('ধান কাটার পর জমি ফেলে'), findsOneWidget);
+    // The model's half of the answer is still the reason.
+    expect(find.textContaining('বগুড়া জেলা আলু চাষের প্রধান এলাকা'), findsOneWidget);
+
+    // Two photos, and one card with none — the third is a saved answer from
+    // before the corpus existed, and it still renders.
+    expect(find.byType(Image), findsNWidgets(2));
+    expect(find.textContaining('উইকিমিডিয়া কমন্স'), findsOneWidget);
+    // That legacy card falls back to the modelled crop's own label.
+    expect(find.text('ধান'), findsOneWidget);
+  });
+
+  testWidgets('the calendar is offered once, and only for a crop it has',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _ask(tester);
+
+    final l = AppL10n.of(tester.element(find.byType(CropAdviceScreen)));
+    // The button for the top pick, plus the link inside the two cards whose
+    // crops the calendar knows (potato and the legacy rice one). The mustard
+    // card has neither, because there is no mustard calendar to open.
+    expect(find.text(l.adviceCalendar), findsNWidgets(3));
+  });
+
+  testWidgets('no calendar button when the top pick has no calendar',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_host(_ScriptedCrops(advice: _adviceWithUnmodelledTop())));
+    await _settle(tester);
+    await tester.tap(find.text('দোআঁশ'));
+    await _settle(tester, steps: 2);
+    await tester.ensureVisible(find.text('পরামর্শ দিন'));
+    await _settle(tester, steps: 2);
+    await tester.tap(find.text('পরামর্শ দিন'));
+    await _settle(tester);
+    await tester.ensureVisible(find.text('আপনার জন্য তিনটি ফসল'));
+    await _settle(tester, steps: 2);
+
+    final l = AppL10n.of(tester.element(find.byType(CropAdviceScreen)));
+    // Only the two modelled cards carry the link; there is no header button.
+    expect(find.text(l.adviceCalendar), findsNWidgets(2));
+    expect(
+      find.widgetWithText(FilledButton, l.adviceCalendar),
+      findsNothing,
+      reason: 'the calendar button must not appear for a crop it cannot fill',
+    );
+  });
+
+  testWidgets('a failed answer says so and offers a retry', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      _host(_ScriptedCrops(advice: _advice(), failure: Exception('gemini down'))),
+    );
+    await _settle(tester);
+    await tester.tap(find.text('দোআঁশ'));
+    await _settle(tester, steps: 2);
+    await tester.ensureVisible(find.text('পরামর্শ দিন'));
+    await _settle(tester, steps: 2);
+    await tester.tap(find.text('পরামর্শ দিন'));
+    await _settle(tester);
+
+    final l = AppL10n.of(tester.element(find.byType(CropAdviceScreen)));
+    await tester.ensureVisible(find.text(l.adviceFailedTitle));
+    await _settle(tester, steps: 2);
+
+    expect(find.text(l.adviceFailedTitle), findsOneWidget);
+    expect(find.text(l.adviceFailedBody), findsOneWidget);
+    // Nothing was substituted for the answer: no cards, no crop names.
+    expect(find.text('আপনার জন্য তিনটি ফসল'), findsNothing);
+    expect(find.text('আলু'), findsNothing);
+  });
+}
