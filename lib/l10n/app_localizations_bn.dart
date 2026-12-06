@@ -2814,4 +2814,7 @@ class AppL10nBn extends AppL10n {
 
   @override
   String get vendorPhotoFailed => 'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get actionRefresh => 'রিফ্রেশ করুন';
 }

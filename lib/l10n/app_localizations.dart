@@ -5358,6 +5358,12 @@ abstract class AppL10n {
   /// In bn, this message translates to:
   /// **'ছবিটি আপলোড করা যায়নি। আবার চেষ্টা করুন।'**
   String get vendorPhotoFailed;
+
+  /// No description provided for @actionRefresh.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিফ্রেশ করুন'**
+  String get actionRefresh;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
