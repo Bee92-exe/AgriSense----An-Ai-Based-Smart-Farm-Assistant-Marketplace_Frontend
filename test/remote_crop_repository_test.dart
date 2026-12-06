@@ -72,6 +72,41 @@ void main() {
     );
   });
 
+  test('a malformed leading row does not occupy the top-pick slot',
+      () async {
+    final repository = RemoteCropRepository(
+      _StubApiClient({
+        'advice': {
+          'id': 'adv-1',
+          'weather_included': true,
+          'district': 'ঢাকা',
+          'soil_type': 'দোআঁশ',
+          'season': Seasons.rabi,
+          'created_at': '2026-12-06T00:00:00.000Z',
+          'results': [
+            {},
+            {
+              'rank': 2,
+              'crop_key': 'potato',
+              'name_bn': 'আলু',
+              'reason_bn': 'কারণ',
+              'score': 0.8,
+            },
+          ],
+        },
+      }),
+    );
+
+    final advice = await repository.recommend(
+      district: 'ঢাকা',
+      soilType: 'দোআঁশ',
+      season: Seasons.rabi,
+    );
+
+    expect(advice.results, hasLength(1));
+    expect(advice.results.first.cropKey, 'potato');
+  });
+
   test('a live answer with one usable result is returned', () async {
     final repository = RemoteCropRepository(
       _StubApiClient({

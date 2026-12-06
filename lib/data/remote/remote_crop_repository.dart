@@ -40,24 +40,37 @@ class RemoteCropRepository implements CropRepository {
     // into an empty success: the screen would show the results heading
     // with no cards and no retry. An entry with no crop identity and no
     // display text is not usable either — `{}` decodes to an empty
-    // recommendation, which is the same empty success. Reject the answer
-    // so the caller enters the retryable error state. Saved history keeps
-    // the tolerant decode.
-    final usable = advice.results.any(
-      (r) =>
-          r.cropKey.isNotEmpty ||
-          r.nameBn.isNotEmpty ||
-          r.nameEn.isNotEmpty ||
-          r.descriptionBn.isNotEmpty ||
-          r.reasonBn.isNotEmpty,
-    );
-    if (!usable) {
+    // recommendation, which is the same empty success. Unusable rows are
+    // dropped from the live answer, so a malformed leading row cannot
+    // occupy the top-pick slot and suppress the calendar for the first
+    // identifiable crop. If nothing usable remains, reject the answer so
+    // the caller enters the retryable error state. Saved history keeps
+    // the tolerant decode and every decoded row.
+    final usableResults = advice.results.where(_isUsable).toList();
+    if (usableResults.isEmpty) {
       throw const FormatException(
         'Crop advice answer contained no usable results.',
       );
     }
-    return advice;
+    return CropAdvice(
+      id: advice.id,
+      weatherIncluded: advice.weatherIncluded,
+      results: usableResults,
+      district: advice.district,
+      soilType: advice.soilType,
+      season: advice.season,
+      createdAt: advice.createdAt,
+    );
   }
+
+  /// A decoded row counts as usable when it identifies a crop or carries
+  /// something to show: a key, a name, a description, or the model's reason.
+  static bool _isUsable(CropRecommendation result) =>
+      result.cropKey.isNotEmpty ||
+      result.nameBn.isNotEmpty ||
+      result.nameEn.isNotEmpty ||
+      result.descriptionBn.isNotEmpty ||
+      result.reasonBn.isNotEmpty;
 
   @override
   Future<List<CropAdvice>> savedRecommendations() async {
